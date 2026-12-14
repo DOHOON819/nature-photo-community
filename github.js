@@ -1,0 +1,27 @@
+export const repo='DOHOON819/nature-photo-community';
+export const base='https://github.com/'+repo;
+export const api='https://api.github.com/repos/'+repo;
+export const categories=['Plants','Fungi','Insects','Amphibians','Mammals','Reptiles','Birds','Fish','Other'];
+export function imageUrl(body){
+ const markdown=[...String(body||'').matchAll(/!\[[^\]]*\]\((https:\/\/[^\s)]+)(?:\s+"[^"]*")?\)/g)].map(m=>m[1]);
+ const html=[...String(body||'').matchAll(/<img\b[^>]*\bsrc=["'](https:\/\/[^"']+)["'][^>]*>/gi)].map(m=>m[1]);
+ for(const candidate of [...markdown,...html]){try{const u=new URL(candidate);if(u.protocol==='https:'&&!u.username&&!u.password&&((u.hostname==='github.com'&&u.pathname.startsWith('/user-attachments/assets/'))||u.hostname.endsWith('.githubusercontent.com')))return u.href}catch{}}
+ return null;
+}
+export function parsePost(issue){
+ if(issue.pull_request||!Number.isSafeInteger(issue.number))return null;
+ const body=String(issue.body||''),marker=body.match(/<!-- nature-photo:([A-Za-z]+) -->/),image=imageUrl(body);
+ if(!marker||!categories.includes(marker[1])||!image)return null;
+ const description=(body.match(/<!-- description:start -->([\s\S]*?)<!-- description:end -->/)||[])[1]||'';
+ return{id:issue.number,title:String(issue.title||''),author:issue.user?.login||'',category:marker[1],image,description:description.trim(),url:base+'/issues/'+issue.number};
+}
+export function newPostUrl({title,category,description,instruction}){
+ if(!categories.includes(category))throw Error('Invalid category');
+ const url=new URL(base+'/issues/new');url.searchParams.set('title',title.trim());
+ url.searchParams.set('body',`<!-- nature-photo:${category} -->\n<!-- description:start -->\n${description.replaceAll('<!--','').replaceAll('-->','')}\n<!-- description:end -->\n\n${instruction}\n\n`);return url.href;
+}
+export async function getPage(path,page=1){
+ const response=await fetch(api+path+(path.includes('?')?'&':'?')+'per_page=20&page='+page,{headers:{Accept:'application/vnd.github+json'}});
+ if(!response.ok)throw Error('GitHub '+response.status);
+ return{items:await response.json(),more:/(?:^|,)\s*<[^>]+>;\s*rel="next"/.test(response.headers.get('link')||'')};
+}
