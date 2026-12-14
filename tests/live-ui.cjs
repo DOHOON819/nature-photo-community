@@ -1,0 +1,38 @@
+/* Read-only public deployment verification. No post/comment submission. */
+const {chromium}=require(process.env.NATURE_PLAYWRIGHT||'playwright');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const fs=require('node:fs');
+const url=process.argv[2]||'https://dohoon819.github.io/nature-photo-community/';
+const output=process.env.NATURE_TEST_OUTPUT;
+let browser;
+(async()=>{
+  if(output)fs.mkdirSync(output,{recursive:true});
+  browser=await chromium.launch({headless:true,executablePath:process.env.NATURE_BROWSER});
+  const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+  const errors=[],assets=[],writes=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('response',r=>{if(r.url().startsWith(new URL(url).origin)&&r.status()>=400)assets.push([r.status(),r.url()])});
+  page.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))writes.push(r.url())});
+  await page.goto(url,{waitUntil:'networkidle'});
+  await page.waitForFunction(()=>document.querySelectorAll('.specimen').length===24);
+  assert.equal(await page.locator('.hero').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(24, 63, 50)');
+  assert.equal(await page.locator('#total-count').textContent(),'975');
+  assert.equal(await page.locator('#lang option').count(),50);
+  assert.equal(await page.locator('video,iframe').count(),0);
+  await page.locator('#hero-large img').evaluate(e=>e.decode());
+  if(output)await page.screenshot({path:path.join(output,'live-desktop.png')});
+  await page.locator('[data-kingdom="Animals"]').click();await page.locator('[data-group="insects"]').click();assert.match(await page.locator('#result-count').textContent(),/75/);
+  await page.locator('.photo-button').first().click();assert.equal(await page.locator('#detail').evaluate(e=>e.open),true);await page.keyboard.press('Escape');
+  await page.locator('[data-kingdom="Plants"]').click();await page.locator('#search').fill('Prunella vulgaris');assert.equal(await page.locator('.specimen').count(),1);await page.locator('#search').fill('');
+  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>scrollTo(0,0));
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  if(output)await page.screenshot({path:path.join(output,'live-mobile.png')});
+  await page.locator('.mobile-upload').click();assert.equal(await page.locator('#dialog').evaluate(e=>e.open),true);await page.keyboard.press('Escape');
+  await page.locator('#community-nav-mobile').click();await page.waitForFunction(()=>document.querySelector('#feed').getAttribute('aria-busy')==='false');
+  const communityState=await page.locator('#feed').innerText();assert.equal(await page.locator('.feed-error').count(),0,communityState);
+  await page.locator('#guide-nav-mobile').click();await page.locator('.locale-menu summary').click();await page.locator('#japanese').click();assert.equal(await page.locator('html').getAttribute('lang'),'ja');
+  await page.locator('.locale-menu summary').click();await page.locator('#korean').click();
+  assert.deepEqual(errors,[]);assert.deepEqual(assets,[]);assert.deepEqual(writes,[]);
+  console.log(JSON.stringify({url,catalog:975,languages:50,communityLoaded:true,mobileOverflow:false,errors,assetErrors:assets,externalWrites:writes.length}));
+})().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{if(browser)await browser.close()});

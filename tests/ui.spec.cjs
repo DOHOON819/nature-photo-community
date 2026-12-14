@@ -1,0 +1,97 @@
+/* Local-only UI regression: GitHub requests are mocked; nothing is published. */
+const {chromium}=require(process.env.NATURE_PLAYWRIGHT||'playwright');
+const assert=require('node:assert/strict');
+const http=require('node:http');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const output=process.env.NATURE_TEST_OUTPUT||path.join(root,'test-output');
+const catalog=JSON.parse(fs.readFileSync(path.join(root,'catalog.json'),'utf8'));
+const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.jpg':'image/jpeg','.svg':'image/svg+xml'};
+const server=http.createServer((req,res)=>{
+  const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+  const file=path.resolve(root,'.'+(name==='/'?'/index.html':name));
+  if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
+  try{res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});res.end(fs.readFileSync(file))}catch{res.writeHead(404).end()}
+});
+let browser;
+(async()=>{
+  fs.mkdirSync(output,{recursive:true});
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));
+  const url='http://127.0.0.1:'+server.address().port;
+  browser=await chromium.launch({headless:true,executablePath:process.env.NATURE_BROWSER});
+  const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+  const errors=[];let mode='posts',requests=0,writes=0;
+  await context.route('https://api.github.com/**',async route=>{
+    requests++;
+    if(route.request().method()!=='GET'){writes++;return route.abort()}
+    if(mode==='error')return route.fulfill({status:503,body:'unavailable'});
+    if(route.request().url().includes('/comments'))return route.fulfill({json:[{user:{login:'observer'},body:'잎 모양이 멋져요.'},{user:{login:'visitor'},body:'<img src=x onerror=alert(1)>'}]});
+    const posts=[{number:7,title:'고사리 관찰',user:{login:'nature-test'},body:'<!-- nature-photo:Plants -->\n<!-- nature-group:ferns -->\n<!-- description:start -->직접 관찰한 잎입니다.<!-- description:end -->\n![fern](https://github.com/user-attachments/assets/mock-fern)'}];
+    return route.fulfill({json:mode==='empty'?[]:posts});
+  });
+  await context.route('https://github.com/user-attachments/**',route=>route.fulfill({contentType:'image/jpeg',body:fs.readFileSync(path.join(root,'assets/species/82574.jpg'))}));
+  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(url);await page.waitForFunction(()=>document.querySelectorAll('.specimen').length===24);
+  await page.locator('#hero-large img').evaluate(img=>img.decode());
+  assert.equal(await page.locator('#total-count').textContent(),'975');
+  assert.equal(await page.locator('video,iframe').count(),0);
+  assert.equal(await page.locator('.hero').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(24, 63, 50)');
+  await page.screenshot({path:path.join(output,'desktop.png')});
+  await page.locator('[data-group="ferns"]').click();
+  assert.match(await page.locator('#result-count').textContent(),/75/);
+  await page.locator('#more-catalog').click();assert.equal(await page.locator('.specimen').count(),48);
+  await page.locator('#more-catalog').click();await page.locator('#more-catalog').click();assert.equal(await page.locator('.specimen').count(),75);assert.equal(await page.locator('#more-catalog').isVisible(),false);
+  await page.locator('#search').fill('Matteuccia struthiopteris');assert.equal(await page.locator('.specimen').count(),1);
+  await page.locator('.photo-button').click();await page.waitForFunction(()=>document.querySelector('#detail').open);
+  assert.equal(await page.locator('.detail-image').evaluate(e=>getComputedStyle(e).objectFit),'contain');
+  assert.match(await page.locator('#detail-title').textContent(),/청나래고사리/);
+  assert.ok((await page.locator('.detail-info a').first().getAttribute('href')).startsWith('https://creativecommons.org/'));
+  await page.screenshot({path:path.join(output,'detail-desktop.png')});await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#detail').evaluate(e=>e.open),false);
+  await page.locator('#search').fill('not-a-known-species');assert.equal(await page.locator('.specimen').count(),0);assert.equal(await page.locator('#catalog-status').isVisible(),true);
+  await page.locator('#search').fill('');
+  for(const kingdom of ['Plants','Animals','Fungi']){
+    await page.locator('[data-kingdom="'+kingdom+'"]').click();
+    const ids=await page.locator('#groups [data-group]').evaluateAll(es=>es.map(e=>e.dataset.group));
+    for(const id of ids){await page.locator('[data-group="'+id+'"]').click();assert.equal(await page.locator('.specimen').count(),24);assert.equal(await page.locator('.group.selected').getAttribute('data-group'),id)}
+  }
+  await page.locator('[data-kingdom="Plants"]').click();
+  await page.locator('.locale-menu summary').click();await page.locator('#japanese').click();assert.equal(await page.locator('html').getAttribute('lang'),'ja');
+  await page.reload();await page.waitForFunction(()=>document.querySelectorAll('.specimen').length===24);assert.equal(await page.locator('html').getAttribute('lang'),'ja');
+  await page.locator('.locale-menu summary').click();await page.locator('#korean').click();
+  const locales=await page.locator('#lang option').evaluateAll(es=>es.map(e=>e.value));assert.equal(locales.length,50);
+  const overflow=[];
+  for(const width of [320,390,768,1024]){
+    await page.setViewportSize({width,height:900});
+    for(const locale of locales){
+      await page.locator('.locale-menu summary').click();await page.locator('#lang').selectOption(locale);
+      if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))overflow.push({width,locale});
+    }
+  }
+  assert.deepEqual(overflow,[],'localization must not overflow');
+  await page.locator('.locale-menu summary').click();await page.locator('#lang').selectOption('ko');
+  for(const width of [320,390,700,768,1024,1440,1920]){
+    await page.setViewportSize({width,height:900});await page.evaluate(()=>scrollTo(0,0));
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'overflow '+width);
+    if([320,390,768].includes(width))await page.screenshot({path:path.join(output,'width-'+width+'.png')});
+  }
+  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(output,'mobile.png')});
+  await page.locator('#community-nav-mobile').click();await page.waitForSelector('.card');
+  assert.equal(await page.locator('#hero').isVisible(),false);assert.equal(await page.locator('#community-nav-mobile').getAttribute('aria-current'),'page');assert.equal(new URL(page.url()).hash,'#community');
+  await page.locator('.comments summary').click();await page.waitForSelector('.comment');assert.equal(await page.locator('.comment').count(),2);assert.equal(await page.locator('.comment img').count(),0);
+  await page.screenshot({path:path.join(output,'community-mobile.png')});
+  await page.locator('.mobile-upload').click();assert.equal(await page.locator('#dialog').evaluate(e=>e.open),true);
+  await page.evaluate(()=>{window.open=(url)=>{window.__draftUrl=url;return null}});
+  await page.locator('.form-submit').click();assert.equal(await page.evaluate(()=>window.__draftUrl),undefined);
+  await page.locator('#title').fill('청나래고사리');await page.locator('#category').selectOption('ferns');await page.locator('#description').fill('직접 촬영한 생물 사진');
+  await page.screenshot({path:path.join(output,'upload-mobile.png')});
+  await page.locator('.form-submit').click();const draft=new URL(await page.evaluate(()=>window.__draftUrl));assert.equal(draft.hostname,'github.com');assert.equal(draft.pathname,'/DOHOON819/nature-photo-community/issues/new');assert.match(draft.searchParams.get('body'),/nature-group:ferns/);assert.equal(draft.searchParams.get('title'),'청나래고사리');
+  mode='empty';await page.reload();await page.waitForSelector('#feed .empty [data-open-upload]');await page.locator('#feed [data-open-upload]').click();assert.equal(await page.locator('#dialog').evaluate(e=>e.open),true);await page.keyboard.press('Escape');
+  mode='error';await page.reload();await page.waitForSelector('.feed-error');assert.equal(await page.locator('#more-posts').isVisible(),true);
+  mode='posts';await page.locator('#more-posts').click();await page.waitForSelector('.card');
+  await page.locator('#guide-nav-mobile').click();assert.equal(await page.locator('#guide').isVisible(),true);
+  await page.locator('.locale-menu summary').click();await page.locator('#lang').selectOption('ar');assert.equal(await page.locator('html').getAttribute('dir'),'rtl');await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(output,'arabic-mobile.png')});
+  assert.deepEqual(errors,[]);assert.equal(writes,0);
+  console.log(JSON.stringify({passed:true,locales:50,responsiveWidths:7,catalog:catalog.length,githubReadsMocked:requests,externalWrites:writes,errors,output}));
+})().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{if(browser)await browser.close();server.close()});
