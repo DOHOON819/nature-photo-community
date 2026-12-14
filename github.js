@@ -13,12 +13,12 @@ export function parsePost(issue){
  const body=String(issue.body||''),marker=body.match(/<!-- nature-photo:([A-Za-z]+) -->/),image=imageUrl(body);
  if(!marker||!categories.includes(marker[1])||!image)return null;
  const description=(body.match(/<!-- description:start -->([\s\S]*?)<!-- description:end -->/)||[])[1]||'';
- return{id:issue.number,title:String(issue.title||''),author:issue.user?.login||'',category:marker[1],image,description:description.trim(),url:base+'/issues/'+issue.number};
+ return{id:issue.number,title:String(issue.title||''),author:issue.user?.login||'',category:marker[1],group:(body.match(/<!-- nature-group:([a-z]+) -->/)||[])[1]||null,image,description:description.trim(),url:base+'/issues/'+issue.number};
 }
-export function newPostUrl({title,category,description,instruction}){
+export function newPostUrl({title,category,description,instruction,group}){
  if(!categories.includes(category))throw Error('Invalid category');
  const url=new URL(base+'/issues/new');url.searchParams.set('title',title.trim());
- url.searchParams.set('body',`<!-- nature-photo:${category} -->\n<!-- description:start -->\n${description.replaceAll('<!--','').replaceAll('-->','')}\n<!-- description:end -->\n\n${instruction}\n\n`);return url.href;
+ url.searchParams.set('body',`<!-- nature-photo:${category} -->\n${group && /^[a-z]+$/.test(group) ? `<!-- nature-group:${group} -->\n` : ''}<!-- description:start -->\n${description.replaceAll('<!--','').replaceAll('-->','')}\n<!-- description:end -->\n\n${instruction}\n\n`);return url.href;
 }
 export async function getPage(path,page=1){
  const response=await fetch(api+path+(path.includes('?')?'&':'?')+'per_page=20&page='+page,{headers:{Accept:'application/vnd.github+json'}});
