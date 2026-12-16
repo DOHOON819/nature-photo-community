@@ -899,3 +899,10 @@ body[data-photo-layout=grid] #feed .observation-facts,body[data-photo-layout=gri
 @media(max-width:800px){.cover-specimen{flex:0 0 90px;width:90px;margin:0;padding:6px}.personal-cover.has-cover-photo .cover-engraving{flex-basis:auto}}
 @media(max-width:600px){.cover-specimen{flex-basis:64px;width:64px;padding:4px}.cover-photo-corner{width:10px;height:10px}}
 @media(prefers-reduced-motion:no-preference){.cover-specimen{transition:transform .2s}.personal-cover:hover .cover-specimen{transform:rotate(-2deg)}}
+
+/* Clear only the notebook query while keeping its chosen classification. */
+#book-clear{display:grid;place-items:center;flex:none;width:34px;min-height:34px;padding:7px;background:#e9eddf;color:#617551;border-radius:50%}
+#book-clear[hidden]{display:none}#book-clear .ui-icon{width:17px;height:17px}
+#book-clear:focus-visible{outline:2px solid #70885b;outline-offset:2px}
+#book-query::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+@media(max-width:600px){#journal-search{gap:8px}#book-clear{width:32px;min-height:36px;padding:7px}}

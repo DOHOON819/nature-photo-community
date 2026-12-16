@@ -1,0 +1,5 @@
+export const searchClearWords={
+ ko:'검색어 지우기',ja:'検索語をクリア',en:'Clear search',
+ 'zh-CN':'清除搜索',ha:'Goge kalmar bincike',es:'Borrar búsqueda',hi:'खोज साफ़ करें',ar:'مسح البحث',pt:'Limpar pesquisa',bn:'অনুসন্ধান মুছুন',ru:'Очистить поиск',de:'Suche löschen',fr:'Effacer la recherche',ur:'تلاش صاف کریں',id:'Hapus pencarian',tr:'Aramayı temizle',vi:'Xóa tìm kiếm',it:'Cancella ricerca',th:'ล้างการค้นหา',pl:'Wyczyść wyszukiwanie',uk:'Очистити пошук',fa:'پاک کردن جستجو',ro:'Șterge căutarea',nl:'Zoekopdracht wissen',el:'Εκκαθάριση αναζήτησης',cs:'Vymazat hledání',hu:'Keresés törlése',sv:'Rensa sökning',fi:'Tyhjennä haku',da:'Ryd søgning',no:'Tøm søk',he:'ניקוי החיפוש',ms:'Kosongkan carian',tl:'Burahin ang paghahanap',sw:'Futa utafutaji',ta:'தேடலை அழி',te:'శోధనను క్లియర్ చేయండి',mr:'शोध साफ करा',gu:'શોધ સાફ કરો',pa:'ਖੋਜ ਸਾਫ਼ ਕਰੋ',kn:'ಹುಡುಕಾಟವನ್ನು ತೆರವುಗೊಳಿಸಿ',ml:'തിരയൽ മായ്‌ക്കുക',ne:'खोज खाली गर्नुहोस्',si:'සෙවීම හිස් කරන්න',my:'ရှာဖွေမှုကို ရှင်းလင်းရန်',km:'សម្អាតការស្វែងរក',lo:'ລຶບການຄົ້ນຫາ',am:'ፍለጋውን አጽዳ',zu:'Sula ukusesha',af:'Vee soektog uit'
+};
+export const searchClearText=locale=>searchClearWords[locale]||searchClearWords.en;

@@ -1,5 +1,5 @@
-import{normalizeObservation,encodeObservation,decodeObservation}from'./observation.js?v=journal64';
-import{decodeAuthor,encodeAuthor}from'./identity.js?v=journal64';
+import{normalizeObservation,encodeObservation,decodeObservation}from'./observation.js?v=journal65';
+import{decodeAuthor,encodeAuthor}from'./identity.js?v=journal65';
 export const repo='DOHOON819/nature-photo-community';
 export const base='https://github.com/'+repo;
 export const api='https://api.github.com/repos/'+repo;

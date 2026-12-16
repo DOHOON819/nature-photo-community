@@ -1,9 +1,10 @@
-import{discoveryText}from'./discovery-words.js?v=journal64';
-import{createLibraryDayFormatter}from'./library-dates.js?v=journal64';
-import{groupIcon,groupDefs}from'./taxonomy.js?v=journal64';
-import{classifyPost,publicTaxonFilter,filterPublicPosts}from'./public-filter.js?v=journal64';
-import{libraryText}from'./library-words.js?v=journal64';
-import{libraryKey,librarySelection,readLibrary,writeLibrary}from'./library-store.js?v=journal64';
+import{searchClearText}from'./search-clear-words.js?v=journal65';
+import{discoveryText}from'./discovery-words.js?v=journal65';
+import{createLibraryDayFormatter}from'./library-dates.js?v=journal65';
+import{groupIcon,groupDefs}from'./taxonomy.js?v=journal65';
+import{classifyPost,publicTaxonFilter,filterPublicPosts}from'./public-filter.js?v=journal65';
+import{libraryText}from'./library-words.js?v=journal65';
+import{libraryKey,librarySelection,readLibrary,writeLibrary}from'./library-store.js?v=journal65';
 const $=s=>document.querySelector(s),escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=id=>'<svg class="ui-icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 let config,ready,mode='recent',query='',kind='all',category='all',limit=30,queue=Promise.resolve(),toastTimer;
@@ -53,7 +54,7 @@ export function showLibrary(next='recent'){
 export function refreshLibrary(){if(!config)return;document.querySelectorAll('[data-l]').forEach(e=>e.textContent=t(e.dataset.l));$('#global-search').setAttribute('aria-label',t('search'));$('#global-search').title=t('search');syncHearts();if(document.body.dataset.view==='library')render()}
 function render(){
  if(!config)return;const active=document.activeElement?.closest('#library')?document.activeElement:null,activeKey=active?.dataset.libraryOpen,activeLike=active?.dataset.likeKey;const all=items(),rows=librarySelection(all,{mode,query,kind,category}),number=n=>new Intl.NumberFormat(config.locale()).format(n);
- document.title=t(mode==='all'?'all':'library');$('#library-query').placeholder=t('search');$('#library-query').setAttribute('aria-label',t('search'));$('#library-clear').hidden=!query;$('#library-clear').setAttribute('aria-label',config.tr('Close'));
+ document.title=t(mode==='all'?'all':'library');$('#library-query').placeholder=t('search');$('#library-query').setAttribute('aria-label',t('search'));$('#library-clear').hidden=!query;$('#library-clear').setAttribute('aria-label',searchClearText(config.locale()));$('#library-clear').title=searchClearText(config.locale());
  $('#library-source').innerHTML=['all','catalog','public','private'].map(type=>`<option value="${type}">${escape(type==='all'?config.tr('All'):source(type))}</option>`).join('');$('#library-source').value=kind;$('#library-source').setAttribute('aria-label',config.tr('Photo'));$('#library-source-label').innerHTML=icon('photos')+escape(config.tr('Photo'));$('#library-category-label').innerHTML=icon('leaf')+escape(config.tr('Category'));
  const scoped=librarySelection(all,{mode,query,kind}).map(p=>p.record),option=(id,label)=>`<option value="${id}">${escape(label)} · ${number(filterPublicPosts(scoped,{category:id}).length)}</option>`;
  $('#library-category').innerHTML=option('all',config.tr('All'))+['Plants','Animals','Fungi'].map(kingdom=>`<optgroup label="${escape(config.tr(kingdom))}">${option(kingdom,config.tr(kingdom))}${groupDefs.filter(([,k])=>k===kingdom&&kingdom!=='Fungi').map(([id,,label])=>option(id,config.tr(label))).join('')}</optgroup>`).join('')+option('Other',config.tr('Other'));$('#library-category').value=category;$('#library-category').setAttribute('aria-label',config.tr('Category'));
