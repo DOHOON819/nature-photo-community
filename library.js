@@ -1,7 +1,7 @@
-import{groupIcon}from'./taxonomy.js?v=journal43';
-import{classifyPost}from'./public-filter.js?v=journal43';
-import{libraryText}from'./library-words.js?v=journal43';
-import{libraryKey,librarySelection,readLibrary,writeLibrary}from'./library-store.js?v=journal43';
+import{groupIcon}from'./taxonomy.js?v=journal44';
+import{classifyPost}from'./public-filter.js?v=journal44';
+import{libraryText}from'./library-words.js?v=journal44';
+import{libraryKey,librarySelection,readLibrary,writeLibrary}from'./library-store.js?v=journal44';
 const $=s=>document.querySelector(s),escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=id=>'<svg class="ui-icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 let config,ready,mode='recent',query='',kind='all',limit=30,queue=Promise.resolve(),toastTimer;

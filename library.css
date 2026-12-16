@@ -45,3 +45,13 @@ label .optional-label{font-size:11px;color:#879077;font-weight:400;margin-inline
 #catalog-grid .specimen-label{min-height:50px;padding-inline-end:56px}
 #catalog-grid .photo-credit{display:block}
 @media(max-width:600px){#catalog-grid .specimen>.organism-like{inset-block-start:6px;inset-inline-end:8px;width:34px;height:34px;min-height:34px;padding:7px}#catalog-grid .specimen-label{min-height:46px;padding-inline-end:49px}}
+
+/* Keep social actions together and leave taxonomy beside the photo title. */
+#feed .post-actions{display:flex;align-items:center;gap:10px;margin:12px 0 8px;min-width:0}
+#feed .post-actions>.organism-like{margin:0}
+body[data-photo-layout=grid] #feed .post-actions{border-top:1px solid #e2e5d7;margin:10px 0 0;padding:6px 0;min-height:46px;gap:8px}
+body[data-photo-layout=grid] #feed .post-actions>.organism-like{width:36px;height:36px;min-height:36px;padding:8px}
+body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview{flex:1;width:auto;min-width:0;min-height:36px;margin:0;border:0;border-radius:7px;padding:6px 8px;justify-content:center;background:#edf0e3;gap:6px}
+body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview>.ui-icon{flex:none}
+body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview>span{min-width:0}
+@media(max-width:600px){body[data-photo-layout=grid] #feed .post-actions{margin-top:8px;gap:6px}body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview{padding-inline:6px;gap:4px}}
