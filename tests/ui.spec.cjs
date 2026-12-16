@@ -21,7 +21,7 @@ let browser;
   const url='http://127.0.0.1:'+server.address().port;
   browser=await chromium.launch({headless:true,executablePath:process.env.NATURE_BROWSER});
   const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
-  const errors=[];let mode='posts',commentMode='normal',channelGallery=false,channelFail=false,followTitle='지난 숲의 기록',requests=0,writes=0;const commentPages=[];let commentGate=null;
+  const errors=[];let mode='posts',commentMode='normal',channelGallery=false,channelFail=false,filterPageFail=false,followTitle='지난 숲의 기록',requests=0,writes=0;const commentPages=[];let commentGate=null;
   await context.route('https://api.github.com/**',async route=>{
     requests++;
     if(route.request().method()!=='GET'){writes++;return route.abort()}
@@ -38,6 +38,13 @@ let browser;
     const posts=[{number:7,created_at:'2026-12-16T10:00:00Z',title:'고사리 관찰',user:{login:'nature-test'},body:'<!-- nature-photo:Plants -->\n<!-- nature-group:ferns -->\n<!-- description:start -->직접 관찰한 잎입니다.<!-- description:end -->\n![fern](https://github.com/user-attachments/assets/mock-fern)'}];
     if(mode==='anonymous')posts[0].body+='\n<!-- nature-author:'+encodeURIComponent(JSON.stringify({v:1,nickname:'',anonymous:true,entryId:null}))+' -->';
     const query=new URL(route.request().url()).searchParams;
+    if(mode==='filter'){
+      const make=(id,title,category,group,author,nickname='',anonymous=false)=>({number:id,title,created_at:'2026-12-16T10:00:00Z',user:{login:author},body:'<!-- nature-photo:'+category+' -->\n'+(group?'<!-- nature-group:'+group+' -->\n':'')+'<!-- nature-author:'+encodeURIComponent(JSON.stringify({v:1,nickname,anonymous,entryId:null}))+' -->\n<!-- description:start -->숲의 잎과 꽃<!-- description:end -->\n![photo](https://github.com/user-attachments/assets/mock-fern)'});
+      const first=[make(201,'숲의 고사리','Plants','ferns','forest-observer','잎의 기록'),make(202,'나비','Insects',null,'garden-observer'),make(203,'담장의 고사리','Plants','ferns','private-observer','',true),make(204,'고양이','Mammals',null,'animal-observer')];
+      if(query.has('creator'))return route.fulfill({json:first.filter(p=>p.user.login===query.get('creator'))});
+      if(query.get('page')==='2'&&filterPageFail)return route.fulfill({status:503,body:'unavailable'});
+      return route.fulfill({json:query.get('page')==='2'?[first[0],make(205,'새 고사리','Plants','ferns','forest-observer','잎의 기록')]:first,headers:query.get('page')!=='2'?{'access-control-expose-headers':'link',link:'<https://api.github.com/repos/DOHOON819/nature-photo-community/issues?page=2>; rel="next"'}:{}});
+    }
     if(channelGallery&&query.has('creator')){
       const record=(id,group,title)=>({...posts[0],number:id,user:{login:query.get('creator')},title,body:posts[0].body.replace('nature-group:ferns','nature-group:'+group)});
       if(query.get('page')==='2'&&channelFail)return route.fulfill({status:503,body:'unavailable'});
@@ -53,6 +60,7 @@ let browser;
   assert.equal(await page.locator('#community h1').textContent(),'모두의 관찰');
   assert.equal(await page.locator('#discover-reference').isVisible(),false);
   assert.ok(await page.locator('#feed .public-photo').first().evaluate(e=>e.getBoundingClientRect().top<400));
+  await page.locator('#feed .public-photo img').first().evaluate(e=>e.decode());
   await page.screenshot({path:path.join(output,'public-home-desktop.png')});
   await page.goto(url+'/#community');await page.waitForSelector('#feed .card');assert.equal(await page.locator('#journal-discover').getAttribute('aria-selected'),'true');
   await page.goto(url+'/#guide');await page.waitForFunction(()=>document.querySelectorAll('.specimen').length===24);
@@ -423,6 +431,27 @@ let browser;
   await page.locator('.mobile-upload').click();assert.equal(await page.locator('#dialog').evaluate(e=>e.open),true);await page.keyboard.press('Escape');
   mode='error';await page.reload();await page.locator('#journal-discover').click();await page.waitForSelector('.feed-error');assert.equal(await page.locator('#more-posts').isVisible(),true);await page.waitForSelector('.discovery-card');assert.equal(await page.locator('.discovery-card').count(),13);
   mode='posts';await page.locator('#more-posts').click();await page.waitForSelector('.card');assert.equal(await page.locator('#discover-reference').isVisible(),false);
+  mode='filter';channelGallery=false;await page.evaluate(()=>localStorage.setItem('nature-following-v1',JSON.stringify(['forest-observer'])));await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#feed .card').length===4);
+  assert.equal(await page.locator('#public-match-count').textContent(),'4 / 4');
+  await page.locator('#public-category').selectOption('Plants');assert.equal(await page.locator('#feed .card').count(),2);
+  await page.locator('#public-query').fill('잎의 기록');assert.equal(await page.locator('#feed .card').count(),1);assert.equal(await page.locator('#feed .card').getAttribute('data-post-id'),'201');
+  await page.locator('#public-query').fill('private-observer');assert.equal(await page.locator('#feed .card').count(),0);assert.equal(await page.locator('#discover-reference').isVisible(),false);
+  await page.locator('#public-reset').click();assert.equal(await page.locator('#feed .card').count(),4);assert.equal(await page.evaluate(()=>document.activeElement.id),'public-query');
+  await page.locator('#public-query').evaluate(e=>{e.value='고사리';e.dispatchEvent(new InputEvent('input',{bubbles:true,isComposing:true}))});assert.equal(await page.locator('#feed .card').count(),4);
+  await page.locator('#public-query').dispatchEvent('compositionend');assert.equal(await page.locator('#feed .card').count(),2);
+  await page.locator('#public-category').selectOption('ferns');await page.locator('#feed .public-photo').first().click();assert.equal(await page.locator('#public-viewer-next').isDisabled(),false);await page.locator('#public-viewer-next').click();assert.equal(await page.locator('#public-viewer-title').textContent(),'담장의 고사리');assert.equal(await page.locator('#public-viewer-next').isDisabled(),true);await page.keyboard.press('Escape');await page.waitForFunction(()=>document.activeElement.dataset.publicPhoto==='203');
+  await page.locator('#journal-following').click();await page.waitForFunction(()=>document.querySelector('#feed').getAttribute('aria-busy')==='false');assert.equal(await page.locator('#public-query').inputValue(),'');assert.equal(await page.locator('#public-category').inputValue(),'all');
+  await page.locator('#journal-discover').click();assert.equal(await page.locator('#public-query').inputValue(),'고사리');assert.equal(await page.locator('#public-category').inputValue(),'ferns');
+  await page.locator('#public-query').fill('새 고사리');assert.equal(await page.locator('#feed .card').count(),0);assert.equal(await page.locator('#more-posts').isVisible(),true);
+  filterPageFail=true;await page.locator('#more-posts').click();await page.waitForSelector('.feed-error');assert.equal(await page.locator('#public-query').inputValue(),'새 고사리');assert.equal(await page.locator('#public-match-count').textContent(),'0 / 4');
+  filterPageFail=false;await page.locator('#more-posts').click();await page.waitForSelector('[data-post-id="205"]');assert.equal(await page.locator('#public-match-count').textContent(),'1 / 5');assert.equal(await page.locator('#more-posts').isVisible(),false);
+  for(const width of [320,390,1024]){
+    await page.setViewportSize({width,height:844});
+    for(const locale of locales){await page.locator('#lang').selectOption(locale,{force:true});assert.equal(await page.locator('#public-query').inputValue(),'새 고사리');assert.equal(await page.locator('#public-category').inputValue(),'ferns');assert.equal(await page.locator('#feed .card').count(),1);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'public search overflow '+width+' '+locale)}
+    await page.locator('#lang').selectOption('ko',{force:true});await page.evaluate(()=>scrollTo(0,0));await page.locator('#feed .public-photo img').first().evaluate(e=>e.decode());await page.screenshot({path:path.join(output,'public-search-'+width+'.png')});
+  }
+  await page.locator('#public-reset').click();await page.locator('#public-category').selectOption('Animals');assert.equal(await page.locator('#feed .card').count(),2);await page.locator('#journal-mine').click();assert.equal(await page.locator('#public-controls').isVisible(),false);await page.locator('#journal-discover').click();assert.equal(await page.locator('#feed .card').count(),2);
+  await page.setViewportSize({width:390,height:844});
   await page.locator('#guide-nav-mobile').click();assert.equal(await page.locator('#guide').isVisible(),true);
   await page.locator('.locale-menu summary').click();await page.locator('#lang').selectOption('ar');assert.equal(await page.locator('html').getAttribute('dir'),'rtl');await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(output,'arabic-mobile.png')});
   assert.deepEqual(errors,[]);assert.equal(writes,0);

@@ -7,3 +7,5 @@ const icons={
  Amphibians:'frog',Fish:'fish',Insects:'insect',Fungi:'mushroom'
 };
 export const groupIcon=group=>Object.hasOwn(icons,group)?icons[group]:'grid';
+
+export const groupDefs=[['flowering','Plants','Flowering plants'],['conifers','Plants','Gymnosperms'],['ferns','Plants','Ferns'],['mosses','Plants','Mosses'],['mammals','Animals','Mammals'],['reptiles','Animals','Reptiles'],['birds','Animals','Birds'],['amphibians','Animals','Amphibians'],['fish','Animals','Fish'],['insects','Animals','Insects'],['arachnids','Animals','Arachnids'],['molluscs','Animals','Molluscs'],['fungi','Fungi','Fungi']];

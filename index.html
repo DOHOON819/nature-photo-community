@@ -8,9 +8,9 @@
   <meta name="description" content="식물, 동물, 균류를 사진으로 만나는 생물 도감. 이름과 학명으로 찾아보고, 직접 촬영한 생물 사진을 공유하세요.">
   <title>생물 사진 도감</title>
   <link rel="icon" href="./assets/nature-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=journal31">
-  <link rel="stylesheet" href="./nature.css?v=journal31">
-  <link rel="stylesheet" href="./journal.css?v=journal31">
+  <link rel="stylesheet" href="./style.css?v=journal32">
+  <link rel="stylesheet" href="./nature.css?v=journal32">
+  <link rel="stylesheet" href="./journal.css?v=journal32">
 </head>
 <body>
   <svg class="svg-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -81,6 +81,11 @@
     <section id="community" hidden>
       <div class="section-top"><div><span class="eyebrow" data-t="Nature Photos">생물 사진 공유</span><h2 data-t="Shared photos">내 생물 도감</h2></div><button class="primary community-upload" data-open-upload><svg class="ui-icon" aria-hidden="true"><use href="#i-camera"/></svg><span data-t="Upload a photo">사진 올리기</span></button></div>
       <p class="community-note"><svg class="ui-icon" aria-hidden="true"><use href="#i-info"/></svg><span data-t="GitHub sign-in is required to share photos and comments.">사진과 댓글 작성에는 GitHub 로그인이 필요합니다.</span></p>
+      <form id="public-controls" role="search" hidden>
+        <div class="public-search-field"><svg class="ui-icon" aria-hidden="true"><use href="#i-search"/></svg><input id="public-query" type="search" maxlength="120" autocomplete="off" aria-describedby="public-search-scope"><button id="public-reset" type="button" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+        <select id="public-category"></select>
+        <div class="public-search-caption"><span id="public-search-scope"></span><output id="public-match-count" aria-live="polite"></output></div>
+      </form>
       <div id="feed" class="catalog-grid"></div><div class="load-wrap"><button id="more-posts" class="secondary" data-t="Load more" hidden>더 보기</button></div><section id="discover-reference" hidden></section>
     </section>
   </main>
@@ -102,7 +107,7 @@
     </form>
   </dialog>
   <dialog id="detail" class="detail" aria-labelledby="detail-title"><button id="detail-close" class="icon-close detail-close" aria-label="닫기"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button><div id="detail-content"></div></dialog>
-  <script type="module" src="./app.js?v=journal31"></script>
+  <script type="module" src="./app.js?v=journal32"></script>
 </body>
 </html>
 

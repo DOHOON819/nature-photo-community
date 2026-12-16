@@ -1,4 +1,4 @@
-import {validLogin} from './identity.js?v=journal31';
+import {validLogin} from './identity.js?v=journal32';
 
 export function routeFromHash(hash){
  if(hash==='#notebook')return{view:'community',mode:'mine',channel:null};
