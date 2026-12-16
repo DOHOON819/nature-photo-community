@@ -1,17 +1,17 @@
-import{searchClearText}from'./search-clear-words.js?v=journal74';
-import{bindPhotoRetry}from'./photo-retry.js?v=journal74';
-import{libraryText}from'./library-words.js?v=journal74';
-import{likeButton,remember,focusLibrary,refreshLibrary,captureLibraryOrigin,restoreLibraryOrigin}from'./library.js?v=journal74';
-import{photoLayoutText,discoveryText}from'./discovery-words.js?v=journal74';
-import{latestObserverPhotos}from'./following-feed.js?v=journal74';
-import{filterPublicPosts,publicTaxonFilter}from'./public-filter.js?v=journal74';
-import{groupIcon}from'./taxonomy.js?v=journal74';
-import{enablePageSwipe}from'./journal-swipe.js?v=journal74';
-import{routeFromHash,hashForMode}from'./journal-route.js?v=journal74';
-import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal74';
-import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal74';
-import{journalText}from'./journal-words.js?v=journal74';
-import{newPostUrl,parsePost,getPage}from'./github.js?v=journal74';
+import{searchClearText}from'./search-clear-words.js?v=journal75';
+import{bindPhotoRetry}from'./photo-retry.js?v=journal75';
+import{libraryText}from'./library-words.js?v=journal75';
+import{likeButton,remember,focusLibrary,refreshLibrary,captureLibraryOrigin,restoreLibraryOrigin}from'./library.js?v=journal75';
+import{photoLayoutText,discoveryText}from'./discovery-words.js?v=journal75';
+import{latestObserverPhotos}from'./following-feed.js?v=journal75';
+import{filterPublicPosts,publicTaxonFilter}from'./public-filter.js?v=journal75';
+import{groupIcon}from'./taxonomy.js?v=journal75';
+import{enablePageSwipe}from'./journal-swipe.js?v=journal75';
+import{routeFromHash,hashForMode}from'./journal-route.js?v=journal75';
+import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal75';
+import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal75';
+import{journalText}from'./journal-words.js?v=journal75';
+import{newPostUrl,parsePost,getPage}from'./github.js?v=journal75';
 const $=s=>document.querySelector(s),html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const categoryFor={flowering:'Plants',conifers:'Plants',ferns:'Plants',mosses:'Plants',mammals:'Mammals',reptiles:'Reptiles',birds:'Birds',amphibians:'Amphibians',fish:'Fish',insects:'Insects',arachnids:'Other',molluscs:'Other',fungi:'Fungi'};
 let config,profile=readProfile(),records=[],spread=0,bookAnchor=0,bookQuery='',indexQuery='',mode='discover',filter='all',editing=null,channel=null,channelPosts=[],channelPage=1,channelMore=false,channelBusy=false,channelEpoch=0,channelReturn='mine',viewedRecord=null;
@@ -68,7 +68,7 @@ export function refreshJournal(){
  $('#upload-heading').textContent=text(editing?'edit':'add');$('#profile-close').setAttribute('aria-label',config.tr('Close'));
  $('#record-location').placeholder=text('locationHint');$('#record-photo').setAttribute('aria-label',text('choosePhoto'));$('#journal-restore').setAttribute('aria-label',text('import'));if($('#profile-dialog').open)previewIdentity();syncRecordGroups();previewUploadIdentity();syncDraftPhoto();
  document.querySelectorAll('[data-mode]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.mode===mode);b.classList.toggle('selected',b.dataset.mode===mode)});
- renderBook();renderFollowing();if(channel)renderChannel();if(viewedRecord)renderRecordPhoto();if($('#public-viewer')?.open)renderPublicPhoto(true);if(publishingRecord&&$('#publish-dialog')?.open)renderPublish();
+ renderBook();renderFollowing();if(channel)renderChannel();if(viewedRecord)renderRecordPhoto(true);if($('#public-viewer')?.open)renderPublicPhoto(true);if(publishingRecord&&$('#publish-dialog')?.open)renderPublish();
 }
 function openProfile(){$('#profile-nickname').value=profile.nickname;$('#profile-anonymous').checked=profile.anonymous;previewIdentity();$('#profile-dialog').showModal();$('.profile-content').scrollTop=0}
 function previewIdentity(){const nickname=cleanNickname($('#profile-nickname').value),anonymous=$('#profile-anonymous').checked,name=anonymous?text('anonymousName'):nickname||text('untitled');$('#identity-preview-name').textContent=name;$('#identity-preview-avatar').innerHTML=anonymous||!nickname?'<svg class="ui-icon"><use href="#i-leaf"/></svg>':html(Array.from(nickname)[0]);$('.identity-preview').classList.toggle('is-anonymous',anonymous);$('#profile-error').textContent='';$('#profile-nickname').removeAttribute('aria-invalid')}
@@ -335,9 +335,13 @@ export function openRecordPhoto(id,sequence=null){
  renderRecordPhoto();dialog.showModal();
 }
 function moveRecordPhoto(step){const focusedId=document.activeElement?.id;const selected=recordLibrarySequence||selectedRecords(),index=selected.findIndex(p=>p.id===viewedRecord),next=selected[index+step];if(!next)return;viewedRecord=next.id;remember('private',next);bookAnchor=index+step;spread=Math.floor(bookAnchor/(matchMedia('(max-width:600px)').matches?1:2));renderBook();renderRecordPhoto();const focusTarget=focusedId?document.getElementById(focusedId):null;(focusTarget&&!focusTarget.disabled?focusTarget:$('#record-viewer')).focus({preventScroll:true})}
-function renderRecordPhoto(){
+function renderRecordPhoto(preservePosition=false){
  const selected=recordLibrarySequence||selectedRecords(),index=selected.findIndex(p=>p.id===viewedRecord),entry=selected[index];if(!entry)return;
- $('#record-viewer').innerHTML=`<header class="record-viewer-bar"><span>${html(text('notebook'))}</span><button id="record-viewer-close" class="icon-close" aria-label="${html(config.tr('Close'))}">×</button></header><div class="record-viewer-layout"><div class="record-viewer-image"><img src="${photo(entry)}" alt="${html(entry.title)}"></div><section class="record-viewer-notes"><span class="eyebrow taxonomy-heading"><svg class="ui-icon" aria-hidden="true"><use href="#i-${groupIcon(entry.group)}"/></svg>${html(config.groupLabel(entry.group))}</span><h2 id="record-viewer-title">${html(entry.title)}</h2>${observationFacts(entry)}${entry.description?`<p class="handwritten-note">${html(entry.description)}</p>`:''}</section></div><nav class="viewer-page-nav" aria-label="${html(text('record'))}"><button id="record-viewer-prev" aria-label="${html(text('previous'))}" ${index===0?'disabled':''}>${document.documentElement.dir==='rtl'?'→':'←'}</button><div class="library-viewer-actions"><span>${index+1} / ${selected.length}</span>${likeButton('private',entry,'record-like')}</div><button id="record-viewer-next" aria-label="${html(text('next'))}" ${index===selected.length-1?'disabled':''}>${document.documentElement.dir==='rtl'?'←':'→'}</button></nav>`;
+ const dialog=$('#record-viewer'),scroll=preservePosition?(dialog.querySelector('.record-viewer-layout')?.scrollTop||0):0,notesScroll=preservePosition?(dialog.querySelector('.record-viewer-notes')?.scrollTop||0):0,focusId=preservePosition&&dialog.contains(document.activeElement)?document.activeElement.id:null;
+ const previousPhoto=preservePosition?dialog.querySelector('.record-viewer-image>img'):null,imageWidth=previousPhoto?.naturalWidth||Number(previousPhoto?.getAttribute('width')),imageHeight=previousPhoto?.naturalHeight||Number(previousPhoto?.getAttribute('height'));
+ dialog.innerHTML=`<header class="record-viewer-bar"><span>${html(text('notebook'))}</span><button id="record-viewer-close" class="icon-close" aria-label="${html(config.tr('Close'))}">×</button></header><div class="record-viewer-layout"><div class="record-viewer-image"><img src="${photo(entry)}" alt="${html(entry.title)}"></div><section class="record-viewer-notes"><span class="eyebrow taxonomy-heading"><svg class="ui-icon" aria-hidden="true"><use href="#i-${groupIcon(entry.group)}"/></svg>${html(config.groupLabel(entry.group))}</span><h2 id="record-viewer-title">${html(entry.title)}</h2>${observationFacts(entry)}${entry.description?`<p class="handwritten-note">${html(entry.description)}</p>`:''}</section></div><nav class="viewer-page-nav" aria-label="${html(text('record'))}"><button id="record-viewer-prev" aria-label="${html(text('previous'))}" ${index===0?'disabled':''}>${document.documentElement.dir==='rtl'?'→':'←'}</button><div class="library-viewer-actions"><span>${index+1} / ${selected.length}</span>${likeButton('private',entry,'record-like')}</div><button id="record-viewer-next" aria-label="${html(text('next'))}" ${index===selected.length-1?'disabled':''}>${document.documentElement.dir==='rtl'?'←':'→'}</button></nav>`;
+ if(imageWidth&&imageHeight){const image=dialog.querySelector('.record-viewer-image>img');image.width=imageWidth;image.height=imageHeight}
+ const notes=dialog.querySelector('.record-viewer-notes');notes.id='record-viewer-notes';notes.tabIndex=0;notes.setAttribute('aria-labelledby','record-viewer-title');dialog.querySelector('.record-viewer-layout').scrollTop=scroll;notes.scrollTop=notesScroll;if(focusId){const focus=document.getElementById(focusId);(focus&&!focus.disabled?focus:dialog).focus({preventScroll:true})}
  $('#record-viewer-close').onclick=()=>$('#record-viewer').close();$('#record-viewer-prev').onclick=()=>moveRecordPhoto(-1);$('#record-viewer-next').onclick=()=>moveRecordPhoto(1);
 }
 

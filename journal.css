@@ -930,23 +930,23 @@ body[data-startup=error] main,body[data-startup=error] .mobile-nav,body[data-sta
 #reference-status>div{flex:1 1 170px;min-width:0}#reference-status-title{font:600 13px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}#reference-status-message{margin:4px 0 0;font:12px/1.7 system-ui,sans-serif;overflow-wrap:anywhere}
 #reference-progress{width:80px;height:6px;accent-color:#71885c}#reference-retry{min-height:44px;max-width:100%;gap:8px;padding:9px 13px;font-size:12px;color:#536344;background:#fcf9ee;border-color:#c9bc97;white-space:normal;overflow-wrap:anywhere}#reference-retry>.ui-icon{width:16px;height:16px;flex:none}
 
-/* Keep the photograph beside its notes while reading a shared observation. */
-#public-viewer .record-viewer-image{background:radial-gradient(ellipse at 45% 35%,#405446,#263b30);padding:22px}
-#public-viewer .record-viewer-image>img{height:auto;border:6px solid #fbf6e5;background:#eee8d6;outline:1px solid #b9ae83;outline-offset:3px;box-shadow:0 10px 24px #10261c55}
-#public-viewer .record-viewer-notes{scrollbar-width:thin;scrollbar-color:#b5a77e #eee5ce;scroll-padding-block:20px}
-#public-viewer .record-viewer-notes>*{flex-shrink:0}
-#public-viewer .record-viewer-notes:focus-visible{outline:2px solid #7b8963;outline-offset:-5px}
+/* Keep the photograph beside its notes while reading an observation. */
+:is(#public-viewer,#record-viewer) .record-viewer-image{background:radial-gradient(ellipse at 45% 35%,#405446,#263b30);padding:22px}
+:is(#public-viewer,#record-viewer) .record-viewer-image>img{height:auto;border:6px solid #fbf6e5;background:#eee8d6;outline:1px solid #b9ae83;outline-offset:3px;box-shadow:0 10px 24px #10261c55}
+:is(#public-viewer,#record-viewer) .record-viewer-notes{scrollbar-width:thin;scrollbar-color:#b5a77e #eee5ce;scroll-padding-block:20px}
+:is(#public-viewer,#record-viewer) .record-viewer-notes>*{flex-shrink:0}
+:is(#public-viewer,#record-viewer) .record-viewer-notes:focus-visible{outline:2px solid #7b8963;outline-offset:-5px}
 @media(min-width:601px){
- #public-viewer .record-viewer-layout{height:min(640px,calc(100dvh - 200px));grid-template-rows:minmax(0,1fr);overflow:hidden}
- #public-viewer .record-viewer-image{min-height:0;overflow:hidden}
- #public-viewer .record-viewer-image:has(.photo-recovery){overflow-y:auto;align-items:start}
- #public-viewer .photo-recovery{min-height:0;padding:12px 6px}
- #public-viewer .record-viewer-image>img{min-height:0;width:100%;height:100%;max-height:100%;object-fit:contain}
- #public-viewer .record-viewer-notes{min-height:0;overflow-y:auto;overscroll-behavior:contain;border-inline-start:1px solid #b6a57a66}
+ :is(#public-viewer,#record-viewer) .record-viewer-layout{height:min(640px,calc(100dvh - 200px));grid-template-rows:minmax(0,1fr);overflow:hidden}
+ :is(#public-viewer,#record-viewer) .record-viewer-image{min-height:0;overflow:hidden}
+ :is(#public-viewer,#record-viewer) .record-viewer-image:has(.photo-recovery){overflow-y:auto;align-items:start}
+ :is(#public-viewer,#record-viewer) .photo-recovery{min-height:0;padding:12px 6px}
+ :is(#public-viewer,#record-viewer) .record-viewer-image>img{min-height:0;width:100%;height:100%;max-height:100%;object-fit:contain}
+ :is(#public-viewer,#record-viewer) .record-viewer-notes{min-height:0;overflow-y:auto;overscroll-behavior:contain;border-inline-start:1px solid #b6a57a66}
 }
 @media(max-width:600px){
- #public-viewer .record-viewer-image{padding:16px}
- #public-viewer .record-viewer-image>img{border-width:4px;outline-offset:2px;box-shadow:0 6px 16px #10261c44}
+ :is(#public-viewer,#record-viewer) .record-viewer-image{padding:16px}
+ :is(#public-viewer,#record-viewer) .record-viewer-image>img{border-width:4px;outline-offset:2px;box-shadow:0 6px 16px #10261c44}
 }
 
 /* Search the photograph index without changing the open volume or its section. */
