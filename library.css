@@ -93,3 +93,28 @@ body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview>span{min-
 .observation-label-heading>.organism-like{width:42px;height:42px;min-height:42px;background:#f8f0da;border-color:#c9bc95;color:#8a8060;box-shadow:0 2px 0 #b6a77e22}
 .observation-label-heading>.organism-like[aria-pressed=true]{background:#f3e0d1;border-color:#c89e88;color:#9a5651}
 @media(max-width:600px){.observation-label-heading{gap:9px}.observation-label-heading>.organism-like{width:44px;height:44px;min-height:44px}}
+
+/* Saved photographs read like index cards, with a distinct name and source. */
+.library-card{display:flex;flex-direction:column;background:linear-gradient(115deg,#faf6e8,#f8f3e3);border-color:#d3c8a7;border-radius:3px 3px 10px 3px;box-shadow:0 3px 0 #e2d8bc66,0 6px 14px #4f51350a}
+.library-card-top{padding:5px 10px;min-height:50px;background:#f7f3e4}
+.library-card-top .organism-like{width:40px;height:40px;min-height:40px;padding:9px;background:#fff9ea;border-color:#d6caaa}
+.library-card-top .organism-like[aria-pressed=true]{background:#f5e3d8;border-color:#d1a18e;color:#a14f4d}
+.library-card-top .library-taxon{min-height:32px;border-color:#d5d7bf;background:#f0f0df;border-radius:4px}
+.library-photo{display:flex;flex:1;flex-direction:column;min-height:0}
+.library-photo img{flex:none;border-block:1px solid #d8cfb4;background:#eae6d5}
+.library-photo strong{margin:14px 13px 7px;font-weight:600;color:#3e4e34;line-height:1.55;word-break:keep-all}
+.library-photo>small{line-height:1.7;color:#746b50;margin-bottom:14px}
+.library-photo[data-library-open^="catalog:"]>small{font-family:Georgia,'Batang',serif;font-style:italic}
+.library-photo:focus-visible{outline:2px solid #657e4e;outline-offset:-4px}
+.library-origin{margin:0 12px;padding:10px 0;gap:6px 10px;border-top:1px solid #d7ceb54d}
+.library-origin>span:first-child{color:#777454}
+.library-origin .library-author{width:100%;justify-content:space-between;min-height:38px;padding:6px 8px;border:1px solid #d2d8bb;border-radius:4px;background:#eef0df;color:#4d643c}
+.library-origin .library-author.anonymous{width:auto;min-height:0;padding:0;border:0;background:none;color:#746d53}
+.library-card>.library-credit{padding:9px 12px;background:#f1eddd;border-color:#d8cfb5;color:#776f54}
+@media(max-width:600px){
+ .library-card-top{padding:3px 8px;min-height:46px;gap:5px}
+ .library-photo strong{font-size:16px;margin:11px 10px 6px;line-height:1.5}
+ .library-photo>small{margin-inline:10px;margin-bottom:11px}
+ .library-origin{margin-inline:10px;padding-block:9px}
+ .library-card>.library-credit{padding:8px 10px}
+}
