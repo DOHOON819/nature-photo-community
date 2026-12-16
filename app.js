@@ -1,9 +1,9 @@
-import{FollowingFeed}from'./following-feed.js?v=journal3';
-import{readFollowing}from'./identity.js?v=journal3';
-import{initJournal,refreshJournal,authorLink,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal3';
-import{localizedName,photographer}from'./names.js?v=journal3';
-import{languages,ko,dictionaries}from'./languages.js?v=journal3';
-import{parsePost,newPostUrl,getPage}from'./github.js?v=journal3';
+import{FollowingFeed}from'./following-feed.js?v=journal4';
+import{readFollowing}from'./identity.js?v=journal4';
+import{initJournal,refreshJournal,authorLink,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal4';
+import{localizedName,photographer}from'./names.js?v=journal4';
+import{languages,ko,dictionaries}from'./languages.js?v=journal4';
+import{parsePost,newPostUrl,getPage}from'./github.js?v=journal4';
 const $=s=>document.querySelector(s),escape=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=id=>'<svg class="ui-icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const groupDefs=[['flowering','Plants','Flowering plants'],['conifers','Plants','Gymnosperms'],['ferns','Plants','Ferns'],['mosses','Plants','Mosses'],['mammals','Animals','Mammals'],['reptiles','Animals','Reptiles'],['birds','Animals','Birds'],['amphibians','Animals','Amphibians'],['fish','Animals','Fish'],['insects','Animals','Insects'],['arachnids','Animals','Arachnids'],['molluscs','Animals','Molluscs'],['fungi','Fungi','Fungi']];
@@ -56,7 +56,7 @@ function renderComments(id){const d=document.querySelector('details[data-id="'+i
 const commentBusy=new Set();async function loadComments(id,reset=false){if(commentBusy.has(id))return;commentBusy.add(id);try{const old=comments.get(id)||{items:[],page:1};const r=await getPage('/issues/'+id+'/comments',reset?1:old.page);comments.set(id,{items:reset?r.items:[...old.items,...r.items],page:reset?2:old.page+1,more:r.more});renderComments(id)}catch{const d=document.querySelector('details[data-id="'+id+'"]');if(d){d.querySelector('.comment-list').textContent=tr('Could not load comments.');d.querySelector('.more-comments').hidden=false}}finally{commentBusy.delete(id)}}
 $('#open').onclick=()=>$('#dialog').showModal();$('#close').onclick=()=>$('#dialog').close();$('#more-posts').onclick=()=>isFollowing()?loadFollowing():load(loadError&&retryReset);$('#upload').onsubmit=e=>{e.preventDefault();const f=e.currentTarget;window.open(newPostUrl({title:f.elements.title.value,category:({flowering:'Plants',conifers:'Plants',ferns:'Plants',mosses:'Plants',mammals:'Mammals',reptiles:'Reptiles',birds:'Birds',amphibians:'Amphibians',fish:'Fish',insects:'Insects',arachnids:'Other',molluscs:'Other',fungi:'Fungi'})[f.elements.category.value],group:f.elements.category.value,description:f.elements.description.value,instruction:tr('Attach your photo on the next GitHub page, then submit.')}),'_blank','noopener');$('#dialog').close()};
 let lastRefresh=0;window.addEventListener('focus',()=>{if(loadedCommunity&&Date.now()-lastRefresh>60000){lastRefresh=Date.now();comments.clear();if(isFollowing())loadFollowing(true);else load(true)}});
-initJournal({locale:()=>locale,tr,groupLabel,renderFeed:render,publicPosts:()=>[...posts,...followingFeed.snapshot().items],syncFollowing,showCommunity:(scroll=true)=>view('community',scroll)});language(locale);view(location.hash==='#guide'?'guide':'community',false);journalRoute();try{const [r,n]=await Promise.all([fetch('./catalog.json?v=journal3'),fetch('./species-names.json?v=journal3')]);if(!r.ok||!n.ok)throw Error();catalog=await r.json();speciesNames=await n.json();renderCatalog();hero()}catch{$('#catalog-status').hidden=false;$('#catalog-status').textContent=tr('Could not load photos.')}
+initJournal({locale:()=>locale,tr,groupLabel,renderFeed:render,publicPosts:()=>[...posts,...followingFeed.snapshot().items],syncFollowing,showCommunity:(scroll=true)=>view('community',scroll)});language(locale);view(location.hash==='#guide'?'guide':'community',false);journalRoute();try{const [r,n]=await Promise.all([fetch('./catalog.json?v=journal4'),fetch('./species-names.json?v=journal4')]);if(!r.ok||!n.ok)throw Error();catalog=await r.json();speciesNames=await n.json();renderCatalog();hero()}catch{$('#catalog-status').hidden=false;$('#catalog-status').textContent=tr('Could not load photos.')}
 
 function syncFollowing(){const changed=followingFeed.sync(readFollowing()),state=followingFeed.snapshot();if(changed&&state.busy)followingSyncPending=true;if(isFollowing()&&(changed||state.unloaded)&&!state.busy)loadFollowing();else render()}
 async function loadFollowing(refresh=false){const pending=refresh?followingFeed.refresh():followingFeed.load();render();await pending;refreshJournal();render();if(followingSyncPending){followingSyncPending=false;if(isFollowing())loadFollowing()}}

@@ -1,4 +1,4 @@
-import{validLogin}from'./identity.js?v=journal3';
+import{validLogin}from'./identity.js?v=journal4';
 
 // Each channel has its own cursor; a busy global feed cannot hide a followed observer.
 export class FollowingFeed{

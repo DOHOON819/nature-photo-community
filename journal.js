@@ -1,12 +1,13 @@
-import{routeFromHash,hashForMode}from'./journal-route.js?v=journal3';
-import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal3';
-import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal3';
-import{journalText}from'./journal-words.js?v=journal3';
-import{newPostUrl,parsePost,getPage}from'./github.js?v=journal3';
+import{routeFromHash,hashForMode}from'./journal-route.js?v=journal4';
+import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal4';
+import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal4';
+import{journalText}from'./journal-words.js?v=journal4';
+import{newPostUrl,parsePost,getPage}from'./github.js?v=journal4';
 const $=s=>document.querySelector(s),html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const categoryFor={flowering:'Plants',conifers:'Plants',ferns:'Plants',mosses:'Plants',mammals:'Mammals',reptiles:'Reptiles',birds:'Birds',amphibians:'Amphibians',fish:'Fish',insects:'Insects',arachnids:'Other',molluscs:'Other',fungi:'Fungi'};
 let config,profile=readProfile(),records=[],spread=0,mode='mine',filter='all',editing=null,channel=null,channelPosts=[],channelPage=1,channelMore=false,channelBusy=false,channelEpoch=0,channelReturn='mine',viewedRecord=null;
 const photos=new Map();
+let previewEpoch=0;
 const text=key=>journalText(config.locale(),key),owner=()=>profile.anonymous?text('anonymousName'):profile.nickname||text('untitled');
 function photo(entry){if(!photos.has(entry.id))photos.set(entry.id,URL.createObjectURL(entry.photo));return photos.get(entry.id)}
 function status(message){$('#journal-status').textContent=message}
@@ -23,12 +24,14 @@ export function initJournal(options){
  $('#upload .upload-notes').innerHTML='<p class="note" data-j="privateNotice"></p>';
  $('#upload .upload-notes').insertAdjacentHTML('afterend',`<div class="upload-identity"><label for="upload-nickname" data-j="nickname"></label><input id="upload-nickname" maxlength="30" autocomplete="nickname"><label class="check-row"><input id="upload-anonymous" type="checkbox"><span data-j="anonymous"></span></label></div><label for="record-photo" class="photo-picker"><svg class="ui-icon" aria-hidden="true"><use href="#i-camera"/></svg><strong data-j="choosePhoto"></strong><span data-j="photoHint"></span><img id="record-preview" hidden alt=""></label><input id="record-photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif" required><div class="record-fields"><div><label for="record-date" data-j="date"></label><input id="record-date" type="date" required></div><div><label for="record-location" data-j="location"></label><input id="record-location" maxlength="100"></div></div>`);
  $('#upload .form-submit').innerHTML='<span data-j="savePrivate"></span>';$('#upload').insertAdjacentHTML('beforeend','<p id="record-error" role="status"></p>');
+ arrangeRecordEditor();
  $('#profile-form').insertAdjacentHTML('beforeend','<div class="restore-area"><label for="journal-restore" data-j="import"></label><input id="journal-restore" type="file" accept="application/json,.json"><p class="note" data-j="backupNote"></p></div>');$('#journal-restore').onchange=restore;
  $('#profile-open').onclick=openProfile;$('#profile-close').onclick=()=>$('#profile-dialog').close();
  $('#profile-form').onsubmit=e=>{e.preventDefault();const next={...profile,nickname:cleanNickname($('#profile-nickname').value),anonymous:$('#profile-anonymous').checked};if(!next.anonymous&&!next.nickname){$('#profile-error').textContent=text('selectNickname');return}if(persistProfile(next)){$('#profile-dialog').close();refreshJournal();status(text('saved'))}};
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>navigateMode(b.dataset.mode));
  $('#upload').onsubmit=saveObservation;
- $('#record-photo').onchange=async()=>{const preview=$('#record-preview');if(preview.dataset.url)URL.revokeObjectURL(preview.dataset.url);preview.hidden=true;const file=$('#record-photo').files[0];if(!file)return;try{const blob=await preparePhoto(file);preview.dataset.url=URL.createObjectURL(blob);preview.src=preview.dataset.url;preview.hidden=false;$('#record-error').textContent=''}catch{$('#record-error').textContent=text('photoError')}};
+ $('#record-photo').onchange=updateRecordPreview;
+ $('#dialog').addEventListener('close',clearRecordPreview);
  document.addEventListener('click',event=>{const publicPhoto=event.target.closest('[data-public-photo]');if(publicPhoto){const post=[...channelPosts,...config.publicPosts()].find(p=>p.id===Number(publicPhoto.dataset.publicPhoto));if(post)openPublicPhoto(post)}const target=event.target.closest('[data-open-upload],#open');if(target)openRecord();const visit=event.target.closest('a[href^="#channel/"]');if(visit){event.preventDefault();location.hash=visit.getAttribute('href')}});
  matchMedia('(max-width:600px)').addEventListener('change',()=>{spread=0;renderBook()});refreshJournal();loadRecords();
 }
@@ -37,12 +40,33 @@ export function refreshJournal(){
  document.querySelectorAll('[data-t="Shared photos"]').forEach(e=>e.textContent=text('notebook'));
  $('#profile-open').innerHTML=`<span class="observer-avatar" aria-hidden="true">${profile.nickname||profile.anonymous?html(Array.from(owner())[0]||''):'<svg class="ui-icon" aria-hidden="true"><use href="#i-leaf"/></svg>'}</span><span>${html(profile.nickname||profile.anonymous?owner():text('profile'))}</span><span class="profile-gear" aria-hidden="true">⚙</span>`;$('#profile-open').setAttribute('aria-label',text('profile'));$('.journal-tabs').setAttribute('aria-label',text('notebook'));
  $('#upload-heading').textContent=text(editing?'edit':'add');$('#profile-close').setAttribute('aria-label',config.tr('Close'));
+ $('#record-location').placeholder=text('locationHint');$('#record-photo').setAttribute('aria-label',text('choosePhoto'));
  document.querySelectorAll('[data-mode]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.mode===mode);b.classList.toggle('selected',b.dataset.mode===mode)});
  renderBook();renderFollowing();if(channel)renderChannel();if(viewedRecord)renderRecordPhoto();
 }
 function openProfile(){$('#profile-nickname').value=profile.nickname;$('#profile-anonymous').checked=profile.anonymous;$('#profile-error').textContent='';$('#profile-dialog').showModal()}
 function openRecord(entry=null){
+ clearRecordPreview();
  editing=entry;$('#upload').reset();$('#upload-nickname').value=profile.nickname;$('#upload-anonymous').checked=profile.anonymous;$('#record-date').value=entry?.observedAt||new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);$('#record-location').value=entry?.location||'';$('#title').value=entry?.title||'';$('#description').value=entry?.description||'';$('#category').value=entry?.group||'insects';$('#record-photo').required=!entry;$('#record-preview').hidden=!entry;if(entry)$('#record-preview').src=photo(entry);$('#record-error').textContent='';$('#upload-heading').textContent=text(entry?'edit':'add');if(!$('#dialog').open)$('#dialog').showModal();
+}
+function arrangeRecordEditor(){
+ const form=$('#upload'),body=document.createElement('div'),visual=document.createElement('div'),fields=document.createElement('div'),footer=document.createElement('div');
+ body.className='record-editor-body';visual.className='record-editor-photo';fields.className='record-editor-details';footer.className='record-editor-footer';
+ visual.innerHTML='<div class="record-editor-kicker"><svg class="ui-icon" aria-hidden="true"><use href="#i-leaf"/></svg><span data-j="volume"></span></div>';
+ visual.append($('.photo-picker'),$('#record-photo'));visual.append($('#upload .upload-notes'));
+ for(const id of ['title','category'])fields.append(form.querySelector(`label[for="${id}"]`),$('#'+id));
+ fields.append($('.record-fields'),form.querySelector('label[for="description"]'),$('#description'),$('.upload-identity'));
+ footer.append($('#record-error'),$('.form-submit'));body.append(visual,fields);form.append(body,footer);
+ $('.photo-picker').insertAdjacentHTML('afterbegin','<span class="photo-corner photo-corner-start" aria-hidden="true"></span><span class="photo-corner photo-corner-end" aria-hidden="true"></span>');
+ $('#record-photo').setAttribute('aria-label',text('choosePhoto'));$('#record-photo').setAttribute('aria-describedby','record-photo-hint');$('.photo-picker span[data-j="photoHint"]').id='record-photo-hint';
+}
+function clearRecordPreview(){
+ previewEpoch++;const preview=$('#record-preview');if(preview.dataset.url){URL.revokeObjectURL(preview.dataset.url);delete preview.dataset.url}preview.hidden=true;preview.removeAttribute('src');
+}
+async function updateRecordPreview(){
+ clearRecordPreview();const epoch=previewEpoch,preview=$('#record-preview'),file=$('#record-photo').files[0];$('#record-error').textContent='';
+ if(!file){if(editing){preview.src=photo(editing);preview.hidden=false}return}
+ try{const blob=await preparePhoto(file);if(epoch!==previewEpoch)return;preview.dataset.url=URL.createObjectURL(blob);preview.src=preview.dataset.url;preview.hidden=false}catch{if(epoch===previewEpoch)$('#record-error').textContent=text('photoError')}
 }
 async function saveObservation(event){
  event.preventDefault();const form=event.currentTarget,submit=form.querySelector('.form-submit');if(submit.disabled)return;

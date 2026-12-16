@@ -64,7 +64,7 @@ let browser;
   for(const width of [320,390,768,1024]){
     await page.setViewportSize({width,height:900});
     for(const locale of locales){
-      await page.locator('.locale-menu summary').click();await page.locator('#lang').selectOption(locale);
+      await page.locator('.locale-menu summary').click();await page.locator('#lang').selectOption(locale,{force:true});
       if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))overflow.push({width,locale});
     }
   }
@@ -72,7 +72,7 @@ let browser;
   for(const width of [320,390,1024]){
     await page.setViewportSize({width,height:900});
     for(const locale of locales){
-      await page.locator('.locale-menu summary').click();await page.locator('#lang').selectOption(locale);
+      await page.locator('.locale-menu summary').click();await page.locator('#lang').selectOption(locale,{force:true});
       if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))overflow.push({width,locale,view:'notebook'});
     }
   }
@@ -103,6 +103,20 @@ let browser;
   await page.locator('#upload-nickname').fill('숲의 기록자');
   await page.locator('#record-photo').setInputFiles(path.join(root,'assets/species/82574.jpg'));
   await page.locator('#title').fill('청나래고사리');await page.locator('#category').selectOption('ferns');await page.locator('#description').fill('직접 촬영한 생물 사진');
+  await page.waitForSelector('#record-preview:not([hidden])');
+  for(const width of [320,390,1024]){
+    await page.setViewportSize({width,height:800});
+    for(const locale of ['ko','ja','ar']){
+      await page.locator('#lang').selectOption(locale,{force:true});
+      const editor=await page.locator('#dialog').evaluate(dialog=>{const body=dialog.querySelector('.record-editor-body'),save=dialog.querySelector('.form-submit').getBoundingClientRect(),r=dialog.getBoundingClientRect();return {overflow:dialog.scrollWidth>dialog.clientWidth+1,bodyOverflow:body.scrollWidth>body.clientWidth+1,saveVisible:save.bottom<=innerHeight&&save.top>=r.top,fit:getComputedStyle(dialog.querySelector('#record-preview')).objectFit}});
+      assert.equal(editor.overflow,false,'editor overflow '+width+' '+locale);assert.equal(editor.bodyOverflow,false,'editor body overflow '+width+' '+locale);assert.equal(editor.saveVisible,true,'save visible '+width+' '+locale);assert.equal(editor.fit,'contain');
+      await page.locator('.record-editor-body').evaluate(e=>e.scrollTop=e.scrollHeight);
+      assert.ok(await page.locator('.form-submit').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight));
+    }
+    await page.locator('#lang').selectOption('ko',{force:true});await page.locator('.record-editor-body').evaluate(e=>e.scrollTop=0);
+    await page.screenshot({path:path.join(output,'upload-'+width+'.png')});
+  }
+  await page.setViewportSize({width:390,height:900});
   await page.screenshot({path:path.join(output,'upload-mobile.png')});
   await page.locator('.form-submit').click();await page.waitForSelector('.book-page .mounted-photo');await page.reload();await page.waitForSelector('.book-page .mounted-photo');assert.match(await page.locator('.book-index h2').textContent(),/숲의 기록자/);await page.locator('[data-record-photo]').click();await page.waitForSelector('#record-viewer[open]');assert.equal(await page.locator('#record-viewer-title').textContent(),'청나래고사리');await page.screenshot({path:path.join(output,'record-viewer-mobile.png')});await page.keyboard.press('Escape');await page.locator('[data-publish]').click();const draft=new URL(await page.locator('#publish-dialog a').getAttribute('href'));assert.equal(draft.hostname,'github.com');assert.equal(draft.pathname,'/DOHOON819/nature-photo-community/issues/new');assert.match(draft.searchParams.get('body'),/nature-group:ferns/);assert.equal(draft.searchParams.get('title'),'청나래고사리');
   await page.keyboard.press('Escape');

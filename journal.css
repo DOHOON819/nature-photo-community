@@ -1,4 +1,55 @@
 /* A personal naturalist's journal inside a compact application shell. */
+/* Observation editor: mounted photograph and a lined journal page. */
+#dialog{width:min(920px,calc(100% - 40px));padding:0;border:1px solid #c5c6b3;border-radius:22px;background:#f7f2e5;overflow:hidden;max-height:calc(100dvh - 40px)}
+#dialog[open]{display:flex;flex-direction:column}
+#dialog>.dialoghead{flex:none;margin:0;padding:20px 26px;border-bottom:1px solid #d6cdb7;background:#354c3b;color:#f7f2e5}
+#dialog .dialog-mark{background:#ffffff12;color:#dfd3a8;border:1px solid #ffffff20}
+#dialog #close{color:#f7f2e5;background:#ffffff10;flex:none}
+#upload{display:flex;flex-direction:column;min-height:0;overflow:hidden;margin:0}
+.record-editor-body{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1fr);overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-gutter:stable}
+.record-editor-photo{position:relative;min-width:0;padding:26px;background:radial-gradient(ellipse at top,#f0e9d5,#e5dcc4);border-inline-end:1px solid #d6cdb7}
+.record-editor-kicker{display:flex;align-items:center;gap:9px;margin-bottom:20px;font-size:12px;letter-spacing:.06em;color:#6b7058}
+.record-editor-kicker .ui-icon{width:19px;height:19px}
+#upload .photo-picker{position:relative;margin:0;min-height:300px;padding:24px 16px;border:1px dashed #a6a383;border-radius:3px;background:#faf7ee;box-shadow:0 9px 18px #51452612;gap:12px;text-align:center;overflow-wrap:anywhere}
+#upload .photo-picker:has(img:not([hidden])){padding:14px 14px 18px;border-style:solid;gap:10px}
+#upload .photo-picker:has(img:not([hidden]))>svg{display:none}
+#upload #record-preview{order:-1;width:100%;height:270px;max-height:none;object-fit:contain;border-radius:1px;background:#eeebdf}
+.photo-corner{position:absolute;width:23px;height:23px;border-color:#9b8965;border-style:solid;pointer-events:none}
+.photo-corner-start{inset-inline-start:6px;top:6px;border-width:2px 0 0 2px}
+.photo-corner-end{inset-inline-end:6px;bottom:6px;border-width:0 2px 2px 0}
+[dir=rtl] .photo-corner-start{border-width:2px 2px 0 0}
+[dir=rtl] .photo-corner-end{border-width:0 0 2px 2px}
+#upload #record-photo{position:absolute;width:1px;height:1px;padding:0;margin:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0}
+.record-editor-photo:has(#record-photo:focus-visible) .photo-picker{outline:3px solid #557749;outline-offset:4px}
+#upload .upload-notes{padding:0;margin-top:20px;background:transparent;border-radius:0}
+#upload .upload-notes .note{font-size:12px;line-height:1.8;color:#72715c;margin:0}
+.record-editor-details{padding:24px 26px;min-width:0;background:linear-gradient(90deg,#99875408,transparent 16px),#fbf8ef}
+#upload .record-editor-details>label:first-child{margin-top:0}
+#upload input:not([type=checkbox]):not([type=file]),#upload select,#upload textarea{width:100%;min-width:0;border-color:#d5cfbd;border-radius:8px;background:#fffdf7;color:#33412f;font-size:14px}
+#upload textarea{min-height:96px;line-height:1.9;background:repeating-linear-gradient(transparent,transparent 26px,#c5b79744 27px,transparent 28px),#fffdf7;resize:vertical}
+#upload .record-fields{grid-template-columns:1fr 1fr;gap:12px}
+#upload .upload-identity{margin:20px 0 0;padding:15px;background:#eeeee2;border:1px solid #dfe0cf;border-radius:9px}
+#upload .upload-identity>label{font-size:12px}
+#upload .check-row{font-size:12px}
+.record-editor-footer{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:18px;padding:16px 26px;background:#fffdf7;border-top:1px solid #d6cdb7;box-shadow:0 -4px 16px #50492c07}
+#upload .record-editor-footer .form-submit{margin:0;width:auto;max-width:100%;min-width:190px;min-height:48px;padding:13px 24px;border-radius:12px;flex-shrink:0;white-space:normal;overflow-wrap:anywhere}
+#upload #record-error{margin:0;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+#upload #record-error:empty{display:none}
+@media(max-width:650px){
+ #dialog{width:100%;max-width:100%;max-height:94dvh;margin:auto 0 0;border-radius:22px 22px 0 0;border-bottom:0}
+ #dialog>.dialoghead{padding:16px 20px}
+ .record-editor-body{display:block;scrollbar-gutter:auto}
+ .record-editor-photo{padding:20px;border-inline-end:0;border-bottom:1px solid #d6cdb7}
+ .record-editor-kicker{margin-bottom:12px}
+ #upload .photo-picker{min-height:170px;padding:20px}
+ #upload #record-preview{height:210px}
+ #upload .upload-notes{margin-top:14px}
+ .record-editor-details{padding:22px 20px}
+ #upload input:not([type=checkbox]):not([type=file]),#upload select,#upload textarea{font-size:16px}
+ .record-editor-footer{flex-direction:column;align-items:stretch;gap:8px;padding:12px 20px max(12px,env(safe-area-inset-bottom))}
+ #upload .record-editor-footer .form-submit{width:100%;min-width:0}
+}
+@media(max-width:360px){#upload .record-fields{grid-template-columns:1fr}}
 #community,#guide{scroll-margin-top:90px}body[data-journal=mine] #more-posts{display:none}.publish-preview{display:flex;align-items:center;gap:18px;margin:20px 0}.publish-preview img{width:100px;height:100px;object-fit:contain;background:#e8e4d2;border:6px solid #f9f6e9}.publish-preview h3{font-family:'Batang',Georgia,serif;font-size:23px;margin:0 0 10px}.publish-preview p{font-size:13px;color:#7a816b}.publish-steps{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.publish-steps>a,.publish-steps>button{font-size:13px;flex:1;min-width:170px}
 :root{--ink:#333d2e;--paper:#f2ead6;--paper-dark:#d8c9a8;--leather:#354c3b;--gold:#b29250;--green:#354c3b;background:#e7e8df;color:var(--ink)}
 body{background:radial-gradient(ellipse at 50% 0,#f6f5eb 0,#e7e8df 70%);min-height:100vh}
