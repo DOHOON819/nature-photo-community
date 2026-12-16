@@ -1317,3 +1317,9 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 .header{padding-top:var(--app-safe-top)}
 .mobile-nav{padding-left:calc(7px + env(safe-area-inset-left,0px));padding-right:calc(7px + env(safe-area-inset-right,0px))}
 dialog:modal{position:fixed;top:var(--app-safe-top);left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);bottom:0}
+
+/* Readable query text across the mobile observation and notebook searches. */
+@media(max-width:600px){
+ :is(#guide-query,#public-query,#channel-query,#book-query,#book-index-query){font-size:16px;line-height:1.5;min-height:44px}
+ #guide-query::placeholder{font-size:14px}
+}

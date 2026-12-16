@@ -175,3 +175,6 @@ body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview>span{min-
 .library-photo strong.library-scientific-name{font-family:Georgia,serif;font-style:italic;letter-spacing:0;word-break:normal}
 .library-photo[data-library-open^="catalog:"]>.library-name-note{font-family:inherit;font-style:normal;font-size:11px;color:#72674d}
 .library-photo>.library-name-note:lang(ko){word-break:keep-all;overflow-wrap:anywhere}
+
+/* Saved observations use the same mobile query size as the notebook. */
+@media(max-width:600px){#library-query{font-size:16px;line-height:1.5;min-height:44px}}
