@@ -10,7 +10,7 @@
   <link rel="icon" href="./assets/nature-mark.svg?v=journal81" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css?v=journal81">
   <link rel="stylesheet" href="./nature.css?v=journal81">
-  <link rel="stylesheet" href="./journal.css?v=journal93">
+  <link rel="stylesheet" href="./journal.css?v=journal94">
   <link rel="stylesheet" href="./library.css?v=journal90">
 </head>
 <body>
@@ -82,7 +82,7 @@
     <section id="guide" class="guide">
       <div class="section-top"><div><span class="eyebrow" data-t="Browse living things">생물 둘러보기</span><h2 id="current-title">식물</h2></div><div class="search-wrap"><svg class="ui-icon" aria-hidden="true"><use href="#i-search"/></svg><label class="sr-only" for="guide-query" data-t="Search by name">이름이나 학명으로 검색</label><input type="search" id="guide-query" placeholder="이름이나 학명으로 검색" autocomplete="off"></div></div>
       <div class="kingdoms" id="kingdoms" role="group" aria-label="Category"></div>
-      <div class="group-row"><div id="groups" class="groups"></div><span id="result-count" class="result-count" aria-live="polite"></span></div>
+      <div class="group-row" data-expanded="false"><button type="button" id="guide-groups-toggle" aria-label="분류 · 전체" aria-controls="groups" aria-expanded="false"><svg class="ui-icon" aria-hidden="true"><use href="#i-grid"/></svg></button><div id="groups" class="groups" role="group" aria-label="분류"></div><span id="result-count" class="result-count" aria-live="polite"></span></div>
       <div id="catalog-grid" class="catalog-grid"></div><div id="catalog-status" role="status" class="catalog-status"></div>
       <div class="load-wrap"><button id="more-catalog" class="secondary" data-t="Load more" hidden>더 보기</button></div>
     </section>
@@ -118,7 +118,7 @@
   </dialog>
   <dialog id="detail" class="detail" aria-labelledby="detail-title"><button id="detail-close" class="icon-close detail-close" aria-label="닫기"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button><div id="detail-content"></div></dialog>
   <script src="./startup.js?v=journal81"></script>
-  <script type="module" src="./app.js?v=journal91"></script>
+  <script type="module" src="./app.js?v=journal94"></script>
 </body>
 </html>
 

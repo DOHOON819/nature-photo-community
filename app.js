@@ -23,7 +23,7 @@ import{parsePost,newPostUrl,getPage}from'./github.js?v=journal81';
 const $=s=>document.querySelector(s),escape=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=id=>'<svg class="ui-icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 let locale=localStorage.getItem('lang')||'ko',catalog=[],kingdom='All',group='all',limit=24,query='',currentDetail=null,detailSequence=[],detailIndex=0,detailOrigin=null,speciesNames={};
-let referenceBusy=false,referenceError=false;
+let referenceBusy=false,referenceError=false,guideGroupsExpanded=false;
 let posts=[],page=1,more=false,busy=false,loadedCommunity=false,loadError=false,retryReset=false;const comments=new Map();
 let photoLayout='grid';try{if(localStorage.getItem('nature-photo-layout-v1')==='list')photoLayout='list'}catch{}
 let publicComposing=false;
@@ -57,16 +57,20 @@ function applyGuideRoute(){
  return route;
 }
 function revealGuideGroup(focus=true){const choice=$('#groups [aria-pressed="true"]'),rail=$('#groups');if(!choice)return;if(focus)choice.focus({preventScroll:true});const box=rail.getBoundingClientRect(),item=choice.getBoundingClientRect();if(item.left<box.left)rail.scrollLeft+=item.left-box.left-4;else if(item.right>box.right)rail.scrollLeft+=item.right-box.right+4}
-function setKingdom(k){kingdom=k;group='all';limit=24;rememberGuideSelection();renderCatalog();$('#groups').scrollLeft=0;document.querySelector('[data-kingdom="'+k+'"]').focus({preventScroll:true})}
+function updateGuideGroups(){$('#groups').setAttribute('aria-label',tr('Groups'));const button=$('#guide-groups-toggle'),label=tr('Groups')+' · '+tr(guideGroupsExpanded?'Close':'All');$('.group-row').dataset.expanded=String(guideGroupsExpanded);button.setAttribute('aria-expanded',String(guideGroupsExpanded));button.setAttribute('aria-label',label);button.title=label;button.innerHTML=icon(guideGroupsExpanded?'close':'grid')}
+$('#guide-groups-toggle').onclick=()=>{guideGroupsExpanded=!guideGroupsExpanded;updateGuideGroups();if(!guideGroupsExpanded)revealGuideGroup(false)};
+$('#groups').addEventListener('keydown',event=>{if(event.key==='Escape'&&guideGroupsExpanded){event.preventDefault();guideGroupsExpanded=false;updateGuideGroups();revealGuideGroup(false);$('#guide-groups-toggle').focus({preventScroll:true})}});
+function setKingdom(k){guideGroupsExpanded=false;kingdom=k;group='all';limit=24;rememberGuideSelection();renderCatalog();$('#groups').scrollLeft=0;document.querySelector('[data-kingdom="'+k+'"]').focus({preventScroll:true})}
 function filteredCatalog(){return searchCatalog(catalog,speciesNames,{kingdom,group,query})}
 function renderCatalog(){
+ updateGuideGroups();
  const groupScroll=$('#groups').scrollLeft;
  $('#total-count').textContent=catalog.length?new Intl.NumberFormat(locale).format(catalog.length):'—';
  $('#kingdoms').innerHTML=['All','Plants','Animals','Fungi'].map(k=>`<button class="kingdom ${k===kingdom?'selected':''}" data-kingdom="${k}" aria-pressed="${k===kingdom}"><span class="kingdom-icon">${icon({All:'grid',Plants:'leaf',Animals:'paw',Fungi:'mushroom'}[k])}</span><span class="kingdom-label">${escape(tr(k))}</span><span class="kingdom-count">${catalog.length?catalog.filter(p=>k==='All'||p.kingdom===k).length:'—'}</span></button>`).join('');
  $('#kingdoms').querySelectorAll('button').forEach(b=>b.onclick=()=>setKingdom(b.dataset.kingdom));
  const defs=groupDefs.filter(x=>kingdom==='All'||x[1]===kingdom);$('#groups').innerHTML=[['all',kingdom,'All'],...defs].map(([id,k,label])=>`<button class="group ${group===id?'selected':''}" data-group="${id}" aria-pressed="${group===id}">${icon(groupIcon(id))}<span class="group-label">${escape(tr(label))}</span><span class="group-count">${catalog.length?catalog.filter(p=>(kingdom==='All'||p.kingdom===kingdom)&&(id==='all'||p.group===id)).length:'—'}</span></button>`).join('');
  $('#groups').scrollLeft=groupScroll;
- $('#groups').querySelectorAll('button').forEach(b=>b.onclick=()=>{group=b.dataset.group;if(kingdom==='All'&&group!=='all')kingdom=groupDefs.find(([id])=>id===group)[1];limit=24;rememberGuideSelection();renderCatalog();revealGuideGroup()});
+ $('#groups').querySelectorAll('button').forEach(b=>b.onclick=()=>{const wasExpanded=guideGroupsExpanded;guideGroupsExpanded=false;group=b.dataset.group;if(kingdom==='All'&&group!=='all')kingdom=groupDefs.find(([id])=>id===group)[1];limit=24;rememberGuideSelection();renderCatalog();revealGuideGroup();if(wasExpanded)$('#groups').scrollIntoView({block:'nearest',behavior:'instant'})});
  const filtered=filteredCatalog();
  $('#current-title').textContent=kingdom==='All'?tr('All'):tr(kingdom)+' / '+(group==='all'?tr('All'):groupLabel(group));$('#result-count').textContent=(catalog.length?filtered.length:'—')+' '+tr('Species');
  $('#catalog-grid').innerHTML=filtered.slice(0,limit).map(p=>`<article class="specimen"><button class="photo-button" data-photo="${p.id}" aria-label="${escape(groupLabel(p.group)+' · '+name(p)+(name(p)!==p.scientificName?' · '+p.scientificName:''))}"><div class="specimen-label"><span class="group-badge">${icon(groupIcon(p.group))}<span>${escape(groupLabel(p.group))}</span></span></div><div class="photo-frame photo-preview-frame"><img src="${p.image}" alt="${escape(name(p))}" loading="lazy" width="640" height="520"></div><div class="specimen-body"><h3>${escape(name(p))}</h3>${nameNote(p)?`<span class="name-note">${escape(nameNote(p))}</span>`:``}<p class="latin">${escape(p.scientificName)}</p><span class="specimen-arrow">${icon('arrow')}</span></div></button>${likeButton('catalog',p)}<div class="photo-credit"><a href="${p.photoSource}" target="_blank" rel="noopener">${escape(tr('Photo credit'))}: ${escape(photographer(p.attribution))} · ${escape(p.license.toUpperCase())}</a></div></article>`).join('');
