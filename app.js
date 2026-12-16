@@ -1,23 +1,24 @@
-import{feedRefreshText}from'./feed-refresh-words.js?v=journal72';
-import{normalizeCommentCount,commentCountText}from'./comment-count.js?v=journal72';
-import{FeedScrollMemory}from'./feed-scroll.js?v=journal72';
-import{GuideMemory}from'./guide-memory.js?v=journal72';
-import{SharedPhotoSearch}from'./shared-search.js?v=journal72';
-import{sharedSearchText}from'./shared-search-words.js?v=journal72';
-import{initLibrary,refreshLibrary,showLibrary,likeButton,remember,focusLibrary}from'./library.js?v=journal72';
-import{searchCatalog}from'./catalog-search.js?v=journal72';
-import{routeFromHash,guideHash}from'./journal-route.js?v=journal72';
-import{filterPublicPosts,publicTaxonFilter}from'./public-filter.js?v=journal72';
-import{discoveryText,photoLayoutText}from'./discovery-words.js?v=journal72';
-import{enablePageSwipe}from'./journal-swipe.js?v=journal72';
-import{groupIcon,groupDefs}from'./taxonomy.js?v=journal72';
-import{FollowingFeed}from'./following-feed.js?v=journal72';
-import{readFollowing,validLogin}from'./identity.js?v=journal72';
-import{journalText}from'./journal-words.js?v=journal72';
-import{observationFacts,initJournal,refreshJournal,renderFollowing,libraryRecords,openRecordPhoto,openPublicPhoto,authorLink,followObserver,observerFollowButton,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal72';
-import{localizedName,photographer}from'./names.js?v=journal72';
-import{languages,ko,dictionaries}from'./languages.js?v=journal72';
-import{parsePost,newPostUrl,getPage}from'./github.js?v=journal72';
+import{feedRefreshText}from'./feed-refresh-words.js?v=journal73';
+import{bindPhotoRetry}from'./photo-retry.js?v=journal73';
+import{normalizeCommentCount,commentCountText}from'./comment-count.js?v=journal73';
+import{FeedScrollMemory}from'./feed-scroll.js?v=journal73';
+import{GuideMemory}from'./guide-memory.js?v=journal73';
+import{SharedPhotoSearch}from'./shared-search.js?v=journal73';
+import{sharedSearchText}from'./shared-search-words.js?v=journal73';
+import{initLibrary,refreshLibrary,showLibrary,likeButton,remember,focusLibrary}from'./library.js?v=journal73';
+import{searchCatalog}from'./catalog-search.js?v=journal73';
+import{routeFromHash,guideHash}from'./journal-route.js?v=journal73';
+import{filterPublicPosts,publicTaxonFilter}from'./public-filter.js?v=journal73';
+import{discoveryText,photoLayoutText}from'./discovery-words.js?v=journal73';
+import{enablePageSwipe}from'./journal-swipe.js?v=journal73';
+import{groupIcon,groupDefs}from'./taxonomy.js?v=journal73';
+import{FollowingFeed}from'./following-feed.js?v=journal73';
+import{readFollowing,validLogin}from'./identity.js?v=journal73';
+import{journalText}from'./journal-words.js?v=journal73';
+import{observationFacts,initJournal,refreshJournal,renderFollowing,libraryRecords,openRecordPhoto,openPublicPhoto,authorLink,followObserver,observerFollowButton,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal73';
+import{localizedName,photographer}from'./names.js?v=journal73';
+import{languages,ko,dictionaries}from'./languages.js?v=journal73';
+import{parsePost,newPostUrl,getPage}from'./github.js?v=journal73';
 const $=s=>document.querySelector(s),escape=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=id=>'<svg class="ui-icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 let locale=localStorage.getItem('lang')||'ko',catalog=[],kingdom='All',group='all',limit=24,query='',currentDetail=null,detailSequence=[],detailIndex=0,detailOrigin=null,speciesNames={};
@@ -71,7 +72,7 @@ function renderCatalog(){
  $('#catalog-status').textContent=catalog.length&&!filtered.length?tr('No results'):'';$('#catalog-status').hidden=!catalog.length||!!filtered.length;$('#more-catalog').hidden=filtered.length<=limit;
 }
 function hero(){if(!catalog.length)return;const picks=[catalog.find(p=>p.id===82574)||catalog.find(p=>p.group==='ferns'),catalog.find(p=>p.group==='insects'),catalog.find(p=>p.group==='fungi')];['#hero-large','#hero-small-a','#hero-small-b'].forEach((selector,i)=>{const p=picks[i]||catalog[i];const b=$(selector);b.innerHTML=`<img src="${p.image}" alt="${escape(name(p))}" fetchpriority="${i===0?'high':'auto'}"><span class="hero-caption"><small>${escape(groupLabel(p.group))}</small><strong>${escape(name(p))}</strong></span>`;b.setAttribute('aria-label',name(p));b.onclick=()=>openDetail(p.id,b)})}
-function renderDetail(p){$('#detail-content').innerHTML=`<div class="detail-topline">${icon('leaf')}<span>${escape(tr('Photo guide'))}</span></div><div class="detail-layout"><div class="detail-photo-page"><div class="detail-photo-heading"><span>${escape(groupLabel(p.group))}</span>${icon(groupIcon(p.group))}</div><div class="detail-photo-mount"><img class="detail-image" src="${p.image}" alt="${escape(name(p))}"><span class="photo-corner a" aria-hidden="true"></span><span class="photo-corner b" aria-hidden="true"></span></div><p class="detail-photo-caption">${escape(p.scientificName)}</p></div><div class="detail-info"><span class="eyebrow">${escape(tr(p.kingdom))} / ${escape(groupLabel(p.group))}</span><h2 id="detail-title">${escape(name(p))}</h2>${nameNote(p)?`<span class="name-note">${escape(nameNote(p))}</span>`:``}<p class="latin"><span class="detail-latin-label">${escape(tr('Scientific name'))}</span>${escape(p.scientificName)}</p><dl><div><dt>${escape(tr('Photo credit'))}</dt><dd>${escape(photographer(p.attribution))}</dd></div><div><dt>${escape(tr('License'))}</dt><dd><a href="${p.licenseUrl}" target="_blank" rel="noopener">${escape(p.license.toUpperCase())}</a></dd></div></dl><div class="detail-actions"><a class="primary" href="${p.source}" target="_blank" rel="noopener">${escape(tr('View source'))} <span aria-hidden="true">↗</span></a><a class="secondary" href="${p.photoSource}" target="_blank" rel="noopener">${escape(tr('Photo'))} <span aria-hidden="true">↗</span></a></div></div></div><nav class="viewer-page-nav detail-page-nav" aria-label="${escape(tr('Photo guide'))}"><button id="detail-prev" aria-label="${escape(journalText(locale,'previous'))}" ${detailIndex===0?'disabled':''}>${document.documentElement.dir==='rtl'?'→':'←'}</button><div class="library-viewer-actions"><span role="status" aria-live="polite">${new Intl.NumberFormat(locale).format(detailIndex+1)} / ${new Intl.NumberFormat(locale).format(detailSequence.length)}</span>${likeButton('catalog',p,'detail-like')}</div><button id="detail-next" aria-label="${escape(journalText(locale,'next'))}" ${detailIndex===detailSequence.length-1?'disabled':''}>${document.documentElement.dir==='rtl'?'←':'→'}</button></nav>`;$('#detail-prev').onclick=()=>moveDetail(-1);$('#detail-next').onclick=()=>moveDetail(1)}
+function renderDetail(p){$('#detail-content').innerHTML=`<div class="detail-topline">${icon('leaf')}<span>${escape(tr('Photo guide'))}</span></div><div class="detail-layout"><div class="detail-photo-page"><div class="detail-photo-heading"><span>${escape(groupLabel(p.group))}</span>${icon(groupIcon(p.group))}</div><div class="detail-photo-mount" role="group" aria-label="${escape(tr('Photo')+': '+name(p))}"><img class="detail-image" src="${p.image}" alt="${escape(name(p))}"><span class="photo-corner a" aria-hidden="true"></span><span class="photo-corner b" aria-hidden="true"></span></div><p class="detail-photo-caption">${escape(p.scientificName)}</p></div><div class="detail-info"><span class="eyebrow">${escape(tr(p.kingdom))} / ${escape(groupLabel(p.group))}</span><h2 id="detail-title">${escape(name(p))}</h2>${nameNote(p)?`<span class="name-note">${escape(nameNote(p))}</span>`:``}<p class="latin"><span class="detail-latin-label">${escape(tr('Scientific name'))}</span>${escape(p.scientificName)}</p><dl><div><dt>${escape(tr('Photo credit'))}</dt><dd>${escape(photographer(p.attribution))}</dd></div><div><dt>${escape(tr('License'))}</dt><dd><a href="${p.licenseUrl}" target="_blank" rel="noopener">${escape(p.license.toUpperCase())}</a></dd></div></dl><div class="detail-actions"><a class="primary" href="${p.source}" target="_blank" rel="noopener">${escape(tr('View source'))} <span aria-hidden="true">↗</span></a><a class="secondary" href="${p.photoSource}" target="_blank" rel="noopener">${escape(tr('Photo'))} <span aria-hidden="true">↗</span></a></div></div></div><nav class="viewer-page-nav detail-page-nav" aria-label="${escape(tr('Photo guide'))}"><button id="detail-prev" aria-label="${escape(journalText(locale,'previous'))}" ${detailIndex===0?'disabled':''}>${document.documentElement.dir==='rtl'?'→':'←'}</button><div class="library-viewer-actions"><span role="status" aria-live="polite">${new Intl.NumberFormat(locale).format(detailIndex+1)} / ${new Intl.NumberFormat(locale).format(detailSequence.length)}</span>${likeButton('catalog',p,'detail-like')}</div><button id="detail-next" aria-label="${escape(journalText(locale,'next'))}" ${detailIndex===detailSequence.length-1?'disabled':''}>${document.documentElement.dir==='rtl'?'←':'→'}</button></nav>`;bindPhotoRetry($('#detail .detail-photo-mount'),{message:tr('Could not load photos.'),retry:journalText(locale,'retry')});$('#detail-prev').onclick=()=>moveDetail(-1);$('#detail-next').onclick=()=>moveDetail(1)}
 function openDetail(id,origin,sequence=null){
  currentDetail=catalog.find(p=>p.id===id);if(!currentDetail)return;
  const fromGrid=!!origin?.closest('#catalog-grid');detailOrigin=sequence?'library':fromGrid?'catalog':origin?.id;
@@ -231,7 +232,7 @@ async function loadReference(fresh=false){
  if(referenceBusy)return;const restoreFocus=document.activeElement===$('#reference-retry'),originView=document.body.dataset.view;referenceBusy=true;referenceError=false;renderReferenceNotice();
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
  try{
-  const options={signal:controller.signal,cache:fresh?'no-cache':'default'},responses=await Promise.all([fetch('./catalog.json?v=journal72',options),fetch('./species-names.json?v=journal72',options)]);
+  const options={signal:controller.signal,cache:fresh?'no-cache':'default'},responses=await Promise.all([fetch('./catalog.json?v=journal73',options),fetch('./species-names.json?v=journal73',options)]);
   if(responses.some(response=>!response.ok))throw Error('Reference data unavailable');
   const [nextCatalog,nextNames]=await Promise.all(responses.map(response=>response.json()));
   if(!Array.isArray(nextCatalog)||!nextCatalog.length||!nextNames||typeof nextNames!=='object'||Array.isArray(nextNames))throw Error('Invalid reference data');

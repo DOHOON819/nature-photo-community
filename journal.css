@@ -954,3 +954,13 @@ body[data-startup=error] main,body[data-startup=error] .mobile-nav,body[data-sta
 #book-index-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;min-height:180px;margin:0;padding:24px;border:1px solid #d1c6a7;background:#faf4e3;color:#798365;font:16px/1.7 'Batang',Georgia,serif;text-align:center;overflow-wrap:anywhere}
 #book-index-empty>.ui-icon{width:34px;height:34px;stroke-width:1.1}
 @media(max-width:600px){#book-index-search{gap:9px;padding:12px 18px}#book-index-query{font-size:11px}#book-index-count{font-size:11px}}
+
+/* A missing reference photograph can be retried inside its original paper mount. */
+#detail .detail-image[hidden]{display:none}
+#detail .photo-recovery{touch-action:pan-y pinch-zoom;height:clamp(280px,49dvh,520px);min-height:0;max-height:none;overflow:auto;justify-content:flex-start;gap:14px;padding:20px 16px;border:1px dashed #c8bd97;background:linear-gradient(120deg,#eee7d1,#e8e1c9);color:#6c7152;scrollbar-width:thin;scrollbar-color:#b7aa7d #eae2c9}
+#detail .photo-recovery>.ui-icon{flex:none;width:36px;height:36px;margin-top:auto;color:#8a9169;opacity:1}
+#detail .photo-recovery>p{flex:none;font:14px/1.8 'Batang',Georgia,serif;color:#77765b}
+#detail .photo-recovery>button{flex:none;margin-bottom:auto;border-radius:5px;background:#f9f5e5;border-color:#b9c29d;color:#536b41;font-size:12px}
+#detail .photo-recovery>button:focus-visible{outline-color:#7f935f}
+@media(max-width:800px){#detail .photo-recovery{height:310px;max-height:42dvh}}
+@media(max-width:600px){#detail .photo-recovery{height:250px;max-height:38dvh;gap:12px;padding:16px 12px}}
