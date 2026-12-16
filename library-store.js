@@ -1,3 +1,4 @@
+import{classifyPost}from'./public-filter.js?v=journal54';
 export function libraryKey(kind,id){return ['catalog','public','private'].includes(kind)&&((kind==='private'&&/^[\w-]{1,100}$/.test(String(id)))||(kind!=='private'&&Number.isSafeInteger(Number(id))&&Number(id)>0))?kind+':'+id:null}
 export function normalizeSaved(value){
  if(!value||typeof value!=='object'||!libraryKey(value.kind,value.id)||value.key!==libraryKey(value.kind,value.id))return null;
@@ -10,9 +11,10 @@ export function normalizeSaved(value){
  }
  return item;
 }
-export function librarySelection(items,{mode='recent',query='',kind='all'}={}){
+export function librarySelection(items,{mode='recent',query='',kind='all',category='all'}={}){
  const normalize=value=>String(value||'').normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' '),phrase=normalize(query),terms=phrase.split(' ').filter(Boolean);
- const matches=items.filter(p=>(mode==='all'||(mode==='liked'?p.likedAt:p.viewedAt))&&(kind==='all'||kind===p.kind)&&terms.every(term=>normalize(p.search).includes(term)));
+ const matchesTaxonomy=p=>{if(category==='all')return true;const taxon=classifyPost(p.record||p.post||{});return category===taxon.group||category===taxon.kingdom};
+ const matches=items.filter(p=>matchesTaxonomy(p)&&(mode==='all'||(mode==='liked'?p.likedAt:p.viewedAt))&&(kind==='all'||kind===p.kind)&&terms.every(term=>normalize(p.search).includes(term)));
  if(mode!=='all')return matches.sort((a,b)=>mode==='liked'?b.likedAt-a.likedAt:b.viewedAt-a.viewedAt);
  const relevance=item=>{if(!terms.length)return 0;const names=(item.names||[item.title]).filter(Boolean).map(normalize);return names.some(n=>n===phrase)?0:names.some(n=>n.startsWith(phrase))?1:names.some(n=>terms.every(term=>n.includes(term)))?2:3};
  const ranked=new Map();for(const item of matches){const score=relevance(item);if(!ranked.has(score))ranked.set(score,[]);ranked.get(score).push(item)}

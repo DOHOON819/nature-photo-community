@@ -17,6 +17,23 @@ test('library and search routes and all 50 language labels are available',()=>{
  for(const [locale]of languages){assert.equal(libraryWords[locale].length,9);assert.ok(libraryWords[locale].every(x=>typeof x==='string'&&x.trim()))}
  assert.equal(routeFromHash('#library').library,'recent');assert.equal(routeFromHash('#library/liked').library,'liked');assert.equal(routeFromHash('#search').library,'all');
 });
+test('library taxonomy combines source and text filters while retaining history and relevance order',()=>{
+ const items=[
+  {key:'catalog:1',kind:'catalog',title:'Fern',search:'fern',viewedAt:10,likedAt:30,record:{group:'ferns'}},
+  {key:'public:2',kind:'public',title:'Forest fern',search:'forest fern',viewedAt:30,likedAt:10,record:{group:'ferns',category:'Plants'}},
+  {key:'private:a',kind:'private',title:'My fern',search:'my fern',viewedAt:20,likedAt:20,record:{group:'ferns'}},
+  {key:'public:3',kind:'public',title:'Old reptile',search:'old reptile',viewedAt:40,likedAt:40,record:{category:'Reptiles'}},
+  {key:'public:4',kind:'public',title:'Unclassified plant',search:'plant',viewedAt:50,likedAt:0,record:{category:'Plants'}}
+ ];
+ assert.deepEqual(librarySelection(items,{category:'ferns'}).map(p=>p.key),['public:2','private:a','catalog:1']);
+ assert.deepEqual(librarySelection(items,{mode:'liked',category:'Plants'}).map(p=>p.key),['catalog:1','private:a','public:2']);
+ assert.deepEqual(librarySelection(items,{mode:'all',category:'ferns',query:'FERN'}).map(p=>p.key),['catalog:1','public:2','private:a']);
+ assert.deepEqual(librarySelection(items,{category:'ferns',kind:'private'}).map(p=>p.key),['private:a']);
+ assert.deepEqual(librarySelection(items,{category:'Animals'}).map(p=>p.key),['public:3']);
+ assert.deepEqual(librarySelection(items,{category:'reptiles'}).map(p=>p.key),['public:3']);
+ assert.deepEqual(librarySelection(items,{category:'Plants'}).map(p=>p.key),['public:4','public:2','private:a','catalog:1']);
+ assert.deepEqual(librarySelection(items,{category:'Fungi'}),[]);
+});
 test('all-search surfaces shared photos before the reference catalogue without dropping results',()=>{
  const catalog=Array.from({length:975},(_,id)=>({key:'catalog:'+id,kind:'catalog',search:'fern',title:'Fern '+id})),shared={key:'public:1',kind:'public',search:'fern',title:'Fern observation'},privateItem={key:'private:a',kind:'private',search:'fern',title:'My fern'};
  const items=[...catalog,shared,privateItem],result=librarySelection(items,{mode:'all'});
