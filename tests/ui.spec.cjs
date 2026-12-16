@@ -125,6 +125,15 @@ let browser;
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'overflow '+width);
     if([320,390,768].includes(width))await page.screenshot({path:path.join(output,'width-'+width+'.png')});
   }
+  for(const width of [320,390]){
+    await page.setViewportSize({width,height:844});await page.evaluate(()=>scrollTo(0,0));
+    const guideLayout=await page.evaluate(()=>({cover:document.querySelector('#hero').getBoundingClientRect().height,photo:document.querySelector('#catalog-grid .photo-frame').getBoundingClientRect().top}));assert.ok(guideLayout.cover<175,'compact mobile guide cover '+width);assert.ok(guideLayout.photo<590,'reference photographs appear near the top '+width+' '+guideLayout.photo);
+    for(const locale of ['ko','ar']){
+      await page.locator('#lang').selectOption(locale,{force:true});await page.locator('[data-kingdom="Animals"]').click();assert.equal(await page.evaluate(()=>document.activeElement.dataset.kingdom),'Animals');
+      for(const group of ['molluscs','birds','insects']){await page.locator('[data-group="'+group+'"]').click();assert.equal(await page.evaluate(()=>document.activeElement.dataset.group),group);const visible=await page.locator('#groups').evaluate(e=>{const r=e.getBoundingClientRect(),b=e.querySelector('[aria-pressed="true"]').getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1});assert.equal(visible,true,'selected taxonomy bookmark remains visible '+locale+' '+group);assert.match(await page.locator('#result-count').textContent(),/75/)}
+    }
+    await page.locator('#lang').selectOption('ko',{force:true});await page.locator('[data-kingdom="Plants"]').click();await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(output,'compact-guide-'+width+'.png')});
+  }
   await page.setViewportSize({width:390,height:844});await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(output,'mobile.png')});
   await page.locator('#community-nav-mobile').click();await page.locator('#journal-discover').click();await page.waitForSelector('.card');
   assert.equal(await page.locator('#hero').isVisible(),false);assert.equal(await page.locator('#community-nav-mobile').getAttribute('aria-current'),'page');assert.equal(new URL(page.url()).hash,'#observations');
