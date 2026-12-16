@@ -487,3 +487,13 @@ main.shell{padding-bottom:40px}.shell{width:min(1340px,calc(100% - 64px))}.foote
 .page-actions .publish-button{flex:1 1 100%;min-height:42px;margin:0;white-space:normal;overflow-wrap:anywhere;line-height:1.6;background:#dce0c6;border-color:#aeb58a;color:#526443}
 .record-viewer-notes .observation-facts{margin:6px 0 14px}.publish-specimen .observation-facts{margin:12px 0}
 @media(max-width:600px){.observation-label{padding:15px 13px 5px;margin-top:23px}.book-page .observation-label h2{font-size:23px}.observation-facts>div{gap:6px 10px}.page-actions .text-button,.page-actions .publish-button{min-height:44px}}
+
+/* A paper reading bar follows the open volume above the app navigation. */
+.book-pagination{position:sticky;bottom:calc(var(--journal-nav-inset,0px) + 10px);z-index:6;max-width:calc(100% - 24px);margin:0 auto 12px;padding:9px 12px;border:1px solid #bcae85;border-radius:7px;background:#f3ebd5f7;box-shadow:0 4px 0 #d6c9a8,0 7px 20px #4e49252b;backdrop-filter:blur(12px)}
+.book-pagination[hidden]{display:none}.book-pagination:focus-visible{outline:2px solid #78845b;outline-offset:2px}
+.book-pagination button{display:grid;place-items:center;width:44px;height:44px;flex:none;min-height:44px;padding:0;border:1px solid #c7ba92;border-radius:50%;background:#fffae9}
+.book-pagination button:disabled{opacity:.35}
+.book-page-position{flex:1;max-width:none;gap:3px}.book-page-position select{max-width:260px;font-size:11px;padding-block:3px}
+.book-spread{scroll-margin-top:calc(var(--journal-header-height,72px) + 12px)}
+@media(max-width:600px){.book-pagination{bottom:calc(var(--journal-nav-inset,80px) + 8px);gap:10px;max-width:calc(100% - 12px);padding:7px 9px;margin-bottom:10px}.book-page-position select{font-size:10px}}
+body:has(#notebook-content:not([hidden]) .book-pagination:not([hidden])) #journal-status[data-kind=success]{bottom:calc(var(--journal-nav-inset,0px) + 88px)}
