@@ -1,3 +1,4 @@
+import{photoKeyStep}from'./photo-keyboard.js?v=journal123';
 import{searchClearText}from'./search-clear-words.js?v=journal81';
 import{feedRefreshText}from'./feed-refresh-words.js?v=journal81';
 import{bindPhotoRetry,bindPhotoPreviews}from'./photo-retry.js?v=journal90';
@@ -16,7 +17,7 @@ import{groupIcon,groupDefs}from'./taxonomy.js?v=journal81';
 import{FollowingFeed}from'./following-feed.js?v=journal81';
 import{readFollowing,validLogin}from'./identity.js?v=journal81';
 import{journalText}from'./journal-words.js?v=journal81';
-import{observationFacts,initJournal,refreshJournal,renderFollowing,libraryRecords,openRecordPhoto,openPublicPhoto,authorLink,followObserver,observerFollowButton,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal122';
+import{observationFacts,initJournal,refreshJournal,renderFollowing,libraryRecords,openRecordPhoto,openPublicPhoto,authorLink,followObserver,observerFollowButton,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal123';
 import{localizedName,photographer}from'./names.js?v=journal81';
 import{languages,ko,dictionaries}from'./languages.js?v=journal81';
 import{parsePost,newPostUrl,getPage}from'./github.js?v=journal81';
@@ -95,7 +96,7 @@ function moveDetail(step){
 }
 $('#detail').tabIndex=-1;
 enablePageSwipe($('#detail'),'.detail-photo-mount',moveDetail);
-$('#detail').addEventListener('keydown',event=>{if(!event.altKey&&!event.ctrlKey&&!event.metaKey&&(event.key==='ArrowRight'||event.key==='ArrowLeft')){event.preventDefault();moveDetail((event.key==='ArrowLeft')!==(document.documentElement.dir==='rtl')?-1:1)}});
+$('#detail').addEventListener('keydown',event=>{const step=photoKeyStep(event,document.documentElement.dir==='rtl');if(step){event.preventDefault();moveDetail(step)}});
 $('#detail-close').onclick=()=>$('#detail').close();
 $('#detail').addEventListener('close',()=>{
  if(currentDetail&&detailOrigin==='library')focusLibrary('catalog',currentDetail.id);

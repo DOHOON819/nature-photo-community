@@ -1284,3 +1284,8 @@ body[data-photo-layout=list] #feed .post-observer .observer-anonymous,#public-vi
 /* Longer public observations remain readable below the full photograph. */
 body[data-photo-layout=list] #feed .card .body>p,body[data-photo-layout=list] .channel-entry-notes>p{font-size:15px;line-height:1.9;color:#4f5b43;padding-inline-start:12px;border-inline-start:2px solid #aab68d88}
 body[data-photo-layout=list] #feed .post-heading h2:lang(ko),body[data-photo-layout=list] .channel-entry-notes h3:lang(ko),body[data-photo-layout=list] #feed .card .body>p:lang(ko),body[data-photo-layout=list] .channel-entry-notes>p:lang(ko){word-break:keep-all;overflow-wrap:anywhere}
+
+/* Reference photographs share the same comfortable controls as observations. */
+#detail .detail-close{width:44px;height:44px;min-height:44px}
+#detail .detail-page-nav button{width:44px;height:44px;min-height:44px;flex:none}
+#detail .detail-close:focus-visible,#detail .detail-page-nav button:focus-visible{outline:2px solid #536d42;outline-offset:3px}

@@ -1,3 +1,4 @@
+import{photoKeyStep}from'./photo-keyboard.js?v=journal123';
 import{bindCopyLink}from'./copy-link.js?v=journal119';
 import{publicPhotoLink}from'./photo-link.js?v=journal119';
 import{createSharedPhotoReader}from'./shared-photo.js?v=journal119';
@@ -386,7 +387,7 @@ let recordLibrarySequence=null;
 export function openRecordPhoto(id,sequence=null){
  recordLibrarySequence=sequence;
  viewedRecord=id;const opened=records.find(p=>p.id===id);if(opened)remember('private',opened);bookAnchor=selectedRecords().findIndex(p=>p.id===id);let dialog=$('#record-viewer');
- if(!dialog){dialog=document.createElement('dialog');dialog.id='record-viewer';dialog.className='record-viewer';dialog.tabIndex=-1;dialog.setAttribute('aria-labelledby','record-viewer-title');document.body.append(dialog);enablePageSwipe(dialog,'.record-viewer-image',moveRecordPhoto);dialog.addEventListener('close',()=>{const id=viewedRecord;viewedRecord=null;if(recordLibrarySequence){recordLibrarySequence=null;focusLibrary('private',id)}else document.querySelector('[data-record-photo="'+id+'"]')?.focus()});dialog.addEventListener('keydown',event=>{if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();const backwards=(event.key==='ArrowLeft')!==(document.documentElement.dir==='rtl');moveRecordPhoto(backwards?-1:1)}})}
+ if(!dialog){dialog=document.createElement('dialog');dialog.id='record-viewer';dialog.className='record-viewer';dialog.tabIndex=-1;dialog.setAttribute('aria-labelledby','record-viewer-title');document.body.append(dialog);enablePageSwipe(dialog,'.record-viewer-image',moveRecordPhoto);dialog.addEventListener('close',()=>{const id=viewedRecord;viewedRecord=null;if(recordLibrarySequence){recordLibrarySequence=null;focusLibrary('private',id)}else document.querySelector('[data-record-photo="'+id+'"]')?.focus()});dialog.addEventListener('keydown',event=>{const step=photoKeyStep(event,document.documentElement.dir==='rtl');if(step){event.preventDefault();moveRecordPhoto(step)}})}
  renderRecordPhoto();dialog.showModal();
 }
 function moveRecordPhoto(step){const focusedId=document.activeElement?.id;const selected=recordLibrarySequence||selectedRecords(),index=selected.findIndex(p=>p.id===viewedRecord),next=selected[index+step];if(!next)return;viewedRecord=next.id;remember('private',next);bookAnchor=index+step;spread=Math.floor(bookAnchor/bookPageSize());renderBook();renderRecordPhoto();const focusTarget=focusedId?document.getElementById(focusedId):null;(focusTarget&&!focusTarget.disabled?focusTarget:$('#record-viewer')).focus({preventScroll:true})}
@@ -421,7 +422,7 @@ export function openPublicPhoto(post,origin,sequence=null,shared=false){
  if(!dialog){
   dialog=document.createElement('dialog');dialog.id='public-viewer';dialog.className='record-viewer';dialog.tabIndex=-1;dialog.setAttribute('aria-labelledby','public-viewer-title');document.body.append(dialog);
   enablePageSwipe(dialog,'.record-viewer-image',movePublicPhoto);
-  dialog.addEventListener('keydown',event=>{if(!event.target.closest('.comments')&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&(event.key==='ArrowRight'||event.key==='ArrowLeft')){event.preventDefault();movePublicPhoto((event.key==='ArrowLeft')!==(document.documentElement.dir==='rtl')?-1:1)}});
+  dialog.addEventListener('keydown',event=>{const step=photoKeyStep(event,document.documentElement.dir==='rtl');if(step){event.preventDefault();movePublicPhoto(step)}});
   dialog.addEventListener('close',()=>{if(dialog.open)return;const sharedId=Number(dialog.dataset.sharedPhoto);delete dialog.dataset.sharedPhoto;const id=publicSequence[publicIndex]?.id;if(location.hash===publicReturnHash&&publicSource==='#library')focusLibrary('public',id);else if(location.hash===publicReturnHash)restorePublicPhoto(id);publicOpening=null;publicSequence=[];publicIndex=0;dialog.replaceChildren();if(sharedId&&routeFromHash(location.hash).photo===sharedId)location.hash='#observations'});
   dialog.addEventListener('click',event=>{if(event.target.closest('a[href^="#channel/"]'))dialog.close()});
   for(const type of ['wheel','pointerdown','keydown'])dialog.addEventListener(type,()=>dialog.querySelector('.comments')?.removeAttribute('data-reveal'),{passive:true});
