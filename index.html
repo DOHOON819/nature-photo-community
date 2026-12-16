@@ -115,15 +115,15 @@
     <div class="dialoghead"><div class="dialog-title"><span class="dialog-mark"><svg class="ui-icon" aria-hidden="true"><use href="#i-camera"/></svg></span><h2 id="upload-heading" data-t="Upload a photo">사진 올리기</h2></div><button id="close" class="icon-close" aria-label="닫기"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <form id="upload">
       <div class="upload-notes"><p class="note" data-t="GitHub sign-in is required to share photos and comments."></p><p class="note" data-t="Attach your photo on the next GitHub page, then submit."></p></div>
-      <label for="title" data-t="Title">제목</label><input id="title" name="title" maxlength="100" required>
+      <label for="title" data-t="Title">제목</label><input id="title" dir="auto" name="title" maxlength="100" required>
       <label for="category" data-t="Category">분류</label><select id="category" name="category"><option value="flowering">속씨식물</option><option value="conifers">겉씨식물</option><option value="ferns">양치식물</option><option value="mosses">이끼류</option><option value="mammals">포유류</option><option value="reptiles">파충류</option><option value="birds">조류</option><option value="amphibians">양서류</option><option value="fish">어류</option><option value="insects">곤충</option><option value="arachnids">거미류</option><option value="molluscs">연체동물</option><option value="fungi">균류</option></select>
-      <label for="description"><span data-t="Description">설명</span><small class="optional-label" data-l="optional">선택 사항</small></label><textarea id="description" name="description" rows="3" maxlength="400"></textarea>
+      <label for="description"><span data-t="Description">설명</span><small class="optional-label" data-l="optional">선택 사항</small></label><textarea id="description" dir="auto" name="description" rows="3" maxlength="400"></textarea>
       <button class="primary form-submit"><span data-t="Continue on GitHub">GitHub에서 계속</span><svg class="ui-icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
     </form>
   </dialog>
   <dialog id="detail" class="detail" aria-labelledby="detail-title"><button id="detail-close" class="icon-close detail-close" aria-label="닫기"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button><div id="detail-content"></div></dialog>
   <script src="./startup.js?v=journal81"></script>
-  <script type="module" src="./app.js?v=journal145"></script>
+  <script type="module" src="./app.js?v=journal146"></script>
 </body>
 </html>
 
