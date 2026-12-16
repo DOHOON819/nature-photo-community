@@ -1235,3 +1235,6 @@ body[data-photo-layout=list] #feed .post-observer .observer-anonymous,#public-vi
 #upload .photo-picker>span[data-j=photoHint]{font-size:12px;line-height:1.65;color:#636c52}
 #upload .photo-picker>strong{font-size:15px;color:#4c613e}
 #upload .photo-picker>strong:lang(ko),#upload .upload-notes .note:lang(ko){word-break:keep-all}
+
+#upload .record-fields>div{display:flex;flex-direction:column}
+#upload .record-fields>div>input{margin-block-start:auto}
