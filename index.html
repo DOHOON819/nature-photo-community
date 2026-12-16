@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data: https://github.com https://*.githubusercontent.com; base-uri 'none'; form-action https://github.com">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data: blob: https://github.com https://*.githubusercontent.com; base-uri 'none'; form-action https://github.com">
   <meta name="theme-color" content="#183f32">
   <meta name="description" content="식물, 동물, 균류를 사진으로 만나는 생물 도감. 이름과 학명으로 찾아보고, 직접 촬영한 생물 사진을 공유하세요.">
   <title>생물 사진 도감</title>
   <link rel="icon" href="./assets/nature-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=namesko">
-  <link rel="stylesheet" href="./nature.css?v=namesko">
+  <link rel="stylesheet" href="./style.css?v=journal1">
+  <link rel="stylesheet" href="./nature.css?v=journal1">
+  <link rel="stylesheet" href="./journal.css?v=journal1">
 </head>
 <body>
   <svg class="svg-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -30,7 +31,7 @@
       <a class="brand" href="./" aria-label="생물 사진 공유"><span class="brand-mark"><svg class="ui-icon" aria-hidden="true"><use href="#i-leaf"/></svg></span><span data-t="Nature Photos">생물 사진 공유</span></a>
       <nav class="topnav" aria-label="Menu">
         <button id="guide-nav" class="navbutton active" aria-current="page"><svg class="ui-icon" aria-hidden="true"><use href="#i-grid"/></svg><span data-t="Photo guide">생물 사진 도감</span></button>
-        <button id="community-nav" class="navbutton"><svg class="ui-icon" aria-hidden="true"><use href="#i-photos"/></svg><span data-t="Shared photos">공유 사진</span></button>
+        <button id="community-nav" class="navbutton"><svg class="ui-icon" aria-hidden="true"><use href="#i-photos"/></svg><span data-t="Shared photos">내 생물 도감</span></button>
       </nav>
       <details class="locale-menu">
         <summary><svg class="ui-icon" aria-hidden="true"><use href="#i-globe"/></svg><span id="current-language">한국어</span><span class="chevron" aria-hidden="true">⌄</span></summary>
@@ -58,7 +59,7 @@
       <div class="load-wrap"><button id="more-catalog" class="secondary" data-t="Load more" hidden>더 보기</button></div>
     </section>
     <section id="community" hidden>
-      <div class="section-top"><div><span class="eyebrow" data-t="Nature Photos">생물 사진 공유</span><h2 data-t="Shared photos">공유 사진</h2></div><button class="primary community-upload" data-open-upload><svg class="ui-icon" aria-hidden="true"><use href="#i-camera"/></svg><span data-t="Upload a photo">사진 올리기</span></button></div>
+      <div class="section-top"><div><span class="eyebrow" data-t="Nature Photos">생물 사진 공유</span><h2 data-t="Shared photos">내 생물 도감</h2></div><button class="primary community-upload" data-open-upload><svg class="ui-icon" aria-hidden="true"><use href="#i-camera"/></svg><span data-t="Upload a photo">사진 올리기</span></button></div>
       <p class="community-note"><svg class="ui-icon" aria-hidden="true"><use href="#i-info"/></svg><span data-t="GitHub sign-in is required to share photos and comments.">사진과 댓글 작성에는 GitHub 로그인이 필요합니다.</span></p>
       <div id="feed" class="catalog-grid"></div><div class="load-wrap"><button id="more-posts" class="secondary" data-t="Load more" hidden>더 보기</button></div>
     </section>
@@ -67,7 +68,7 @@
   <nav class="mobile-nav" aria-label="Menu">
     <button id="guide-nav-mobile" class="active" aria-current="page"><svg class="ui-icon" aria-hidden="true"><use href="#i-grid"/></svg><span data-t="Photo guide">생물 사진 도감</span></button>
     <button class="mobile-upload" data-open-upload><span class="mobile-camera"><svg class="ui-icon" aria-hidden="true"><use href="#i-camera"/></svg></span><span data-t="Upload a photo">사진 올리기</span></button>
-    <button id="community-nav-mobile"><svg class="ui-icon" aria-hidden="true"><use href="#i-photos"/></svg><span data-t="Shared photos">공유 사진</span></button>
+    <button id="community-nav-mobile"><svg class="ui-icon" aria-hidden="true"><use href="#i-photos"/></svg><span data-t="Shared photos">내 생물 도감</span></button>
   </nav>
   <dialog id="dialog" aria-labelledby="upload-heading">
     <div class="dialoghead"><div class="dialog-title"><span class="dialog-mark"><svg class="ui-icon" aria-hidden="true"><use href="#i-camera"/></svg></span><h2 id="upload-heading" data-t="Upload a photo">사진 올리기</h2></div><button id="close" class="icon-close" aria-label="닫기"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
@@ -80,7 +81,7 @@
     </form>
   </dialog>
   <dialog id="detail" class="detail" aria-labelledby="detail-title"><button id="detail-close" class="icon-close detail-close" aria-label="닫기"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button><div id="detail-content"></div></dialog>
-  <script type="module" src="./app.js?v=namesko"></script>
+  <script type="module" src="./app.js?v=journal1"></script>
 </body>
 </html>
 

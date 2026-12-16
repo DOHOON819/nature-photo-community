@@ -1,0 +1,9 @@
+let database;
+function open(){return database||=(new Promise((resolve,reject)=>{const request=indexedDB.open('nature-field-journal',1);request.onupgradeneeded=()=>request.result.createObjectStore('entries',{keyPath:'id'});request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})).catch(error=>{database=null;throw error})}
+export async function entries(){const db=await open();return new Promise((resolve,reject)=>{const req=db.transaction('entries').objectStore('entries').getAll();req.onsuccess=()=>resolve(req.result.sort((a,b)=>b.createdAt.localeCompare(a.createdAt)));req.onerror=()=>reject(req.error)})}
+export async function saveEntry(entry){const db=await open();return new Promise((resolve,reject)=>{const tx=db.transaction('entries','readwrite');tx.objectStore('entries').put(entry);tx.oncomplete=()=>resolve(entry);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
+export async function restoreEntries(records){const db=await open();return new Promise((resolve,reject)=>{const tx=db.transaction('entries','readwrite'),store=tx.objectStore('entries');for(const record of records)store.put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
+export async function preparePhoto(file){
+ if(!file||!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type)||file.size>20*1024*1024)throw Error('photo');
+ const bitmap=await createImageBitmap(file);try{if(!bitmap.width||!bitmap.height)throw Error('photo');const ratio=Math.min(1,1600/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*ratio);canvas.height=Math.round(bitmap.height*ratio);const context=canvas.getContext('2d');context.drawImage(bitmap,0,0,canvas.width,canvas.height);return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('photo')),'image/jpeg',.88))}finally{bitmap.close()}
+}
