@@ -516,11 +516,17 @@ body:has(#notebook-content:not([hidden]) .book-pagination:not([hidden])) #journa
 
 /* Follow the observer above the photograph; read the specimen details below it. */
 #feed .post-observer{gap:14px;align-items:center}
-#feed .post-follow{display:flex;align-items:center;justify-content:center;gap:6px;flex:0 1 auto;max-width:45%;min-height:44px;padding:8px 11px;background:#eff1e4;border:1px solid #c9d2b9;border-radius:7px;color:#657751;font-size:11px;line-height:1.5;text-align:center}
+:is(#feed,#public-viewer) .post-follow{display:flex;align-items:center;justify-content:center;gap:6px;flex:0 1 auto;max-width:45%;min-height:44px;padding:8px 11px;background:#eff1e4;border:1px solid #c9d2b9;border-radius:7px;color:#657751;font-size:11px;line-height:1.5;text-align:center}
 .post-follow .ui-icon{width:16px;height:16px;flex:none;stroke-width:1.5}.post-follow>span{min-width:0;overflow-wrap:anywhere}
-#feed .post-follow[aria-pressed=true]{background:#e1e7d2;border-color:#aaba94;color:#4e673c}
-#feed .post-follow:focus-visible{outline:2px solid #82976c;outline-offset:3px}
+:is(#feed,#public-viewer) .post-follow[aria-pressed=true]{background:#e1e7d2;border-color:#aaba94;color:#4e673c}
+:is(#feed,#public-viewer) .post-follow:focus-visible{outline:2px solid #82976c;outline-offset:3px}
 .post-caption-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin:0 0 13px;padding-bottom:12px;border-bottom:1px solid #d2d5c14d}
 .post-caption-meta .post-taxonomy{max-width:100%;border-radius:4px;padding:5px 8px;flex:0 1 auto;background:#f0efdf;border-color:#dad9c1;color:#84805c}
 .post-caption-meta time{font:11px Georgia,'Batang',serif;color:#879076;white-space:nowrap;margin-inline-start:auto}
-@media(max-width:600px){#feed .post-observer{gap:10px}#feed .post-follow{padding-inline:9px;font-size:10px}.post-caption-meta{margin-bottom:12px;padding-bottom:10px}.post-caption-meta .post-taxonomy{font-size:10px}}
+@media(max-width:600px){#feed .post-observer{gap:10px}:is(#feed,#public-viewer) .post-follow{padding-inline:9px;font-size:10px}.post-caption-meta{margin-bottom:12px;padding-bottom:10px}.post-caption-meta .post-taxonomy{font-size:10px}}
+
+/* Observer actions stay beside the identity in an open photograph. */
+#public-viewer .viewer-observer{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+#public-viewer .viewer-observer>.observer-link{flex:1;min-width:0}
+#public-follow-error{flex:1 1 100%;margin:0;padding:10px 12px;border:1px solid #ceb693;border-radius:6px;background:#f7e9d3;color:#8d6242;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+#public-follow-error:empty{display:none}
