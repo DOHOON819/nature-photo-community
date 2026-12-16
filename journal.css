@@ -1361,3 +1361,6 @@ dialog:modal{position:fixed;top:var(--app-safe-top);left:env(safe-area-inset-lef
 .book-index-choice[aria-current=true] .book-index-number{background:#4f6741;border-color:#4f6741;color:#fff9e8}
 .book-index-check{position:static;flex:none;width:14px;height:14px;border:0;border-radius:0;background:none;color:inherit}
 .book-index-check>.ui-icon{width:13px;height:13px}
+
+/* Keep subscription names consistent with the channel identity. */
+#following-shelf .channel-chip>small{font-size:11px;color:#58664c}
