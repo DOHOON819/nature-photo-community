@@ -1193,3 +1193,15 @@ body[data-photo-layout=grid] .feed-placeholder-photo{height:auto;aspect-ratio:1}
  #public-controls:not(.public-empty-search) #public-match-count{grid-column:3;grid-row:3;justify-self:end;align-self:start;font-size:10px}
  #public-controls:not(.public-empty-search) #public-reset{min-height:44px}
 }
+
+/* Channel links can be copied without opening a sharing dialog. */
+.channel-navigation{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.channel-navigation .channel-back{min-height:44px;max-width:calc(100% - 56px);text-align:start;overflow-wrap:anywhere}
+.channel-link-tools{display:flex;flex:none}
+#channel-copy{display:grid;place-items:center;width:44px;height:44px;padding:12px;border:1px solid #c7ceb6;border-radius:6px;background:#f7f4e7;color:#60744b}
+#channel-copy .ui-icon{width:19px;height:19px}
+#channel-copy[data-copied=true]{background:#e3ebd5;border-color:#8fa378;color:#3e6032}
+#channel-copy:focus-visible{outline:2px solid #5b7545;outline-offset:2px}
+#channel-link-fallback{padding:8px 0 0}
+#channel-link-fallback[hidden]{display:none}
+#channel-link-input{width:100%;min-width:0;font-size:16px;min-height:44px;background:#fffdf3;color:#405336;border:1px solid #9eae85;border-radius:5px}
