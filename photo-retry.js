@@ -1,7 +1,7 @@
 // Recover an individual attachment without reloading its surrounding collection.
 // A failed preview remains the original photo-opening button, without nested controls.
-export function bindPhotoPreviews(root,{message}){
- for(const stage of root.querySelectorAll('[data-public-photo]')){
+export function bindPhotoPreviews(root,{message,selector='[data-public-photo]'}){
+ for(const stage of root.querySelectorAll(selector)){
   const photo=stage.querySelector('img');if(!photo?.getAttribute('src'))continue;
   const label=stage.getAttribute('aria-label')||photo.alt;let panel=null;
   const failed=()=>{
@@ -10,7 +10,7 @@ export function bindPhotoPreviews(root,{message}){
    if(panel)return;
    panel=document.createElement('span');panel.className='photo-preview-fallback';panel.setAttribute('aria-hidden','true');
    panel.innerHTML='<svg class="ui-icon"><use href="#i-photos"/></svg><span></span>';
-   panel.querySelector('span').textContent=message;stage.append(panel);
+   panel.querySelector('span').textContent=message;(photo.closest('.photo-preview-frame')||stage).append(panel);
   };
   photo.addEventListener('error',failed);
   photo.addEventListener('load',()=>{
@@ -22,7 +22,7 @@ export function bindPhotoPreviews(root,{message}){
 }
 
 function refreshFailedPreviews(source){
- for(const preview of document.querySelectorAll('[data-photo-missing=true]>img')){
+ for(const preview of document.querySelectorAll('[data-photo-missing=true] img')){
   if(preview.src!==source)continue;
   const original=preview.getAttribute('src');preview.loading='eager';preview.removeAttribute('src');preview.src=original;
  }
