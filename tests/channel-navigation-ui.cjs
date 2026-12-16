@@ -1,0 +1,37 @@
+/* Local fixtures only: no real photo, comment or follow is published. */
+const {chromium}=require(process.env.NATURE_PLAYWRIGHT||'playwright');
+const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
+const root=path.resolve(__dirname,'..'),types={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.jpg':'image/jpeg'};
+const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname,file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));if(!file.startsWith(root+path.sep))return res.writeHead(403).end();try{res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'}).end(fs.readFileSync(file))}catch{res.writeHead(404).end()}});
+const posts=Array.from({length:30},(_,i)=>({number:i+1,title:'관찰 '+(i+1),created_at:'2026-12-16T10:00:00Z',user:{login:'observer-'+(i+1)},body:'<!-- nature-photo:Plants -->\n<!-- nature-group:ferns -->\n![photo](https://github.com/user-attachments/assets/mock)'}));
+let browser,writes=0;const errors=[];
+(async()=>{
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));browser=await chromium.launch({headless:true,executablePath:process.env.NATURE_BROWSER});const url='http://127.0.0.1:'+server.address().port;
+ for(const width of [390,1024])for(const layout of ['grid','list']){
+  const context=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(layout=>localStorage.setItem('nature-photo-layout-v1',layout),layout);
+  await page.route('https://api.github.com/**',route=>{if(route.request().method()!=='GET'){writes++;return route.abort()}if(route.request().url().includes('/comments'))return route.fulfill({json:[{id:100,user:{login:'commenter'},body:'관찰 댓글',created_at:'2026-12-16T10:00:00Z'}]});const creator=new URL(route.request().url()).searchParams.get('creator');return route.fulfill({json:creator?posts.filter(p=>p.user.login===creator):posts})});
+  await page.route('https://github.com/user-attachments/**',route=>route.fulfill({contentType:'image/jpeg',body:fs.readFileSync(path.join(root,'assets/species/82574.jpg'))}));
+  await page.goto(url+'/#observations');await page.waitForFunction(()=>document.querySelectorAll('#feed .card').length===30);
+  await page.locator('#public-query').fill('관찰');await page.locator('#public-category').selectOption('ferns');
+  await page.locator('#feed img').evaluateAll(es=>Promise.all(es.map(img=>{img.loading='eager';return img.decode()})));
+  const position=()=>page.locator('#feed [data-post-id="25"]').evaluate(e=>({scroll:scrollY,top:e.getBoundingClientRect().top}));
+  async function waitForChannel(){await page.waitForFunction(()=>!document.querySelector('#channel-head').hidden&&document.querySelector('.channel-grid')?.getAttribute('aria-busy')==='false');assert.equal(await page.evaluate(()=>scrollY),0);const top=await page.locator('.channel-cover').evaluate(e=>e.getBoundingClientRect().top);assert.ok(top>60&&top<400);assert.equal(await page.evaluate(()=>document.activeElement.id),'channel-back')}
+  async function assertReturned(before,kind='link',settle=true){await page.waitForFunction(()=>document.activeElement.closest('[data-post-id]')?.dataset.postId==='25');if(settle)await page.waitForTimeout(1150);const after=await position();assert.ok(Math.abs(after.top-before.top)<=3,'reading position '+width+' '+layout+' '+JSON.stringify({before,after}));assert.equal(await page.locator('#public-query').inputValue(),'관찰');assert.equal(await page.locator('#public-category').inputValue(),'ferns');if(kind==='photo')assert.equal(await page.evaluate(()=>document.activeElement.dataset.publicPhoto),'25')}
+  const author=page.locator('#feed [data-post-id="25"] .observer-link');await author.scrollIntoViewIfNeeded();const before=await position();await author.click();await waitForChannel();await page.locator('#channel-back').click();await assertReturned(before);
+  await author.click();await waitForChannel();await page.goBack();await assertReturned(before);
+  await author.click();await waitForChannel();await page.locator('#channel-back').click();await page.waitForFunction(()=>document.activeElement.closest('[data-post-id]')?.dataset.postId==='25');
+  await page.evaluate(()=>{const feed=document.querySelector('#feed');feed.innerHTML=feed.innerHTML;const spacer=document.createElement('div');spacer.style.cssText='height:180px;grid-column:1/-1';feed.prepend(spacer)});await page.waitForFunction(()=>document.activeElement.closest('[data-post-id]')?.dataset.postId==='25');await assertReturned(before);
+  const photo=page.locator('#feed [data-public-photo="25"]');await photo.scrollIntoViewIfNeeded();const viewerBefore=await position();await photo.click();await page.locator('#public-viewer .viewer-observer .observer-link').click();await waitForChannel();await page.locator('#channel-back').click();await assertReturned(viewerBefore,'photo');
+  if(layout==='grid'){
+   const discussion=page.locator('#feed [data-public-comments="25"]');await discussion.scrollIntoViewIfNeeded();const commentBefore=await position();await discussion.click();await page.waitForSelector('#public-viewer .comment');await page.locator('#public-viewer .comment-author').click();await waitForChannel();await page.locator('#channel-back').click();await page.waitForFunction(()=>document.activeElement.dataset.publicComments==='25');await assertReturned(commentBefore);
+  }
+  await author.scrollIntoViewIfNeeded();await author.click();await waitForChannel();await page.locator('#channel-back').click();await page.waitForFunction(()=>document.activeElement.closest('[data-post-id]')?.dataset.postId==='25');
+  await page.evaluate(()=>{window.dispatchEvent(new WheelEvent('wheel',{deltaY:-800,bubbles:true}));scrollTo(0,0);document.querySelector('#feed').style.paddingBottom='100px'});await page.waitForTimeout(200);assert.equal(await page.evaluate(()=>scrollY),0,'manual scrolling cancels restoration');
+  if(width===390&&layout==='grid'){
+   await page.evaluate(()=>localStorage.setItem('nature-following-v1',JSON.stringify(Array.from({length:15},(_,i)=>'observer-'+(i+1)))));await page.reload();await page.locator('#journal-following').click();await page.waitForSelector('[data-observer-cover="observer-15"]');const cover=page.locator('[data-observer-cover="observer-15"]');await cover.scrollIntoViewIfNeeded();const shelfBefore=await cover.evaluate(e=>({top:e.getBoundingClientRect().top,scroll:document.querySelector('.channel-shelf').scrollLeft}));await cover.click();await waitForChannel();await page.locator('#channel-back').click();await page.waitForFunction(()=>document.activeElement.dataset.observerCover==='observer-15');await page.waitForTimeout(1150);const shelfAfter=await cover.evaluate(e=>({top:e.getBoundingClientRect().top,scroll:document.querySelector('.channel-shelf').scrollLeft}));assert.ok(Math.abs(shelfAfter.top-shelfBefore.top)<=3);assert.ok(Math.abs(shelfAfter.scroll-shelfBefore.scroll)<=3);
+  }
+  await context.close();
+ }
+ assert.deepEqual(errors,[]);assert.equal(writes,0);console.log(JSON.stringify({passed:true,widths:[390,1024],layouts:['grid','list'],appBack:true,browserBack:true,viewerReturn:true,manualScroll:true,shelfReturn:true,errors,externalWrites:writes}));
+})().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{if(browser)await browser.close();server.close()});
