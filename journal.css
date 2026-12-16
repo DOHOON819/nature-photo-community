@@ -1389,3 +1389,6 @@ body[data-photo-layout=grid] .channel-entry>.channel-entry-top{margin:10px 0 0}
  .channel-entry>.channel-entry-top{margin-top:12px}
  body[data-photo-layout=grid] .channel-entry>.channel-entry-top{margin-top:8px}
 }
+
+/* Search matches read like annotations without changing a specimen name. */
+mark.search-hit{color:inherit;font:inherit;background:#e6c96666;box-shadow:inset 0 -1px 0 #b69d48;border-radius:2px;padding:0}
