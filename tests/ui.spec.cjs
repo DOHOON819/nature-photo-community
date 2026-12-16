@@ -46,6 +46,17 @@ let browser;
   assert.equal(await page.locator('.detail-image').evaluate(e=>getComputedStyle(e).objectFit),'contain');
   assert.match(await page.locator('#detail-title').textContent(),/청나래고사리/);
   assert.ok((await page.locator('.detail-info a').first().getAttribute('href')).startsWith('https://creativecommons.org/'));
+  const detailLocales=await page.locator('#lang option').evaluateAll(es=>es.map(e=>e.value));
+  for(const width of [320,390,1024]){
+    await page.setViewportSize({width,height:800});
+    for(const locale of detailLocales){
+      await page.locator('#lang').selectOption(locale,{force:true});
+      const layout=await page.locator('#detail').evaluate(e=>{const body=e.querySelector('.detail-layout'),close=e.querySelector('#detail-close');body.scrollTop=body.scrollHeight;const r=close.getBoundingClientRect();return {overflow:e.scrollWidth>e.clientWidth+1||body.scrollWidth>body.clientWidth+1,closeVisible:r.top>=0&&r.bottom<=innerHeight,fit:getComputedStyle(e.querySelector('.detail-image')).objectFit}});
+      assert.equal(layout.overflow,false,'species detail overflow '+width+' '+locale);assert.equal(layout.closeVisible,true,'species close visible '+width+' '+locale);assert.equal(layout.fit,'contain');
+    }
+    await page.locator('#lang').selectOption('ko',{force:true});await page.locator('.detail-layout').evaluate(e=>e.scrollTop=0);await page.screenshot({path:path.join(output,'species-detail-'+width+'.png')});
+  }
+  await page.setViewportSize({width:1440,height:1000});
   await page.screenshot({path:path.join(output,'detail-desktop.png')});await page.keyboard.press('Escape');
   assert.equal(await page.locator('#detail').evaluate(e=>e.open),false);
   await page.locator('#search').fill('not-a-known-species');assert.equal(await page.locator('.specimen').count(),0);assert.equal(await page.locator('#catalog-status').isVisible(),true);

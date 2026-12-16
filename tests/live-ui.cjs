@@ -22,7 +22,7 @@ let browser;
   await page.locator('#hero-large img').evaluate(e=>e.decode());
   if(output)await page.screenshot({path:path.join(output,'live-desktop.png')});
   await page.locator('[data-kingdom="Animals"]').click();await page.locator('[data-group="insects"]').click();assert.match(await page.locator('#result-count').textContent(),/75/);
-  await page.locator('.photo-button').first().click();assert.equal(await page.locator('#detail').evaluate(e=>e.open),true);await page.keyboard.press('Escape');
+  await page.locator('.photo-button').first().click();assert.equal(await page.locator('#detail').evaluate(e=>e.open),true);assert.equal(await page.locator('.detail-image').evaluate(e=>getComputedStyle(e).objectFit),'contain');assert.equal(await page.locator('.detail-latin-label').count(),1);if(output)await page.screenshot({path:path.join(output,'live-species-detail.png')});await page.keyboard.press('Escape');
   await page.locator('[data-kingdom="Plants"]').click();await page.locator('#search').fill('Prunella vulgaris');assert.equal(await page.locator('.specimen').count(),1);await page.locator('#search').fill('');
   await page.setViewportSize({width:390,height:844});await page.evaluate(()=>scrollTo(0,0));
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
