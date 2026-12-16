@@ -775,3 +775,23 @@ body[data-journal=discover] #feed>.empty{padding:12px;margin-bottom:14px;backgro
  #discovery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 11px}
  .discovery-card strong{font-size:13px;margin-inline:10px}.discovery-category{margin:10px 10px 5px;font-size:9px}.discovery-credit{font-size:8px;padding-inline:10px}
 }
+
+/* Keep the author and discussion reachable while browsing a shared photo. */
+#public-viewer .record-viewer-bar{gap:14px;padding:12px 20px;background:#f1e8d1}
+#public-viewer .record-viewer-bar>.viewer-observer{flex:1;min-width:0;width:auto;margin:0;padding:0;border:0;gap:10px}
+#public-viewer .record-viewer-bar>.icon-close{flex:none;margin-inline-start:0;width:40px;height:40px;min-height:40px}
+#public-viewer .viewer-observer>.observer-anonymous{flex:1;min-width:0;overflow-wrap:anywhere}
+#public-viewer .public-viewer-actions{display:flex;align-items:center;justify-content:center;gap:16px;min-width:0}
+#public-viewer .public-viewer-actions>span{white-space:nowrap;font-variant-numeric:tabular-nums}
+#public-viewer #public-viewer-comments{display:grid;place-items:center;border-radius:12px;background:#e1e8d2;border-color:#b9c6a0;color:#526b40}
+#public-viewer #public-viewer-comments .ui-icon{width:20px;height:20px}
+#public-viewer .handwritten-note:empty{display:none}
+@media(max-width:600px){
+ #public-viewer .record-viewer-bar{padding:10px 12px;gap:10px}
+ #public-viewer .record-viewer-bar .observer-link{font-size:12px;gap:7px}
+ #public-viewer .record-viewer-bar .observer-avatar{width:30px;height:30px;flex:none}
+ #public-viewer .record-viewer-bar .observer-link small{font-size:9px}
+ #public-viewer .record-viewer-notes{padding:22px 20px}
+ #public-viewer .viewer-page-nav{padding-inline:16px;gap:10px}
+ #public-viewer .public-viewer-actions{gap:12px}
+}
