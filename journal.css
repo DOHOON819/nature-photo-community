@@ -470,3 +470,20 @@ main.shell{padding-bottom:40px}.shell{width:min(1340px,calc(100% - 64px))}.foote
 
 .viewer-observer .observer-link>span:last-child{min-width:0;overflow-wrap:anywhere}
 #public-viewer .record-viewer-notes>.secondary{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+
+/* Field labels keep a specimen's name, date and location together. */
+.observation-label{position:relative;margin:25px 0 19px;padding:17px 16px 6px;background:#faf3df;border:1px solid #c7b891;box-shadow:1px 2px 0 #d6c9a850}
+.observation-label:before{content:'';display:block;width:28px;height:2px;background:#8c956c;margin-bottom:12px}
+.book-page .observation-label h2{font-size:23px;margin:0 0 12px;line-height:1.5}
+.observation-facts{width:100%;min-width:0;margin:0;color:#685f46}
+.observation-facts>div{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:7px 12px;padding:9px 0;border-top:1px solid #bead7b55}
+.observation-facts dt{font:11px/1.7 system-ui,sans-serif;color:#8a7e5d;overflow-wrap:anywhere}
+.observation-facts dd{margin:0;min-width:0;font:12px/1.8 'Batang',Georgia,serif;overflow-wrap:anywhere}
+.observation-facts time{font-family:Georgia,'Batang',serif}
+.page-actions{padding-top:14px;margin-top:18px;border-top:1px solid #b5a37466;gap:8px;align-items:stretch}
+.page-actions .text-button{display:flex;align-items:center;justify-content:center;gap:7px;flex:1 1 100px;min-width:0;min-height:42px;padding:9px 10px;border:1px solid #c4b88e;border-radius:4px;background:#f4ecd6;text-decoration:none;text-align:center;font-size:11px;line-height:1.6;color:#766a48}
+.page-actions .text-button .ui-icon{width:16px;height:16px;flex:none;stroke-width:1.3}
+.page-actions .text-button span{min-width:0;overflow-wrap:anywhere}
+.page-actions .publish-button{flex:1 1 100%;min-height:42px;margin:0;white-space:normal;overflow-wrap:anywhere;line-height:1.6;background:#dce0c6;border-color:#aeb58a;color:#526443}
+.record-viewer-notes .observation-facts{margin:6px 0 14px}.publish-specimen .observation-facts{margin:12px 0}
+@media(max-width:600px){.observation-label{padding:15px 13px 5px;margin-top:23px}.book-page .observation-label h2{font-size:23px}.observation-facts>div{gap:6px 10px}.page-actions .text-button,.page-actions .publish-button{min-height:44px}}
