@@ -1346,3 +1346,7 @@ dialog:modal{position:fixed;top:var(--app-safe-top);left:env(safe-area-inset-lef
  #record-jump>.record-jump-photo{width:24px;height:24px}
  #record-jump>.ui-icon{width:14px;height:14px}
 }
+
+/* Distinguish a chosen nickname from its channel address without repeating it. */
+.channel-cover .channel-identity p{display:flex;flex-wrap:wrap;gap:0 6px;font-size:12px;line-height:1.6;color:#d9ddc6}
+.channel-handle{overflow-wrap:anywhere}
