@@ -38,3 +38,10 @@ label .optional-label{font-size:11px;color:#879077;font-weight:400;margin-inline
 .library-origin .library-author{display:flex;align-items:center;gap:5px;max-width:100%;min-height:32px;padding:4px 6px;border-radius:6px;background:#eef0e1;font-size:11px;line-height:1.6;color:#61764e;text-decoration:none;overflow-wrap:anywhere}.library-author>.ui-icon{width:13px;height:13px;flex:none}.library-author:hover{text-decoration:underline}.library-author.anonymous{color:#8c927b;min-height:0;padding:0;background:none}
 .library-card .library-photo strong:last-child{margin-bottom:12px}
 @media(max-width:600px){.library-taxon{font-size:10px;gap:5px}.library-taxon>.ui-icon{width:16px;height:16px}.library-origin{padding:0 10px 11px;gap:6px}.library-origin small{font-size:8px}.library-origin .library-author{font-size:10px}}
+
+/* The heart is a sibling of the photo button, never a nested control. */
+#catalog-grid .specimen{position:relative}
+#catalog-grid .specimen>.organism-like{position:absolute;inset-block-start:7px;inset-inline-end:10px;z-index:2;width:36px;height:36px;min-height:36px;padding:8px}
+#catalog-grid .specimen-label{min-height:50px;padding-inline-end:56px}
+#catalog-grid .photo-credit{display:block}
+@media(max-width:600px){#catalog-grid .specimen>.organism-like{inset-block-start:6px;inset-inline-end:8px;width:34px;height:34px;min-height:34px;padding:7px}#catalog-grid .specimen-label{min-height:46px;padding-inline-end:49px}}
