@@ -330,3 +330,13 @@ main.shell{padding-bottom:40px}.shell{width:min(1340px,calc(100% - 64px))}.foote
 @media(prefers-reduced-motion:reduce){#catalog-grid .specimen{transition:none}#catalog-grid .specimen:hover{transform:none}}
 
 .detail-latin-label{display:block;font:10px/1.7 system-ui,sans-serif;color:#99906e;margin-bottom:5px;overflow-wrap:anywhere}
+
+/* Touch readers can turn pages while keeping native vertical scrolling and zoom. */
+.book-spread,#record-viewer .record-viewer-image{touch-action:pan-y pinch-zoom}
+#record-viewer[open]{display:flex;flex-direction:column;overflow:hidden}
+#record-viewer .record-viewer-bar{flex:none;position:static}
+#record-viewer .record-viewer-layout{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#record-viewer .viewer-page-nav{flex:none;padding:12px 28px;margin:0;border-top:1px solid #c3b38a;background:#eee5cc;box-shadow:0 -4px 15px #5b4d2a09;gap:18px;min-height:70px}
+#record-viewer .viewer-page-nav button{width:44px;height:44px;flex:none;border-color:#b8ae85;background:#f7f0dc;color:#697351}
+#record-viewer .viewer-page-nav span{font:14px Georgia,serif;color:#8a7951}
+@media(max-width:600px){#record-viewer .viewer-page-nav{padding:10px 22px max(10px,env(safe-area-inset-bottom));min-height:65px}#record-viewer .record-viewer-image img{max-height:48dvh}}

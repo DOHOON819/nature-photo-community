@@ -151,6 +151,23 @@ let browser;
   await page.locator('.mobile-upload').click();await page.locator('#record-photo').setInputFiles(path.join(root,'assets/species/52764.jpg'));await page.locator('#title').fill('두메꿀풀');await page.locator('#category').selectOption('flowering');await page.locator('.form-submit').click();await page.waitForSelector('.book-page .mounted-photo');
   await page.waitForFunction(()=>!document.querySelector('#dialog').open&&document.querySelector('.book-page h2')?.textContent==='두메꿀풀');assert.equal(await page.locator('.book-page h2').textContent(),'두메꿀풀');await page.locator('[data-record-photo]').click();await page.locator('#record-viewer-next').click();assert.equal(await page.locator('#record-viewer-title').textContent(),'청나래고사리');await page.keyboard.press('ArrowLeft');assert.equal(await page.locator('#record-viewer-title').textContent(),'두메꿀풀');await page.keyboard.press('Escape');
   assert.equal(await page.locator('[data-book-index]').count(),2);await page.locator('[data-book-index="1"]').click();assert.equal(await page.locator('.book-page h2').textContent(),'청나래고사리');await page.locator('#record-jump').selectOption('0');assert.equal(await page.locator('.book-page h2').textContent(),'두메꿀풀');
+  const touchSession=await context.newCDPSession(page);await touchSession.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+  async function swipeSurface(selector,dx,dy=0,twoFingers=false){
+    await page.locator(selector).scrollIntoViewIfNeeded();const r=await page.locator(selector).boundingBox(),x=r.x+r.width/2-dx/2,y=Math.max(90,Math.min(r.y+r.height/2,600));
+    const points=(step)=>[{id:1,x:x+dx*step,y:y+dy*step},...(twoFingers?[{id:2,x:x+dx*step+20,y:y+dy*step+25}]:[])];
+    await touchSession.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points(0)});
+    for(const step of [.2,.4,.6,.8,1])await touchSession.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:points(step)});
+    await touchSession.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(120);
+  }
+  await swipeSurface('.mounted-photo',-140);assert.equal(await page.locator('.book-page h2').textContent(),'청나래고사리');assert.equal(await page.locator('#record-viewer').evaluate(e=>e.open),false,'swipe must not also open the photo');
+  await swipeSurface('.mounted-photo',-140);assert.equal(await page.locator('.book-page h2').textContent(),'청나래고사리','stop at last page');assert.equal(await page.locator('#record-viewer').evaluate(e=>e.open),false);
+  await swipeSurface('.mounted-photo',140);assert.equal(await page.locator('.book-page h2').textContent(),'두메꿀풀');
+  await swipeSurface('.mounted-photo',12,-110);assert.equal(await page.locator('.book-page h2').textContent(),'두메꿀풀','vertical scroll stays on the page');
+  await swipeSurface('.mounted-photo',-100,0,true);assert.equal(await page.locator('.book-page h2').textContent(),'두메꿀풀','two fingers do not turn a page');
+  await page.locator('[data-record-photo]').click();await swipeSurface('#record-viewer .record-viewer-image',-140);assert.equal(await page.locator('#record-viewer-title').textContent(),'청나래고사리');await swipeSurface('#record-viewer .record-viewer-image',140);assert.equal(await page.locator('#record-viewer-title').textContent(),'두메꿀풀');assert.equal(await page.locator('#record-viewer-next').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight),true);
+  await page.screenshot({path:path.join(output,'swipe-viewer-mobile.png')});await page.keyboard.press('Escape');
+  await page.locator('#lang').selectOption('ar',{force:true});await swipeSurface('.mounted-photo',140);assert.equal(await page.locator('.book-page h2').textContent(),'청나래고사리','RTL next page uses a right swipe');await swipeSurface('.mounted-photo',-140);assert.equal(await page.locator('.book-page h2').textContent(),'두메꿀풀');await page.locator('#lang').selectOption('ko',{force:true});
+  await touchSession.send('Emulation.setTouchEmulationEnabled',{enabled:false});await touchSession.detach();
   await page.screenshot({path:path.join(output,'notebook-mobile.png')});
   await page.locator('#record-index').screenshot({path:path.join(output,'record-index.png')});
   await page.locator('#record-jump').selectOption('1');await page.locator('[data-edit]').click();await page.locator('#description').fill('수정한 고사리 관찰 기록');await page.locator('.form-submit').click();await page.waitForFunction(()=>!document.querySelector('#dialog').open&&document.querySelector('.handwritten-note')?.textContent==='수정한 고사리 관찰 기록');assert.equal(await page.locator('#record-jump').inputValue(),'1');
