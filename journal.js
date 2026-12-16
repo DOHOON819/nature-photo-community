@@ -1,20 +1,20 @@
-import{searchClearText}from'./search-clear-words.js?v=journal70';
-import{bindPhotoRetry}from'./photo-retry.js?v=journal70';
-import{libraryText}from'./library-words.js?v=journal70';
-import{likeButton,remember,focusLibrary,refreshLibrary,captureLibraryOrigin,restoreLibraryOrigin}from'./library.js?v=journal70';
-import{photoLayoutText,discoveryText}from'./discovery-words.js?v=journal70';
-import{latestObserverPhotos}from'./following-feed.js?v=journal70';
-import{filterPublicPosts,publicTaxonFilter}from'./public-filter.js?v=journal70';
-import{groupIcon}from'./taxonomy.js?v=journal70';
-import{enablePageSwipe}from'./journal-swipe.js?v=journal70';
-import{routeFromHash,hashForMode}from'./journal-route.js?v=journal70';
-import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal70';
-import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal70';
-import{journalText}from'./journal-words.js?v=journal70';
-import{newPostUrl,parsePost,getPage}from'./github.js?v=journal70';
+import{searchClearText}from'./search-clear-words.js?v=journal71';
+import{bindPhotoRetry}from'./photo-retry.js?v=journal71';
+import{libraryText}from'./library-words.js?v=journal71';
+import{likeButton,remember,focusLibrary,refreshLibrary,captureLibraryOrigin,restoreLibraryOrigin}from'./library.js?v=journal71';
+import{photoLayoutText,discoveryText}from'./discovery-words.js?v=journal71';
+import{latestObserverPhotos}from'./following-feed.js?v=journal71';
+import{filterPublicPosts,publicTaxonFilter}from'./public-filter.js?v=journal71';
+import{groupIcon}from'./taxonomy.js?v=journal71';
+import{enablePageSwipe}from'./journal-swipe.js?v=journal71';
+import{routeFromHash,hashForMode}from'./journal-route.js?v=journal71';
+import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal71';
+import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal71';
+import{journalText}from'./journal-words.js?v=journal71';
+import{newPostUrl,parsePost,getPage}from'./github.js?v=journal71';
 const $=s=>document.querySelector(s),html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const categoryFor={flowering:'Plants',conifers:'Plants',ferns:'Plants',mosses:'Plants',mammals:'Mammals',reptiles:'Reptiles',birds:'Birds',amphibians:'Amphibians',fish:'Fish',insects:'Insects',arachnids:'Other',molluscs:'Other',fungi:'Fungi'};
-let config,profile=readProfile(),records=[],spread=0,bookAnchor=0,bookQuery='',mode='discover',filter='all',editing=null,channel=null,channelPosts=[],channelPage=1,channelMore=false,channelBusy=false,channelEpoch=0,channelReturn='mine',viewedRecord=null;
+let config,profile=readProfile(),records=[],spread=0,bookAnchor=0,bookQuery='',indexQuery='',mode='discover',filter='all',editing=null,channel=null,channelPosts=[],channelPage=1,channelMore=false,channelBusy=false,channelEpoch=0,channelReturn='mine',viewedRecord=null;
 const photos=new Map();
 let pendingChannelOrigin=null,channelOrigin=null,stopOriginRestore=null;
 let previewEpoch=0,publishingRecord=null,statusTimer=null,channelFilter='all',channelQuery='',channelSearchOpen=false,channelComposing=false,channelError=false,publicSequence=[],publicIndex=0,publicReturnHash='',publicSource='',publicReturnKind='photo',publicOpening=null;
@@ -146,9 +146,9 @@ async function saveObservation(event){
 export function libraryRecords(){return records.map(p=>({...p,image:photo(p)}))}
 async function loadRecords(){try{records=await entries();renderBook();refreshLibrary()}catch{status('loadError')}}
 function clearBookSearch(){bookQuery='';$('#book-query').value='';spread=0;bookAnchor=0;renderBook();$('#book-query').focus({preventScroll:true})}
-function matchingRecords(){
- const terms=bookQuery.normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
- return terms.length?records.filter(p=>{const value=[p.title,p.description,p.location,p.observedAt,displayDate(p.observedAt)].filter(Boolean).join(' ').normalize('NFKC').toLowerCase();return terms.every(term=>value.includes(term))}):records;
+function matchingRecords(query=bookQuery,pool=records){
+ const terms=query.normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
+ return terms.length?pool.filter(p=>{const value=[p.title,p.description,p.location,p.observedAt,displayDate(p.observedAt)].filter(Boolean).join(' ').normalize('NFKC').toLowerCase();return terms.every(term=>value.includes(term))}):pool;
 }
 function selectedRecords(){const matches=matchingRecords();return filter==='all'?matches:matches.filter(p=>p.group===filter)}
 function coverEngraving(){
@@ -178,16 +178,27 @@ function renderBook(){
 function openRecordIndex(){
  let dialog=$('#book-index-dialog');
  if(!dialog){dialog=document.createElement('dialog');dialog.id='book-index-dialog';dialog.setAttribute('aria-labelledby','book-index-heading');dialog.addEventListener('close',()=>{const trigger=$('#record-jump');trigger?.setAttribute('aria-expanded','false');(trigger||$('#journal-mine'))?.focus({preventScroll:true})});document.body.append(dialog)}
- renderRecordIndex();dialog.showModal();$('#record-jump')?.setAttribute('aria-expanded','true');
+ indexQuery='';renderRecordIndex();dialog.showModal();$('#record-jump')?.setAttribute('aria-expanded','true');
  const current=dialog.querySelector('[aria-current="true"]');current?.focus({preventScroll:true});current?.scrollIntoView({block:'nearest',behavior:'instant'});
 }
 function renderRecordIndex(){
  const dialog=$('#book-index-dialog'),selected=selectedRecords();if(!dialog)return;
  const scroll=dialog.querySelector('.book-index-grid')?.scrollTop||0,focused=dialog.contains(document.activeElement)?document.activeElement.id:null;
- dialog.innerHTML=`<div class="dialoghead"><div class="dialog-title"><span class="dialog-mark"><svg class="ui-icon" aria-hidden="true"><use href="#i-grid"/></svg></span><div><h2 id="book-index-heading">${html(text('record'))}</h2><p>${html(filter==='all'?text('all'):config.groupLabel(filter))} · ${new Intl.NumberFormat(config.locale()).format(selected.length)}</p></div></div><button id="book-index-close" class="icon-close" aria-label="${html(config.tr('Close'))}"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="book-index-grid">${selected.map((entry,i)=>`<button type="button" class="book-index-choice" id="record-choice-${i}" data-record-choice="${i}" aria-current="${i===bookAnchor}" aria-label="${i+1}. ${html(entry.title)}"><span class="book-index-photo"><img src="${photo(entry)}" alt="" loading="lazy"><span class="book-index-number">${String(i+1).padStart(2,'0')}</span>${i===bookAnchor?'<span class="book-index-check" aria-hidden="true"><svg class="ui-icon"><use href="#i-check"/></svg></span>':''}</span><strong>${html(entry.title)}</strong><span class="book-index-group"><svg class="ui-icon" aria-hidden="true"><use href="#i-${groupIcon(entry.group)}"/></svg>${html(config.groupLabel(entry.group))}</span></button>`).join('')}</div>`;
+ const input=dialog.querySelector('#book-index-query'),selection=input?[input.selectionStart,input.selectionEnd,input.selectionDirection]:null,searchLabel=[config.tr('Title'),config.tr('Description'),text('location'),text('date')].join(' · ');
+ dialog.innerHTML=`<div class="dialoghead"><div class="dialog-title"><span class="dialog-mark"><svg class="ui-icon" aria-hidden="true"><use href="#i-grid"/></svg></span><div><h2 id="book-index-heading">${html(text('record'))}</h2><p>${html(filter==='all'?text('all'):config.groupLabel(filter))} · ${new Intl.NumberFormat(config.locale()).format(selected.length)}</p></div></div><button id="book-index-close" class="icon-close" aria-label="${html(config.tr('Close'))}"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><form id="book-index-search" role="search"><div class="book-index-search-field"><svg class="ui-icon" aria-hidden="true"><use href="#i-search"/></svg><input id="book-index-query" type="search" maxlength="120" autocomplete="off" value="${html(indexQuery)}" aria-label="${html(searchLabel)}" placeholder="${html(searchLabel)}"><button type="button" id="book-index-clear" aria-label="${html(searchClearText(config.locale()))}" title="${html(searchClearText(config.locale()))}"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><output id="book-index-count" aria-live="polite"></output></form><div class="book-index-grid"></div>`;
  $('#book-index-close').onclick=()=>dialog.close();
+ const search=event=>{if(event.isComposing)return;indexQuery=$('#book-index-query').value;renderRecordIndexChoices(true)};
+ $('#book-index-query').addEventListener('input',search);$('#book-index-query').addEventListener('compositionend',search);$('#book-index-search').onsubmit=event=>event.preventDefault();
+ $('#book-index-clear').onclick=clearIndexSearch;$('#book-index-query').addEventListener('keydown',event=>{if(event.isComposing)return;if(event.key==='Escape'&&indexQuery){event.preventDefault();clearIndexSearch()}else if(event.key==='ArrowDown'){const first=dialog.querySelector('[data-record-choice]');if(first){event.preventDefault();first.focus()}}});
+ renderRecordIndexChoices();dialog.querySelector('.book-index-grid').scrollTop=scroll;if(focused)(document.getElementById(focused)||$('#book-index-query')).focus({preventScroll:true});if(selection&&focused==='book-index-query')$('#book-index-query').setSelectionRange(...selection);
+}
+function clearIndexSearch(){indexQuery='';$('#book-index-query').value='';renderRecordIndexChoices(true);$('#book-index-query').focus({preventScroll:true})}
+function renderRecordIndexChoices(reset=false){
+ const dialog=$('#book-index-dialog'),selected=selectedRecords(),matches=new Set(matchingRecords(indexQuery,selected).map(entry=>entry.id)),choices=selected.map((entry,i)=>({entry,i})).filter(({entry})=>matches.has(entry.id)),grid=dialog.querySelector('.book-index-grid'),scroll=reset?0:grid.scrollTop;
+ $('#book-index-clear').hidden=!indexQuery;$('#book-index-count').textContent=new Intl.NumberFormat(config.locale()).format(choices.length)+' / '+new Intl.NumberFormat(config.locale()).format(selected.length);$('#book-index-count').setAttribute('aria-label',text('record')+' '+$('#book-index-count').textContent);
+ grid.innerHTML=choices.length?choices.map(({entry,i})=>`<button type="button" class="book-index-choice" id="record-choice-${i}" data-record-choice="${i}" aria-current="${i===bookAnchor}" aria-label="${i+1}. ${html(entry.title)}"><span class="book-index-photo"><img src="${photo(entry)}" alt="" loading="lazy"><span class="book-index-number">${String(i+1).padStart(2,'0')}</span>${i===bookAnchor?'<span class="book-index-check" aria-hidden="true"><svg class="ui-icon"><use href="#i-check"/></svg></span>':''}</span><strong>${html(entry.title)}</strong><span class="book-index-group"><svg class="ui-icon" aria-hidden="true"><use href="#i-${groupIcon(entry.group)}"/></svg>${html(config.groupLabel(entry.group))}</span></button>`).join(''):`<p id="book-index-empty" role="status"><svg class="ui-icon" aria-hidden="true"><use href="#i-book"/></svg><span>${html(config.tr('No results'))}</span></p>`;
  dialog.querySelectorAll('[data-record-choice]').forEach(button=>button.onclick=()=>{const index=Number(button.dataset.recordChoice);dialog.close();turnBook(Math.floor(index/(matchMedia('(max-width:600px)').matches?1:2)),'#record-jump',true,index)});
- dialog.querySelector('.book-index-grid').scrollTop=scroll;if(focused)document.getElementById(focused)?.focus({preventScroll:true});
+ grid.scrollTop=scroll;
 }
 function turnBook(next,focusSelector=null,reveal=false,anchor=null){
  const count=selectedRecords().length,pageSize=matchMedia('(max-width:600px)').matches?1:2;
