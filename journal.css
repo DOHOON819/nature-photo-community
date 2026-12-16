@@ -1217,3 +1217,12 @@ body[data-photo-layout=grid] .feed-placeholder-photo{height:auto;aspect-ratio:1}
 :is(#public-viewer,#record-viewer) .record-viewer-notes .handwritten-note{font-size:15px;color:#534f3b}
 :is(#public-viewer,#record-viewer) .record-viewer-bar>.icon-close{width:44px;height:44px;min-height:44px;flex:none}
 :is(#public-viewer,#record-viewer) .record-viewer-bar>.icon-close:focus-visible{outline:2px solid #5b7545;outline-offset:2px}
+
+/* Clear authorship and channel actions in the full photo reader. */
+body[data-photo-layout=list] #feed .post-observer .observer-link,#public-viewer .record-viewer-bar .observer-link{min-height:44px;font-size:14px;line-height:1.5;color:#40583b}
+body[data-photo-layout=list] #feed .post-observer .observer-link small,#public-viewer .record-viewer-bar .observer-link small{font-size:11px;line-height:1.5;color:#657352;margin-top:2px}
+body[data-photo-layout=list] #feed .post-observer .observer-link>span:last-child:lang(ko),#public-viewer .record-viewer-bar .observer-link>span:last-child:lang(ko){word-break:keep-all}
+body[data-photo-layout=list] #feed .post-observer .observer-link:focus-visible,#public-viewer .record-viewer-bar .observer-link:focus-visible{outline:2px solid #6d8255;outline-offset:3px;border-radius:4px}
+:is(#feed,#public-viewer) .post-follow{font-size:12px;color:#4d643d;border-color:#bac7a5}
+:is(#feed,#public-viewer) .post-follow>span:lang(ko){word-break:keep-all}
+body[data-photo-layout=list] #feed .post-observer .observer-anonymous,#public-viewer .record-viewer-bar .observer-anonymous{font-size:14px;line-height:1.6;color:#657352}
