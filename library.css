@@ -148,3 +148,16 @@ body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview>span{min-
 .library-origin a.library-author>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-width:0;overflow:hidden;overflow-wrap:anywhere}
 .library-origin a.library-author>span:lang(ko){word-break:keep-all}
 .library-origin a.library-author:focus-visible{outline:2px solid #657e4e;outline-offset:2px}
+
+/* Paper index tabs distinguish history, favourites and search at a glance. */
+.library-tabs{gap:6px;padding-bottom:0;border-bottom:1px solid #bfc5a7}
+.library-tabs>button{border:1px solid #d0c9af;border-bottom:3px solid transparent;border-radius:7px 7px 0 0;background:#eeeadb;color:#616d51;line-height:1.4}
+.library-tabs>button[aria-pressed=true]{border-color:#b3bda0;border-bottom-color:#536b41;background:#e1e8d2;color:#354e2d;font-weight:600}
+.library-tabs>button[data-library-mode=liked][aria-pressed=true]{border-color:#d1b5a2;border-bottom-color:#9b5750;background:#f0e0d3;color:#743e39}
+.library-tabs>button[data-library-mode=liked][aria-pressed=true]>.ui-icon{fill:currentColor}
+.library-tabs>button:focus-visible{outline:2px solid #536b41;outline-offset:-5px}
+.library-tabs>button>span{min-width:0}
+.library-tabs>button>span:lang(ko){word-break:keep-all}
+.library-card-top{padding-block:3px}
+.library-card-top .organism-like{width:44px;height:44px;min-height:44px;padding:11px}
+@media(max-width:600px){.library-tabs>button{font-size:11px;padding:5px 4px}.library-card-top{padding-block:1px}}
