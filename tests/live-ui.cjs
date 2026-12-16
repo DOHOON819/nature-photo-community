@@ -30,6 +30,7 @@ let browser;
   await page.locator('.mobile-upload').click();assert.equal(await page.locator('#dialog').evaluate(e=>e.open),true);await page.keyboard.press('Escape');
   await page.locator('#community-nav-mobile').click();assert.equal(await page.locator('.bound-book').isVisible(),true);if(output)await page.screenshot({path:path.join(output,'live-notebook-mobile.png')});await page.locator('#journal-discover').click();await page.waitForFunction(()=>document.querySelector('#feed').getAttribute('aria-busy')==='false');
   const communityState=await page.locator('#feed').innerText();assert.equal(await page.locator('.feed-error').count(),0,communityState);
+  await page.locator('#journal-following').click();assert.equal(await page.locator('#find-observers').isVisible(),true);if(output)await page.screenshot({path:path.join(output,'live-following-empty.png')});await page.locator('#find-observers').click();assert.equal(new URL(page.url()).hash,'#observations');
   await page.locator('#guide-nav-mobile').click();await page.locator('.locale-menu summary').click();await page.locator('#japanese').click();assert.equal(await page.locator('html').getAttribute('lang'),'ja');
   await page.locator('.locale-menu summary').click();await page.locator('#korean').click();
   assert.deepEqual(errors,[]);assert.deepEqual(assets,[]);assert.deepEqual(writes,[]);
