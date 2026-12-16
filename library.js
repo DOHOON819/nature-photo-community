@@ -1,10 +1,10 @@
-import{searchClearText}from'./search-clear-words.js?v=journal66';
-import{discoveryText}from'./discovery-words.js?v=journal66';
-import{createLibraryDayFormatter}from'./library-dates.js?v=journal66';
-import{groupIcon,groupDefs}from'./taxonomy.js?v=journal66';
-import{classifyPost,publicTaxonFilter,filterPublicPosts}from'./public-filter.js?v=journal66';
-import{libraryText}from'./library-words.js?v=journal66';
-import{libraryKey,librarySelection,readLibrary,writeLibrary}from'./library-store.js?v=journal66';
+import{searchClearText}from'./search-clear-words.js?v=journal67';
+import{discoveryText}from'./discovery-words.js?v=journal67';
+import{createLibraryDayFormatter}from'./library-dates.js?v=journal67';
+import{groupIcon,groupDefs}from'./taxonomy.js?v=journal67';
+import{classifyPost,publicTaxonFilter,filterPublicPosts}from'./public-filter.js?v=journal67';
+import{libraryText}from'./library-words.js?v=journal67';
+import{libraryKey,librarySelection,readLibrary,writeLibrary}from'./library-store.js?v=journal67';
 const $=s=>document.querySelector(s),escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=id=>'<svg class="ui-icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 let config,ready,mode='recent',query='',kind='all',category='all',limit=30,queue=Promise.resolve(),toastTimer;
@@ -59,7 +59,8 @@ function render(){
  const scoped=librarySelection(all,{mode,query,kind}).map(p=>p.record),option=(id,label)=>`<option value="${id}">${escape(label)} · ${number(filterPublicPosts(scoped,{category:id}).length)}</option>`;
  $('#library-category').innerHTML=option('all',config.tr('All'))+['Plants','Animals','Fungi'].map(kingdom=>`<optgroup label="${escape(config.tr(kingdom))}">${option(kingdom,config.tr(kingdom))}${groupDefs.filter(([,k])=>k===kingdom&&kingdom!=='Fungi').map(([id,,label])=>option(id,config.tr(label))).join('')}</optgroup>`).join('')+option('Other',config.tr('Other'));$('#library-category').value=category;$('#library-category').setAttribute('aria-label',config.tr('Category'));
  document.querySelectorAll('[data-library-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.libraryMode===mode)));
- $('#library-search-note').textContent=mode==='all'?config.searchNotice():'';$('#library-subtitle').textContent=t(mode);$('#library-count').textContent=number(rows.length);$('#library-count').setAttribute('aria-label',t(mode)+' · '+number(rows.length));$('#library-empty').hidden=!!rows.length;$('#library-empty-message').textContent=rows.length?'':config.tr('No results');$('#library-reset').hidden=!!rows.length||(!query&&kind==='all'&&category==='all');$('#library-reset span').textContent=discoveryText(config.locale(),2);$('#library-more').hidden=rows.length<=limit;$('#library-more').textContent=config.tr('Load more');
+ const pendingReference=mode==='all'&&['all','catalog'].includes(kind)&&config.referencePending?.();
+ $('#library-search-note').textContent=mode==='all'?config.searchNotice():'';$('#library-subtitle').textContent=t(mode);$('#library-count').textContent=pendingReference&&!rows.length?'—':number(rows.length);$('#library-count').setAttribute('aria-label',t(mode)+' · '+$('#library-count').textContent);$('#library-empty').hidden=!!rows.length||pendingReference;$('#library-empty-message').textContent=rows.length?'':config.tr('No results');$('#library-reset').hidden=!!rows.length||(!query&&kind==='all'&&category==='all');$('#library-reset span').textContent=discoveryText(config.locale(),2);$('#library-more').hidden=rows.length<=limit;$('#library-more').textContent=config.tr('Load more');
  const formatDay=mode==='all'?null:createLibraryDayFormatter(config.locale());let previousDay='';$('#library-grid').dataset.timeline=String(mode!=='all');
  $('#library-grid').innerHTML=rows.slice(0,limit).map(p=>{
   const day=formatDay?.(mode==='liked'?p.likedAt:p.viewedAt),divider=day&&day.key!==previousDay?`<h3 class="library-date">${icon('book')}<time datetime="${day.key}">${escape(day.label)}</time></h3>`:'';previousDay=day?.key||'';
