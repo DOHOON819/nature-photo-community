@@ -973,3 +973,13 @@ body[data-startup=error] main,body[data-startup=error] .mobile-nav,body[data-sta
 #detail .photo-recovery>button:focus-visible{outline-color:#7f935f}
 @media(max-width:800px){#detail .photo-recovery{height:310px;max-height:42dvh}}
 @media(max-width:600px){#detail .photo-recovery{height:250px;max-height:38dvh;gap:12px;padding:16px 12px}}
+
+/* A narrow tablet opens one generous specimen page instead of a cramped spread. */
+@media(min-width:601px) and (max-width:900px){
+ .book-spread{grid-template-columns:1fr;background:linear-gradient(90deg,#9b89551b,transparent 8%);min-height:590px}
+ .book-page{padding:28px 34px 55px;border-bottom:1px solid #bca97c88}
+ .book-page:nth-child(odd){border-inline-end:0}
+ .book-page.companion-page{display:none}
+ .book-page .mounted-photo{width:100%}
+ .book-page .mounted-photo img{height:340px;max-height:48dvh}
+}

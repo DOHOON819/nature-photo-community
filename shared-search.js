@@ -1,4 +1,4 @@
-import{repo,api,parsePost}from'./github.js?v=journal78';
+import{repo,api,parsePost}from'./github.js?v=journal79';
 export function sharedSearchQuery(value){
  const words=String(value||'').normalize('NFKC').match(/[\p{L}\p{N}_-]+/gu)||[];
  if(!words.length)throw Error('Empty search');
