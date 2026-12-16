@@ -607,3 +607,9 @@ body:has(#notebook-content:not([hidden]) .book-pagination:not([hidden])) #journa
 #public-viewer .comment>p{font-family:'Batang',Georgia,serif}
 #public-viewer .comments summary{border-bottom:1px solid transparent}
 #public-viewer .comments[open] summary{border-bottom-color:#c8b98b55;margin-bottom:9px}
+
+/* Channel discussions open directly from the observation's paper card. */
+.channel-comments{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;margin-top:17px;padding:11px 2px 3px;border-top:1px dashed #c7bd9e;background:transparent;color:#73815d;text-align:start;font-size:12px;line-height:1.6}
+.channel-comments>span{min-width:0;flex:1;overflow-wrap:anywhere}.channel-comments>.ui-icon{width:17px;height:17px;flex:none;stroke-width:1.3}
+.channel-comments>.channel-comments-arrow{width:15px;height:15px;opacity:.7}[dir=rtl] .channel-comments-arrow{transform:rotate(180deg)}
+.channel-comments:focus-visible{outline:2px solid #71845a;outline-offset:4px;border-radius:3px}

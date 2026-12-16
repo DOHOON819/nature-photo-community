@@ -1,12 +1,12 @@
-import{enablePageSwipe}from'./journal-swipe.js?v=journal27';
-import{groupIcon}from'./taxonomy.js?v=journal27';
-import{FollowingFeed}from'./following-feed.js?v=journal27';
-import{readFollowing,validLogin}from'./identity.js?v=journal27';
-import{journalText}from'./journal-words.js?v=journal27';
-import{initJournal,refreshJournal,authorLink,followObserver,observerFollowButton,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal27';
-import{localizedName,photographer}from'./names.js?v=journal27';
-import{languages,ko,dictionaries}from'./languages.js?v=journal27';
-import{parsePost,newPostUrl,getPage}from'./github.js?v=journal27';
+import{enablePageSwipe}from'./journal-swipe.js?v=journal28';
+import{groupIcon}from'./taxonomy.js?v=journal28';
+import{FollowingFeed}from'./following-feed.js?v=journal28';
+import{readFollowing,validLogin}from'./identity.js?v=journal28';
+import{journalText}from'./journal-words.js?v=journal28';
+import{initJournal,refreshJournal,authorLink,followObserver,observerFollowButton,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal28';
+import{localizedName,photographer}from'./names.js?v=journal28';
+import{languages,ko,dictionaries}from'./languages.js?v=journal28';
+import{parsePost,newPostUrl,getPage}from'./github.js?v=journal28';
 const $=s=>document.querySelector(s),escape=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=id=>'<svg class="ui-icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const groupDefs=[['flowering','Plants','Flowering plants'],['conifers','Plants','Gymnosperms'],['ferns','Plants','Ferns'],['mosses','Plants','Mosses'],['mammals','Animals','Mammals'],['reptiles','Animals','Reptiles'],['birds','Animals','Birds'],['amphibians','Animals','Amphibians'],['fish','Animals','Fish'],['insects','Animals','Insects'],['arachnids','Animals','Arachnids'],['molluscs','Animals','Molluscs'],['fungi','Fungi','Fungi']];
@@ -81,6 +81,7 @@ function commentThread(p,scope='feed'){return `<details class="comments" data-id
 function bindComments(root,scope='feed'){
  root.querySelectorAll('details.comments').forEach(d=>{const id=Number(d.dataset.id);d.ontoggle=()=>{if(!d.isConnected)return;const state=commentState(id);state[scope==='viewer'?'viewerOpen':'open']=d.open;if(d.open&&!state.loaded&&!state.busy&&!state.error)loadComments(id)};d.querySelector('.more-comments').onclick=()=>loadComments(id);d.querySelector('.refresh-comments').onclick=()=>loadComments(id,true);renderComments(id)});
 }
+function revealComments(root){const discussion=root.querySelector('.comments');discussion.dataset.reveal='true';discussion.open=true;discussion.querySelector('summary').focus({preventScroll:true});renderComments(Number(discussion.dataset.id))}
 
 function commentState(id){if(!comments.has(id))comments.set(id,{items:[],page:1,more:false,busy:false,error:false,loaded:false,open:false,retryRefresh:false,lastAttempt:0});return comments.get(id)}
 function renderComments(id){
@@ -95,6 +96,7 @@ function renderComments(id){
  const button=d.querySelector('.more-comments');button.hidden=!state.more&&!state.error;button.disabled=state.busy;button.textContent=state.error?journalText(locale,'retry'):tr('Load more');
  const refresh=d.querySelector('.refresh-comments');refresh.disabled=state.busy;refresh.setAttribute('aria-busy',String(state.busy));
  const count=d.querySelector('.comment-count');count.hidden=!state.loaded;count.textContent=new Intl.NumberFormat(locale).format(state.items.length)+(state.more?'+':'');
+ if(d.dataset.reveal&&d.open&&d.closest('dialog[open]')){d.scrollIntoView({block:'start',behavior:'instant'});if(!state.busy&&(state.loaded||state.error))delete d.dataset.reveal}
  });
 }
 async function loadComments(id,refresh=false){
@@ -113,7 +115,7 @@ function refreshVisibleComments(){
 }
 let lastRefresh=0;window.addEventListener('focus',()=>{if(loadedCommunity&&Date.now()-lastRefresh>60000){lastRefresh=Date.now();if(isFollowing())loadFollowing(true);else load(true)}refreshVisibleComments()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshVisibleComments()});
-initJournal({locale:()=>locale,tr,groupLabel,commentThread,bindComments,renderFeed:render,publicPosts:()=>[...posts,...followingFeed.snapshot().items],visiblePosts:()=>isFollowing()?followingFeed.snapshot().items:posts,syncFollowing,showCommunity:(scroll=true)=>view('community',scroll)});language(locale);view(location.hash==='#guide'?'guide':'community',false);journalRoute();try{const [r,n]=await Promise.all([fetch('./catalog.json?v=journal27'),fetch('./species-names.json?v=journal27')]);if(!r.ok||!n.ok)throw Error();catalog=await r.json();speciesNames=await n.json();renderCatalog();hero()}catch{$('#catalog-status').hidden=false;$('#catalog-status').textContent=tr('Could not load photos.')}
+initJournal({locale:()=>locale,tr,groupLabel,commentThread,bindComments,revealComments,renderFeed:render,publicPosts:()=>[...posts,...followingFeed.snapshot().items],visiblePosts:()=>isFollowing()?followingFeed.snapshot().items:posts,syncFollowing,showCommunity:(scroll=true)=>view('community',scroll)});language(locale);view(location.hash==='#guide'?'guide':'community',false);journalRoute();try{const [r,n]=await Promise.all([fetch('./catalog.json?v=journal28'),fetch('./species-names.json?v=journal28')]);if(!r.ok||!n.ok)throw Error();catalog=await r.json();speciesNames=await n.json();renderCatalog();hero()}catch{$('#catalog-status').hidden=false;$('#catalog-status').textContent=tr('Could not load photos.')}
 
 function syncFollowing(){const changed=followingFeed.sync(readFollowing()),state=followingFeed.snapshot();if(changed&&state.busy)followingSyncPending=true;if(isFollowing()&&(changed||state.unloaded)&&!state.busy)loadFollowing();else render()}
 async function loadFollowing(refresh=false){const pending=refresh?followingFeed.refresh():followingFeed.load();render();await pending;refreshJournal();render();if(followingSyncPending){followingSyncPending=false;if(isFollowing())loadFollowing()}}
