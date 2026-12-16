@@ -1,4 +1,4 @@
-import {groupDefs} from './taxonomy.js?v=journal36';
+import {groupDefs} from './taxonomy.js?v=journal37';
 
 const legacyGroups={Insects:'insects',Amphibians:'amphibians',Mammals:'mammals',Reptiles:'reptiles',Birds:'birds',Fish:'fish',Fungi:'fungi'};
 export function classifyPost(post){

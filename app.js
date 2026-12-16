@@ -1,16 +1,16 @@
-import{searchCatalog}from'./catalog-search.js?v=journal36';
-import{routeFromHash,guideHash}from'./journal-route.js?v=journal36';
-import{filterPublicPosts}from'./public-filter.js?v=journal36';
-import{discoveryText,photoLayoutText}from'./discovery-words.js?v=journal36';
-import{enablePageSwipe}from'./journal-swipe.js?v=journal36';
-import{groupIcon,groupDefs}from'./taxonomy.js?v=journal36';
-import{FollowingFeed}from'./following-feed.js?v=journal36';
-import{readFollowing,validLogin}from'./identity.js?v=journal36';
-import{journalText}from'./journal-words.js?v=journal36';
-import{initJournal,refreshJournal,renderFollowing,authorLink,followObserver,observerFollowButton,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal36';
-import{localizedName,photographer}from'./names.js?v=journal36';
-import{languages,ko,dictionaries}from'./languages.js?v=journal36';
-import{parsePost,newPostUrl,getPage}from'./github.js?v=journal36';
+import{searchCatalog}from'./catalog-search.js?v=journal37';
+import{routeFromHash,guideHash}from'./journal-route.js?v=journal37';
+import{filterPublicPosts}from'./public-filter.js?v=journal37';
+import{discoveryText,photoLayoutText}from'./discovery-words.js?v=journal37';
+import{enablePageSwipe}from'./journal-swipe.js?v=journal37';
+import{groupIcon,groupDefs}from'./taxonomy.js?v=journal37';
+import{FollowingFeed}from'./following-feed.js?v=journal37';
+import{readFollowing,validLogin}from'./identity.js?v=journal37';
+import{journalText}from'./journal-words.js?v=journal37';
+import{initJournal,refreshJournal,renderFollowing,authorLink,followObserver,observerFollowButton,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal37';
+import{localizedName,photographer}from'./names.js?v=journal37';
+import{languages,ko,dictionaries}from'./languages.js?v=journal37';
+import{parsePost,newPostUrl,getPage}from'./github.js?v=journal37';
 const $=s=>document.querySelector(s),escape=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=id=>'<svg class="ui-icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 let locale=localStorage.getItem('lang')||'ko',catalog=[],kingdom='All',group='all',limit=24,query='',currentDetail=null,detailSequence=[],detailIndex=0,detailOrigin=null,speciesNames={};
@@ -99,10 +99,10 @@ async function load(reset=false){
 }
 function syncPhotoLayout(){
  document.body.dataset.photoLayout=photoLayout;
- for(const mode of ['grid','list']){const button=$('#public-'+mode+'-view');button.setAttribute('aria-pressed',String(photoLayout===mode));button.setAttribute('aria-label',photoLayoutText(locale,mode));button.title=photoLayoutText(locale,mode)}
- $('.public-layout-buttons').setAttribute('aria-label',tr('Photo'));
+ document.querySelectorAll('[data-photo-layout-mode]').forEach(button=>{const mode=button.dataset.photoLayoutMode;button.setAttribute('aria-pressed',String(photoLayout===mode));button.setAttribute('aria-label',photoLayoutText(locale,mode));button.title=photoLayoutText(locale,mode)});
+ document.querySelectorAll('.public-layout-buttons').forEach(group=>group.setAttribute('aria-label',tr('Photo')));
 }
-for(const mode of ['grid','list'])$('#public-'+mode+'-view').onclick=()=>{photoLayout=mode;try{localStorage.setItem('nature-photo-layout-v1',mode)}catch{}syncPhotoLayout()};
+document.addEventListener('click',event=>{const next=event.target.closest('[data-photo-layout-mode]')?.dataset.photoLayoutMode;if(!['grid','list'].includes(next))return;photoLayout=next;try{localStorage.setItem('nature-photo-layout-v1',next)}catch{}syncPhotoLayout()});
 function renderPublicControls(state,shown){
  syncPhotoLayout();
  const controls=$('#public-controls'),filter=activePublicFilter(),active=filter.category!=='all'||filter.query.trim();
@@ -158,7 +158,7 @@ function refreshVisibleComments(){
 }
 let lastRefresh=0;window.addEventListener('focus',()=>{if(loadedCommunity&&Date.now()-lastRefresh>60000){lastRefresh=Date.now();if(isFollowing())loadFollowing(true);else load(true)}refreshVisibleComments()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshVisibleComments()});
-initJournal({locale:()=>locale,tr,groupLabel,commentThread,bindComments,revealComments,renderFeed:render,publicPosts:()=>[...posts,...followingFeed.snapshot().items],visiblePosts:visiblePublicPosts,syncFollowing,syncNavigation,showCommunity:(scroll=true)=>view('community',scroll)});language(locale);view(applyGuideRoute().view,false);journalRoute();try{const [r,n]=await Promise.all([fetch('./catalog.json?v=journal36'),fetch('./species-names.json?v=journal36')]);if(!r.ok||!n.ok)throw Error();catalog=await r.json();speciesNames=await n.json();renderCatalog();hero();renderDiscovery();if(routeFromHash(location.hash).guide)revealGuideGroup(false)}catch{$('#catalog-status').hidden=false;$('#catalog-status').textContent=tr('Could not load photos.')}
+initJournal({locale:()=>locale,photoLayout:()=>photoLayout,tr,groupLabel,commentThread,bindComments,revealComments,renderFeed:render,publicPosts:()=>[...posts,...followingFeed.snapshot().items],visiblePosts:visiblePublicPosts,syncFollowing,syncNavigation,showCommunity:(scroll=true)=>view('community',scroll)});language(locale);view(applyGuideRoute().view,false);journalRoute();try{const [r,n]=await Promise.all([fetch('./catalog.json?v=journal37'),fetch('./species-names.json?v=journal37')]);if(!r.ok||!n.ok)throw Error();catalog=await r.json();speciesNames=await n.json();renderCatalog();hero();renderDiscovery();if(routeFromHash(location.hash).guide)revealGuideGroup(false)}catch{$('#catalog-status').hidden=false;$('#catalog-status').textContent=tr('Could not load photos.')}
 
 function syncFollowing(){const changed=followingFeed.sync(readFollowing()),state=followingFeed.snapshot();if(changed&&state.busy)followingSyncPending=true;if(isFollowing()&&(changed||state.unloaded)&&!state.busy)loadFollowing();else render()}
 async function loadFollowing(refresh=false){const pending=refresh?followingFeed.refresh():followingFeed.load();render();await pending;refreshJournal();render();if(followingSyncPending){followingSyncPending=false;if(isFollowing())loadFollowing()}}
