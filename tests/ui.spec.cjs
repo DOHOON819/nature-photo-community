@@ -328,6 +328,8 @@ let browser;
   for(const locale of locales){
     await page.locator('#lang').selectOption(locale,{force:true});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'populated localized journal overflow '+locale);
+    await page.locator('[data-filter="ferns"]').click();assert.equal(await page.locator('.cover-section').textContent(),await page.locator('[data-filter="ferns"] .filter-label').textContent());assert.equal(await page.locator('.cover-engraving use').getAttribute('href'),'#i-fern');assert.equal(await page.evaluate(()=>document.activeElement.dataset.filter),'ferns');assert.equal(await page.locator('.personal-cover h2').textContent(),'숲의 기록자');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'localized section cover overflow '+locale);
+    await page.locator('[data-filter="all"]').click();assert.equal(await page.locator('.cover-section').count(),0);assert.equal(await page.locator('.cover-engraving use').count(),0);assert.equal(await page.evaluate(()=>document.activeElement.dataset.filter),'all');
   }
   await page.locator('#lang').selectOption('ko',{force:true});
   const backupEvent=page.waitForEvent('download');await page.locator('#backup-journal').click();const backupDownload=await backupEvent,backupData=JSON.parse(fs.readFileSync(await backupDownload.path(),'utf8'));assert.equal(backupData.version,1);assert.equal(backupData.entries.length,3);assert.equal(backupData.profile.nickname,'숲의 기록자');assert.ok(backupData.entries.every(e=>e.photo.startsWith('data:image/jpeg;base64,')));

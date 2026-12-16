@@ -545,6 +545,17 @@ body:has(#notebook-content:not([hidden]) .book-pagination:not([hidden])) #journa
 .record-group-grid>button[aria-pressed=true]{border-color:#8f9f75;background:#e2e8d0;color:#4b613c;box-shadow:inset 0 0 0 1px #a7b68c}
 .record-group-grid>button:focus-visible{outline:2px solid #7f9366;outline-offset:2px}
 
+/* The cloth cover carries the emblem of the section being read. */
+.cover-engraving.is-section{opacity:.85;transform:none}
+.cover-section{display:block;width:fit-content;max-width:100%;margin-top:13px;padding:6px 0 0;border-top:1px solid #d0ca9466;color:#e2dbb7;font:11px/1.7 'Batang',Georgia,serif;letter-spacing:.5px;overflow-wrap:anywhere}
+.book-filters button{position:relative;border-radius:3px 8px 8px 3px;background:#f4f1e658;border-color:#c9ccb855}
+.book-filters button[aria-pressed=true]{background:#e2e8d5;border-color:#aebb96;box-shadow:inset 3px 0 #6f8257,0 2px 3px #49603708}
+[dir=rtl] .book-filters button{border-radius:8px 3px 3px 8px}[dir=rtl] .book-filters button[aria-pressed=true]{box-shadow:inset -3px 0 #6f8257,0 2px 3px #49603708}
+.book-filters button:focus-visible{outline:2px solid #6f8257;outline-offset:2px}
+@media(max-width:800px){.book-filters button{min-height:44px}.cover-section{margin-top:8px;padding-top:5px}}
+@media(max-width:600px){.has-records .cover-section{font-size:10px;margin-top:6px;padding-top:4px;line-height:1.6}.has-records .cover-engraving.is-section{flex-basis:70px;width:70px;margin:-10px 0}}
+@media(max-width:360px){.has-records .cover-engraving.is-section{flex-basis:58px;width:58px}}
+
 /* A photo index opens like a tray of labeled specimens. */
 .book-pagination #record-jump{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:auto;min-height:44px;min-width:0;padding:5px 4px;border:0;border-radius:4px;background:transparent;font:11px 'Batang',Georgia,serif;color:#756a49}
 #record-jump>.ui-icon{width:15px;height:15px;flex:none;stroke-width:1.4}#record-jump>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
