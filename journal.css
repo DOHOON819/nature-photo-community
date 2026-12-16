@@ -1293,3 +1293,14 @@ body[data-photo-layout=list] #feed .post-heading h2:lang(ko),body[data-photo-lay
 #detail .detail-info h2:lang(ko),#detail .detail-info dt:lang(ko),#detail .detail-info .name-note:lang(ko){word-break:keep-all;overflow-wrap:anywhere}
 
 #detail .detail-info h2.scientific-name{font-family:Georgia,serif;font-style:italic;letter-spacing:0;overflow-wrap:anywhere}
+
+/* A small photograph marks the current record and opens the photo index. */
+.book-page-position{gap:1px}
+.book-page-position>span{font-size:14px;color:#635a40;font-variant-numeric:tabular-nums}
+.book-pagination #record-jump{gap:6px;padding:4px 6px;border:1px solid #c7c5a4;background:#edf0dc;color:#405739;font-size:13px}
+#record-jump>.record-jump-photo{display:block;flex:none;width:28px;height:28px;object-fit:cover;border:1px solid #b8aa7e;padding:2px;background:#fff8e4}
+#record-jump>span{flex:1;font:inherit;color:inherit;text-align:start}
+#record-jump>.ui-icon{width:16px;height:16px;color:#566d43}
+.book-pagination #record-jump:hover{background:#e2e9ce;border-color:#93a078}
+.book-pagination #record-jump:focus-visible{outline:2px solid #526c3e;outline-offset:2px}
+@media(max-width:600px){.book-pagination #record-jump{font-size:12px}}
