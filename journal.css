@@ -546,6 +546,16 @@ body:has(#notebook-content:not([hidden]) .book-pagination:not([hidden])) #journa
 .record-group-grid>button[aria-pressed=true]{border-color:#8f9f75;background:#e2e8d0;color:#4b613c;box-shadow:inset 0 0 0 1px #a7b68c}
 .record-group-grid>button:focus-visible{outline:2px solid #7f9366;outline-offset:2px}
 
+/* A brief paper movement follows the reading direction without delaying navigation. */
+.book-spread[data-turn]{--leaf-direction:1;--leaf-origin:0%;--leaf-shade:90deg;animation:book-leaf-enter 240ms ease-out;transform-origin:var(--leaf-origin) 50%}
+.book-spread[data-turn=previous]{--leaf-direction:-1;--leaf-origin:100%;--leaf-shade:270deg}
+[dir=rtl] .book-spread[data-turn=next]{--leaf-direction:-1;--leaf-origin:100%;--leaf-shade:270deg}
+[dir=rtl] .book-spread[data-turn=previous]{--leaf-direction:1;--leaf-origin:0%;--leaf-shade:90deg}
+.book-spread[data-turn]:after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(var(--leaf-shade),#62512e26,transparent 65%);opacity:0;animation:book-leaf-shadow 240ms ease-out}
+@keyframes book-leaf-enter{from{transform:perspective(1400px) rotateY(calc(var(--leaf-direction) * -2deg)) translateX(calc(var(--leaf-direction) * 8px))}to{transform:none}}
+@keyframes book-leaf-shadow{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.book-spread[data-turn]{animation:none}.book-spread[data-turn]:after{display:none;animation:none}}
+
 /* The observer signs the record before choosing the photograph. */
 #upload .upload-identity{grid-column:1/-1;margin:0;padding:0;border:0;border-bottom:1px solid #d0d7c0;border-radius:0;background:#edf0e1;min-width:0}
 .upload-identity>summary{display:flex;align-items:center;gap:12px;min-height:70px;padding:13px 26px;list-style:none;cursor:pointer;color:#5c7050}

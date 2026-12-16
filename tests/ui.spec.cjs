@@ -260,6 +260,24 @@ let browser;
   const newPageTop=await page.locator('.book-spread').evaluate(e=>e.getBoundingClientRect().top-document.querySelector('.header').getBoundingClientRect().bottom);assert.ok(newPageTop>=10&&newPageTop<30,'new page starts below the app header');
   await page.locator('#book-prev').click();assert.equal(await page.locator('.book-page h2').textContent(),'두메꿀풀');
   assert.equal(await page.locator('[data-book-index]').count(),2);await page.locator('[data-book-index="1"]').click();assert.equal(await page.locator('.book-page h2').textContent(),'청나래고사리');await page.locator('#record-jump').selectOption('0');assert.equal(await page.locator('.book-page h2').textContent(),'두메꿀풀');
+  assert.equal(await page.locator('.book-spread').evaluate(e=>e.getAnimations({subtree:true}).length),0,'reduced motion turns pages without animation');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  for(const locale of ['ko','ar']){
+    await page.locator('#lang').selectOption(locale,{force:true});
+    for(const direction of ['next','prev']){
+      const motion=await page.evaluate(direction=>{
+        document.querySelector('#book-'+direction).click();
+        const spread=document.querySelector('.book-spread'),animations=spread.getAnimations({subtree:true}).filter(a=>a.animationName?.startsWith('book-leaf-'));
+        for(const animation of animations){animation.pause();animation.currentTime=60}
+        return{count:animations.length,shift:new DOMMatrixReadOnly(getComputedStyle(spread).transform).m41,title:spread.querySelector('h2').textContent};
+      },direction);
+      assert.equal(motion.count,2);assert.equal(motion.title,direction==='next'?'청나래고사리':'두메꿀풀');assert.equal(Math.sign(motion.shift),(direction==='next'?1:-1)*(locale==='ar'?-1:1),'paper follows the reading direction');
+      if(locale==='ko'&&direction==='next')await page.screenshot({path:path.join(output,'book-page-turn.png')});
+      await page.locator('.book-spread').evaluate(async e=>{const animations=e.getAnimations({subtree:true});for(const animation of animations)animation.play();await Promise.all(animations.map(a=>a.finished))});
+      assert.equal(await page.locator('.book-spread').evaluate(e=>getComputedStyle(e).transform),'none');
+    }
+  }
+  await page.locator('#lang').selectOption('ko',{force:true});await page.emulateMedia({reducedMotion:'reduce'});
   const touchSession=await context.newCDPSession(page);await touchSession.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
   async function swipeSurface(selector,dx,dy=0,twoFingers=false){
     await page.locator(selector).scrollIntoViewIfNeeded();const r=await page.locator(selector).boundingBox(),x=r.x+r.width/2-dx/2,y=Math.max(90,Math.min(r.y+r.height/2,600));
