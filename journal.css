@@ -530,3 +530,18 @@ body:has(#notebook-content:not([hidden]) .book-pagination:not([hidden])) #journa
 #public-viewer .viewer-observer>.observer-link{flex:1;min-width:0}
 #public-follow-error{flex:1 1 100%;margin:0;padding:10px 12px;border:1px solid #ceb693;border-radius:6px;background:#f7e9d3;color:#8d6242;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
 #public-follow-error:empty{display:none}
+
+/* A botanical index for choosing the subject of a new observation. */
+#category[hidden]{display:none}
+.record-group-picker{margin:0 0 16px;border:1px solid #c6ceb6;border-radius:8px;background:#fffdf5;min-width:0}
+.record-group-picker>summary{display:flex;align-items:center;gap:10px;min-height:46px;padding:10px 12px;list-style:none;cursor:pointer;color:#5d6c49;font-size:13px;line-height:1.6}
+.record-group-picker>summary::-webkit-details-marker{display:none}.record-group-picker>summary>.ui-icon{width:20px;height:20px;flex:none;stroke-width:1.2}
+#record-group-name{min-width:0;flex:1;overflow-wrap:anywhere}.record-group-picker>summary>.group-picker-chevron{width:15px;height:15px;transform:rotate(90deg)}.record-group-picker[open]>summary>.group-picker-chevron{transform:rotate(-90deg)}
+.record-group-picker>summary:focus-visible{outline:2px solid #80956b;outline-offset:2px;border-radius:7px}
+.record-group-options{padding:4px 12px 15px;border-top:1px solid #dde1ce;background:#f7f5e9;border-radius:0 0 8px 8px}
+.record-group-section h3{font:600 11px/1.7 system-ui,sans-serif;margin:13px 0 8px;color:#919073;overflow-wrap:anywhere}
+.record-group-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.record-group-grid>button{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:9px;border:1px solid #d5d9c4;border-radius:5px;background:#fffdf4;color:#7e8467;font-size:11px;line-height:1.6;text-align:start}
+.record-group-grid>button>.ui-icon{width:20px;height:20px;flex:none;stroke-width:1.15}.record-group-grid>button>span{min-width:0;overflow-wrap:anywhere}
+.record-group-grid>button[aria-pressed=true]{border-color:#8f9f75;background:#e2e8d0;color:#4b613c;box-shadow:inset 0 0 0 1px #a7b68c}
+.record-group-grid>button:focus-visible{outline:2px solid #7f9366;outline-offset:2px}

@@ -1,10 +1,10 @@
-import{groupIcon}from'./taxonomy.js?v=journal21';
-import{enablePageSwipe}from'./journal-swipe.js?v=journal21';
-import{routeFromHash,hashForMode}from'./journal-route.js?v=journal21';
-import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal21';
-import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal21';
-import{journalText}from'./journal-words.js?v=journal21';
-import{newPostUrl,parsePost,getPage}from'./github.js?v=journal21';
+import{groupIcon}from'./taxonomy.js?v=journal22';
+import{enablePageSwipe}from'./journal-swipe.js?v=journal22';
+import{routeFromHash,hashForMode}from'./journal-route.js?v=journal22';
+import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal22';
+import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal22';
+import{journalText}from'./journal-words.js?v=journal22';
+import{newPostUrl,parsePost,getPage}from'./github.js?v=journal22';
 const $=s=>document.querySelector(s),html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const categoryFor={flowering:'Plants',conifers:'Plants',ferns:'Plants',mosses:'Plants',mammals:'Mammals',reptiles:'Reptiles',birds:'Birds',amphibians:'Amphibians',fish:'Fish',insects:'Insects',arachnids:'Other',molluscs:'Other',fungi:'Fungi'};
 let config,profile=readProfile(),records=[],spread=0,bookAnchor=0,bookQuery='',mode='mine',filter='all',editing=null,channel=null,channelPosts=[],channelPage=1,channelMore=false,channelBusy=false,channelEpoch=0,channelReturn='mine',viewedRecord=null;
@@ -54,7 +54,7 @@ export function refreshJournal(){
  document.querySelectorAll('[data-t="Shared photos"]').forEach(e=>e.textContent=text('notebook'));
  $('#profile-open').innerHTML=`<span class="observer-avatar" aria-hidden="true">${profile.nickname||profile.anonymous?html(Array.from(owner())[0]||''):'<svg class="ui-icon" aria-hidden="true"><use href="#i-leaf"/></svg>'}</span><span>${html(profile.nickname||profile.anonymous?owner():text('profile'))}</span><span class="profile-gear" aria-hidden="true">⚙</span>`;$('#profile-open').setAttribute('aria-label',text('profile')+(profile.nickname||profile.anonymous?' · '+owner():''));$('.journal-tabs').setAttribute('aria-label',text('notebook'));
  $('#upload-heading').textContent=text(editing?'edit':'add');$('#profile-close').setAttribute('aria-label',config.tr('Close'));
- $('#record-location').placeholder=text('locationHint');$('#record-photo').setAttribute('aria-label',text('choosePhoto'));$('#journal-restore').setAttribute('aria-label',text('import'));if($('#profile-dialog').open)previewIdentity();
+ $('#record-location').placeholder=text('locationHint');$('#record-photo').setAttribute('aria-label',text('choosePhoto'));$('#journal-restore').setAttribute('aria-label',text('import'));if($('#profile-dialog').open)previewIdentity();syncRecordGroups();
  document.querySelectorAll('[data-mode]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.mode===mode);b.classList.toggle('selected',b.dataset.mode===mode)});
  renderBook();renderFollowing();if(channel)renderChannel();if(viewedRecord)renderRecordPhoto();if($('#public-viewer')?.open)renderPublicPhoto(true);if(publishingRecord&&$('#publish-dialog')?.open)renderPublish();
 }
@@ -62,7 +62,7 @@ function openProfile(){$('#profile-nickname').value=profile.nickname;$('#profile
 function previewIdentity(){const nickname=cleanNickname($('#profile-nickname').value),anonymous=$('#profile-anonymous').checked,name=anonymous?text('anonymousName'):nickname||text('untitled');$('#identity-preview-name').textContent=name;$('#identity-preview-avatar').innerHTML=anonymous||!nickname?'<svg class="ui-icon"><use href="#i-leaf"/></svg>':html(Array.from(nickname)[0]);$('.identity-preview').classList.toggle('is-anonymous',anonymous);$('#profile-error').textContent='';$('#profile-nickname').removeAttribute('aria-invalid')}
 function openRecord(entry=null){
  clearRecordPreview();
- editing=entry;$('#upload').reset();$('#upload-nickname').value=profile.nickname;$('#upload-anonymous').checked=profile.anonymous;$('#record-date').value=entry?.observedAt||new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);$('#record-location').value=entry?.location||'';$('#title').value=entry?.title||'';$('#description').value=entry?.description||'';$('#category').value=entry?.group||'insects';$('#record-photo').required=!entry;$('#record-preview').hidden=!entry;if(entry)$('#record-preview').src=photo(entry);$('#record-error').textContent='';$('#upload-heading').textContent=text(entry?'edit':'add');if(!$('#dialog').open)$('#dialog').showModal();
+ editing=entry;$('#upload').reset();$('#upload-nickname').value=profile.nickname;$('#upload-anonymous').checked=profile.anonymous;$('#record-date').value=entry?.observedAt||new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);$('#record-location').value=entry?.location||'';$('#title').value=entry?.title||'';$('#description').value=entry?.description||'';$('#category').value=entry?.group||'insects';syncRecordGroups();$('.record-group-picker').open=false;$('#record-photo').required=!entry;$('#record-preview').hidden=!entry;if(entry)$('#record-preview').src=photo(entry);$('#record-error').textContent='';$('#upload-heading').textContent=text(entry?'edit':'add');if(!$('#dialog').open)$('#dialog').showModal();
 }
 function arrangeRecordEditor(){
  const form=$('#upload'),body=document.createElement('div'),visual=document.createElement('div'),fields=document.createElement('div'),footer=document.createElement('div');
@@ -72,8 +72,24 @@ function arrangeRecordEditor(){
  for(const id of ['title','category'])fields.append(form.querySelector(`label[for="${id}"]`),$('#'+id));
  fields.append($('.record-fields'),form.querySelector('label[for="description"]'),$('#description'),$('.upload-identity'));
  footer.append($('#record-error'),$('.form-submit'));body.append(visual,fields);form.append(body,footer);
+ arrangeRecordGroups();
  $('.photo-picker').insertAdjacentHTML('afterbegin','<span class="photo-corner photo-corner-start" aria-hidden="true"></span><span class="photo-corner photo-corner-end" aria-hidden="true"></span>');
  $('#record-photo').setAttribute('aria-label',text('choosePhoto'));$('#record-photo').setAttribute('aria-describedby','record-photo-hint');$('.photo-picker span[data-j="photoHint"]').id='record-photo-hint';
+}
+function arrangeRecordGroups(){
+ const select=$('#category'),label=document.querySelector('label[for="category"]');select.hidden=true;label.id='record-category-label';label.removeAttribute('for');
+ const kingdomOf=group=>categoryFor[group]==='Plants'?'Plants':group==='fungi'?'Fungi':'Animals';
+ select.insertAdjacentHTML('afterend',`<details class="record-group-picker"><summary id="record-group-summary" aria-labelledby="record-category-label record-group-name"><svg class="ui-icon" aria-hidden="true"><use id="record-group-icon"/></svg><span id="record-group-name"></span><svg class="ui-icon group-picker-chevron" aria-hidden="true"><use href="#i-arrow"/></svg></summary><div class="record-group-options">${['Plants','Animals','Fungi'].map(kingdom=>`<section class="record-group-section" aria-labelledby="record-kingdom-${kingdom}"><h3 id="record-kingdom-${kingdom}" data-record-kingdom="${kingdom}"></h3><div class="record-group-grid">${Object.keys(categoryFor).filter(group=>kingdomOf(group)===kingdom).map(group=>`<button type="button" data-record-group="${group}"><svg class="ui-icon" aria-hidden="true"><use href="#i-${groupIcon(group)}"/></svg><span></span></button>`).join('')}</div></section>`).join('')}</div></details>`);
+ select.addEventListener('change',syncRecordGroups);
+ $('.record-group-picker').addEventListener('keydown',event=>{if(event.key==='Escape'&&event.currentTarget.open){event.preventDefault();event.stopPropagation();event.currentTarget.open=false;$('#record-group-summary').focus()}});
+ document.querySelectorAll('[data-record-group]').forEach(button=>button.onclick=()=>{select.value=button.dataset.recordGroup;select.dispatchEvent(new Event('change',{bubbles:true}));$('.record-group-picker').open=false;$('#record-group-summary').focus()});
+ syncRecordGroups();
+}
+function syncRecordGroups(){
+ if(!$('#record-group-summary'))return;const group=$('#category').value;
+ $('#record-group-name').textContent=config.groupLabel(group);$('#record-group-icon').setAttribute('href','#i-'+groupIcon(group));
+ document.querySelectorAll('[data-record-kingdom]').forEach(label=>label.textContent=config.tr(label.dataset.recordKingdom));
+ document.querySelectorAll('[data-record-group]').forEach(button=>{button.setAttribute('aria-pressed',String(button.dataset.recordGroup===group));button.querySelector('span').textContent=config.groupLabel(button.dataset.recordGroup)});
 }
 function clearRecordPreview(){
  previewEpoch++;const preview=$('#record-preview');if(preview.dataset.url){URL.revokeObjectURL(preview.dataset.url);delete preview.dataset.url}preview.hidden=true;preview.removeAttribute('src');
