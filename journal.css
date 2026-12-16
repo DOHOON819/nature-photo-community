@@ -676,20 +676,26 @@ body:has(#notebook-content:not([hidden]) .book-pagination:not([hidden])) #journa
 .public-layout-buttons .ui-icon{width:17px;height:17px}
 .public-layout-buttons button:focus-visible{outline:2px solid #72895c;outline-offset:2px}
 .feed-comment-preview{display:none}
-body[data-photo-layout=grid] #feed.catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}
-body[data-photo-layout=grid] #feed .post-observer{padding:10px 12px;min-height:48px;gap:6px}
+body[data-photo-layout=grid] #feed.catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px;align-items:stretch}
+body[data-photo-layout=grid] #feed .card{display:flex;flex-direction:column;border-radius:4px 10px 10px 4px;border-color:#cfc8b1;background:repeating-linear-gradient(15deg,#927e4504 0,#927e4504 1px,transparent 1px,transparent 4px),#faf6e9;box-shadow:0 2px 0 #ddd5bd,0 5px 12px #4b4c3608}
+body[data-photo-layout=grid] #feed .post-observer{padding:0;min-height:48px;gap:0;align-items:stretch;background:#f1efdf;border-bottom:1px solid #d7d2bb}
+body[data-photo-layout=grid] #feed .post-observer>.observer-link,body[data-photo-layout=grid] #feed .post-observer>.observer-anonymous{width:100%;min-height:48px;padding:10px 12px}
+body[data-photo-layout=grid] #feed .post-observer>.observer-anonymous{display:flex;align-items:center}
+body[data-photo-layout=grid] #feed .post-observer>.observer-link:hover{background:#e6ead6;color:#385233}
+body[data-photo-layout=grid] #feed .post-observer>.observer-link:focus-visible{outline:2px solid #6d8255;outline-offset:-3px}
 body[data-photo-layout=grid] #feed .post-observer>[data-follow-author],body[data-photo-layout=grid] #feed .observer-link small{display:none}
 body[data-photo-layout=grid] #feed .observer-avatar{width:26px;height:26px;font-size:11px;flex:none}
 body[data-photo-layout=grid] #feed .observer-link{font-size:12px;gap:7px}
 body[data-photo-layout=grid] #feed .observer-link>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body[data-photo-layout=grid] #feed .observer-anonymous{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body[data-photo-layout=grid] #feed .public-photo{aspect-ratio:1;overflow:hidden}
+body[data-photo-layout=grid] #feed .public-photo{aspect-ratio:1;overflow:hidden;flex:none}
 body[data-photo-layout=grid] #feed .public-photo img{width:100%;height:100%;max-height:none;min-height:0;object-fit:contain}
-body[data-photo-layout=grid] #feed .card .body{padding:12px 14px 6px}
+body[data-photo-layout=grid] #feed .card .body{display:flex;flex-direction:column;flex:1;padding:12px 14px 6px}
 body[data-photo-layout=grid] #feed .post-caption-meta{border:0;padding:0;margin:0 0 7px;gap:5px}
 body[data-photo-layout=grid] #feed .post-taxonomy{background:transparent;border:0;padding:0;font-size:10px}
 body[data-photo-layout=grid] #feed .post-taxonomy .ui-icon{width:13px;height:13px}
-body[data-photo-layout=grid] #feed .post-heading h2{font-size:17px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body[data-photo-layout=grid] #feed .post-heading{padding-bottom:9px}
+body[data-photo-layout=grid] #feed .post-heading h2{word-break:keep-all;overflow-wrap:anywhere;font-size:17px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 body[data-photo-layout=grid] #feed .body>p,body[data-photo-layout=grid] #feed .comments{display:none}
 body[data-photo-layout=grid] #feed .feed-comment-preview{display:flex;align-items:center;gap:6px;min-height:36px;width:100%;padding:8px 0;margin-top:8px;background:transparent;border-top:1px solid #e2e5d7;font-size:11px;line-height:1.5;color:#77836a;text-align:start;overflow-wrap:anywhere}
 .feed-comment-preview .ui-icon{width:15px;height:15px}
@@ -697,16 +703,17 @@ body[data-journal=channel] .journal-toolbar{display:none}
 body[data-journal=channel] .journal-tabs{margin-top:0}
 .channel-record-heading>.public-view-options>span{font:14px Georgia,serif}
 body[data-photo-layout=grid] .channel-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}
-body[data-photo-layout=grid] .channel-entry{padding:12px;border-radius:5px 10px 10px 5px}
+body[data-photo-layout=grid] .channel-entry{display:flex;flex-direction:column;padding:12px;border-radius:5px 10px 10px 5px}
 body[data-photo-layout=grid] .channel-entry>.channel-entry-top{min-height:30px;padding:0 0 8px;margin:0 0 10px;gap:8px;align-items:center}
 body[data-photo-layout=grid] .channel-entry-top .taxonomy-heading{font-size:10px;letter-spacing:0}
 body[data-photo-layout=grid] .channel-entry-top .taxonomy-heading>.ui-icon{width:14px;height:14px}
-body[data-photo-layout=grid] .channel-entry .public-photo{aspect-ratio:1;overflow:hidden}
+body[data-photo-layout=grid] .channel-entry .public-photo{aspect-ratio:1;overflow:hidden;flex:none}
 body[data-photo-layout=grid] .channel-entry .public-photo img{width:100%;height:100%;min-height:0;max-height:none;object-fit:contain}
-body[data-photo-layout=grid] .channel-entry>.channel-entry-notes{padding:12px 1px 0}
-body[data-photo-layout=grid] .channel-entry-notes h3{font-size:17px;line-height:1.5;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body[data-photo-layout=grid] .channel-entry>.channel-entry-notes{display:flex;flex-direction:column;flex:1;padding:12px 1px 0}
+body[data-photo-layout=grid] .channel-entry-notes>.library-entry-like{padding-bottom:9px}
+body[data-photo-layout=grid] .channel-entry-notes h3{word-break:keep-all;overflow-wrap:anywhere;font-size:17px;line-height:1.5;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 body[data-photo-layout=grid] .channel-entry-notes>p{display:none}
-body[data-photo-layout=grid] .channel-comments{margin-top:9px;padding:8px 0;min-height:36px;font-size:11px}
+body[data-photo-layout=grid] .channel-comments{margin-top:auto;padding:8px 0;min-height:36px;font-size:11px}
 body[data-photo-layout=grid] .channel-comments .ui-icon{width:14px;height:14px}
 @media(max-width:900px){body[data-photo-layout=grid] .channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){
@@ -714,7 +721,7 @@ body[data-photo-layout=grid] .channel-comments .ui-icon{width:14px;height:14px}
  body[data-photo-layout=grid] .channel-entry{padding:9px}
  body[data-photo-layout=grid] .channel-entry>.channel-entry-top{padding-bottom:6px;margin-bottom:8px}
  body[data-photo-layout=grid] .channel-entry-top .taxonomy-heading{font-size:11px;gap:4px}
- body[data-photo-layout=grid] .channel-entry-notes h3{font-size:15px;line-height:1.45}
+ body[data-photo-layout=grid] .channel-entry-notes h3{font-size:16px;line-height:1.45}
  body[data-photo-layout=grid] .channel-entry>.channel-entry-notes{padding-top:9px}
  body[data-photo-layout=grid] .channel-comments{font-size:11px;gap:5px;min-height:34px}
  .channel-record-heading{gap:12px}.channel-record-heading>.public-view-options{letter-spacing:0}
@@ -722,11 +729,12 @@ body[data-photo-layout=grid] .channel-comments .ui-icon{width:14px;height:14px}
 @media(max-width:900px){body[data-photo-layout=grid] #feed.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){
  body[data-photo-layout=grid] #feed.catalog-grid{gap:13px 10px;margin-inline:0}
- body[data-photo-layout=grid] #feed .post-observer{padding:9px;min-height:44px}
+ body[data-photo-layout=grid] #feed .post-observer{padding:0;min-height:44px}
+ body[data-photo-layout=grid] #feed .post-observer>.observer-link,body[data-photo-layout=grid] #feed .post-observer>.observer-anonymous{min-height:44px;padding:9px}
  body[data-photo-layout=grid] #feed .observer-link{font-size:11px;gap:5px}
  body[data-photo-layout=grid] #feed .observer-avatar{width:22px;height:22px;font-size:10px}
  body[data-photo-layout=grid] #feed .card .body{padding:10px 10px 4px}
- body[data-photo-layout=grid] #feed .post-heading h2{font-size:15px;line-height:1.45;letter-spacing:0}
+ body[data-photo-layout=grid] #feed .post-heading h2{font-size:16px;line-height:1.45;letter-spacing:0}
  body[data-photo-layout=grid] #feed .post-caption-meta time{display:none}
  body[data-photo-layout=grid] #feed .post-taxonomy{font-size:9px}
  body[data-photo-layout=grid] #feed .feed-comment-preview{font-size:11px;margin-top:7px;min-height:34px}
