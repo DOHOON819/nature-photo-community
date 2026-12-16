@@ -906,3 +906,11 @@ body[data-photo-layout=grid] #feed .observation-facts,body[data-photo-layout=gri
 #book-clear:focus-visible{outline:2px solid #70885b;outline-offset:2px}
 #book-query::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 @media(max-width:600px){#journal-search{gap:8px}#book-clear{width:32px;min-height:36px;padding:7px}}
+
+/* Offer recovery even when the application's module graph cannot start. */
+#startup-error{max-width:520px;margin:48px auto;padding:38px 28px;display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center;background:#f6f0df;border:1px solid #cfc3a3;border-radius:5px 14px 14px 5px;box-shadow:0 3px 0 #ded4b8,0 6px 0 #c8bea4}
+#startup-error[hidden]{display:none}.startup-mark{display:grid;place-items:center;width:72px;height:72px;border:1px solid #b8b990;border-radius:50%;color:#6c7b52}.startup-mark .ui-icon{width:34px;height:34px;stroke-width:1.2}
+#startup-message{margin:0;font:16px/1.8 system-ui,sans-serif;color:#626247;overflow-wrap:anywhere}
+#startup-retry{min-height:44px;max-width:100%;gap:8px;background:#e5e9d5;color:#435b39;border-color:#bbc5a2;white-space:normal;overflow-wrap:anywhere}#startup-retry>.ui-icon{width:18px;height:18px;flex:none}
+body[data-startup=error] main,body[data-startup=error] .mobile-nav,body[data-startup=error] .topnav,body[data-startup=error] .locale-menu,body[data-startup=error] .upload,body[data-startup=error] #global-search{display:none}
+@media(max-width:600px){#startup-error{width:calc(100% - 32px);margin:28px auto;padding:30px 22px}}

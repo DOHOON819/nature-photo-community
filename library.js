@@ -1,10 +1,10 @@
-import{searchClearText}from'./search-clear-words.js?v=journal65';
-import{discoveryText}from'./discovery-words.js?v=journal65';
-import{createLibraryDayFormatter}from'./library-dates.js?v=journal65';
-import{groupIcon,groupDefs}from'./taxonomy.js?v=journal65';
-import{classifyPost,publicTaxonFilter,filterPublicPosts}from'./public-filter.js?v=journal65';
-import{libraryText}from'./library-words.js?v=journal65';
-import{libraryKey,librarySelection,readLibrary,writeLibrary}from'./library-store.js?v=journal65';
+import{searchClearText}from'./search-clear-words.js?v=journal66';
+import{discoveryText}from'./discovery-words.js?v=journal66';
+import{createLibraryDayFormatter}from'./library-dates.js?v=journal66';
+import{groupIcon,groupDefs}from'./taxonomy.js?v=journal66';
+import{classifyPost,publicTaxonFilter,filterPublicPosts}from'./public-filter.js?v=journal66';
+import{libraryText}from'./library-words.js?v=journal66';
+import{libraryKey,librarySelection,readLibrary,writeLibrary}from'./library-store.js?v=journal66';
 const $=s=>document.querySelector(s),escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=id=>'<svg class="ui-icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 let config,ready,mode='recent',query='',kind='all',category='all',limit=30,queue=Promise.resolve(),toastTimer;
