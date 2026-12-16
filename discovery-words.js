@@ -52,3 +52,21 @@ export const discoveryWords={
  af:['Soek titels, notas of waarnemers','Soek in gelaaide foto’s','Vee filters uit']
 };
 export const discoveryText=(locale,index)=>(discoveryWords[locale]||discoveryWords.en)[index];
+
+export const photoLayoutWords={
+ ko:['사진 모아보기','큰 사진 보기'],ja:['写真を一覧表示','写真を大きく表示'],en:['Photo grid','Large photos'],
+ 'zh-CN':['照片网格','大图显示'],ha:['Jerin hotuna','Manyan hotuna'],es:['Cuadrícula de fotos','Fotos grandes'],
+ hi:['फ़ोटो ग्रिड','बड़ी तस्वीरें'],ar:['شبكة الصور','صور كبيرة'],pt:['Grade de fotos','Fotos grandes'],bn:['ছবির গ্রিড','বড় ছবি'],
+ ru:['Сетка фотографий','Крупные фотографии'],de:['Fotoraster','Große Fotos'],fr:['Grille de photos','Grandes photos'],
+ ur:['تصاویر کا گرڈ','بڑی تصاویر'],id:['Kisi foto','Foto besar'],tr:['Fotoğraf ızgarası','Büyük fotoğraflar'],
+ vi:['Lưới ảnh','Ảnh lớn'],it:['Griglia di foto','Foto grandi'],th:['ตารางรูปภาพ','รูปภาพขนาดใหญ่'],pl:['Siatka zdjęć','Duże zdjęcia'],
+ uk:['Сітка фотографій','Великі фотографії'],fa:['شبکهٔ عکس‌ها','عکس‌های بزرگ'],ro:['Grilă de fotografii','Fotografii mari'],
+ nl:['Fotoraster','Grote foto’s'],el:['Πλέγμα φωτογραφιών','Μεγάλες φωτογραφίες'],cs:['Mřížka fotografií','Velké fotografie'],
+ hu:['Fényképrács','Nagy fényképek'],sv:['Fotorutnät','Stora foton'],fi:['Kuvaruudukko','Suuret kuvat'],da:['Billedgitter','Store billeder'],
+ no:['Bilderutenett','Store bilder'],he:['רשת תמונות','תמונות גדולות'],ms:['Grid foto','Foto besar'],tl:['Grid ng larawan','Malalaking larawan'],
+ sw:['Gridi ya picha','Picha kubwa'],ta:['படக் கட்டம்','பெரிய படங்கள்'],te:['ఫోటో గ్రిడ్','పెద్ద ఫోటోలు'],mr:['फोटो ग्रिड','मोठे फोटो'],
+ gu:['ફોટો ગ્રીડ','મોટા ફોટા'],pa:['ਫੋਟੋ ਗਰਿੱਡ','ਵੱਡੀਆਂ ਫੋਟੋਆਂ'],kn:['ಫೋಟೋ ಗ್ರಿಡ್','ದೊಡ್ಡ ಫೋಟೋಗಳು'],ml:['ചിത്ര ഗ്രിഡ്','വലിയ ചിത്രങ്ങൾ'],
+ ne:['फोटो ग्रिड','ठूला फोटोहरू'],si:['ඡායාරූප ජාලය','විශාල ඡායාරූප'],my:['ဓာတ်ပုံဇယား','ဓာတ်ပုံအကြီးများ'],
+ km:['ក្រឡារូបថត','រូបថតធំ'],lo:['ຕາຕະລາງຮູບພາບ','ຮູບພາບໃຫຍ່'],am:['የፎቶ ፍርግርግ','ትልልቅ ፎቶዎች'],zu:['Igridi yezithombe','Izithombe ezinkulu'],af:['Fotorooster','Groot foto’s']
+};
+export const photoLayoutText=(locale,mode)=>(photoLayoutWords[locale]||photoLayoutWords.en)[mode==='grid'?0:1];

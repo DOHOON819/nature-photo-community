@@ -648,6 +648,46 @@ body:has(#notebook-content:not([hidden]) .book-pagination:not([hidden])) #journa
 .book-spread,#community [data-public-photo],.channel-comments,#community .comments{scroll-margin-top:calc(var(--journal-header-height,72px) + var(--journal-tabs-height,49px) + 12px)}
 .journal-tabs button:focus-visible{outline:2px solid #73865b;outline-offset:-4px;border-radius:4px}
 
+/* The shared feed opens as a compact gallery; full cards remain one tap away. */
+.public-search-caption{align-items:center}
+.public-view-options{display:flex;align-items:center;gap:12px;flex:none}
+.public-layout-buttons{display:flex;gap:2px;padding:3px;background:#e8ecdf;border:1px solid #dce1d0;border-radius:8px}
+.public-layout-buttons button{display:grid;place-items:center;min-width:34px;min-height:30px;padding:5px;background:transparent;color:#89927b;border-radius:5px}
+.public-layout-buttons button[aria-pressed=true]{background:#fffef7;color:#385335;box-shadow:0 1px 4px #44563818}
+.public-layout-buttons .ui-icon{width:17px;height:17px}
+.public-layout-buttons button:focus-visible{outline:2px solid #72895c;outline-offset:2px}
+.feed-comment-preview{display:none}
+body[data-photo-layout=grid] #feed.catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}
+body[data-photo-layout=grid] #feed .post-observer{padding:10px 12px;min-height:48px;gap:6px}
+body[data-photo-layout=grid] #feed .post-observer>[data-follow-author],body[data-photo-layout=grid] #feed .observer-link small{display:none}
+body[data-photo-layout=grid] #feed .observer-avatar{width:26px;height:26px;font-size:11px;flex:none}
+body[data-photo-layout=grid] #feed .observer-link{font-size:12px;gap:7px}
+body[data-photo-layout=grid] #feed .observer-link>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-photo-layout=grid] #feed .observer-anonymous{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-photo-layout=grid] #feed .public-photo{aspect-ratio:1;overflow:hidden}
+body[data-photo-layout=grid] #feed .public-photo img{width:100%;height:100%;max-height:none;min-height:0;object-fit:contain}
+body[data-photo-layout=grid] #feed .card .body{padding:12px 14px 6px}
+body[data-photo-layout=grid] #feed .post-caption-meta{border:0;padding:0;margin:0 0 7px;gap:5px}
+body[data-photo-layout=grid] #feed .post-taxonomy{background:transparent;border:0;padding:0;font-size:10px}
+body[data-photo-layout=grid] #feed .post-taxonomy .ui-icon{width:13px;height:13px}
+body[data-photo-layout=grid] #feed .post-heading h2{font-size:17px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body[data-photo-layout=grid] #feed .body>p,body[data-photo-layout=grid] #feed .comments{display:none}
+body[data-photo-layout=grid] #feed .feed-comment-preview{display:flex;align-items:center;gap:6px;min-height:36px;width:100%;padding:8px 0;margin-top:8px;background:transparent;border-top:1px solid #e2e5d7;font-size:11px;line-height:1.5;color:#77836a;text-align:start;overflow-wrap:anywhere}
+.feed-comment-preview .ui-icon{width:15px;height:15px}
+@media(max-width:900px){body[data-photo-layout=grid] #feed.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ body[data-photo-layout=grid] #feed.catalog-grid{gap:13px 10px;margin-inline:0}
+ body[data-photo-layout=grid] #feed .post-observer{padding:9px;min-height:44px}
+ body[data-photo-layout=grid] #feed .observer-link{font-size:10px;gap:5px}
+ body[data-photo-layout=grid] #feed .observer-avatar{width:22px;height:22px;font-size:10px}
+ body[data-photo-layout=grid] #feed .card .body{padding:10px 10px 4px}
+ body[data-photo-layout=grid] #feed .post-heading h2{font-size:14px;line-height:1.45;letter-spacing:-.2px}
+ body[data-photo-layout=grid] #feed .post-caption-meta time{display:none}
+ body[data-photo-layout=grid] #feed .post-taxonomy{font-size:9px}
+ body[data-photo-layout=grid] #feed .feed-comment-preview{font-size:10px;margin-top:7px;min-height:34px}
+ .public-view-options{gap:8px}.public-layout-buttons button{min-width:30px}
+}
+
 /* Public observations and the existing reference photos are the primary entry points. */
 body[data-journal=discover] .journal-toolbar .eyebrow{display:none}
 body[data-journal=discover] .journal-toolbar{margin:22px 0 16px}

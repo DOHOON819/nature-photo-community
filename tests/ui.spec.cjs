@@ -62,7 +62,10 @@ let browser;
   assert.ok(await page.locator('#feed .public-photo').first().evaluate(e=>e.getBoundingClientRect().top<400));
   await page.locator('#feed .public-photo img').first().evaluate(e=>e.decode());
   await page.screenshot({path:path.join(output,'public-home-desktop.png')});
+  assert.equal(await page.locator('#public-grid-view').getAttribute('aria-pressed'),'true');
+  await page.locator('#public-list-view').click();assert.equal(await page.locator('#public-list-view').getAttribute('aria-pressed'),'true');
   await page.goto(url+'/#community');await page.waitForSelector('#feed .card');assert.equal(await page.locator('#journal-discover').getAttribute('aria-selected'),'true');
+  assert.equal(await page.locator('body').getAttribute('data-photo-layout'),'list');
   await page.goto(url+'/#guide');await page.waitForFunction(()=>document.querySelectorAll('.specimen').length===24);
   await page.locator('#hero-large img').evaluate(img=>img.decode());
   assert.equal(await page.locator('#total-count').textContent(),'975');
@@ -451,6 +454,29 @@ let browser;
     await page.locator('#lang').selectOption('ko',{force:true});await page.evaluate(()=>scrollTo(0,0));await page.locator('#feed .public-photo img').first().evaluate(e=>e.decode());await page.screenshot({path:path.join(output,'public-search-'+width+'.png')});
   }
   await page.locator('#public-reset').click();await page.locator('#public-category').selectOption('Animals');assert.equal(await page.locator('#feed .card').count(),2);await page.locator('#journal-mine').click();assert.equal(await page.locator('#public-controls').isVisible(),false);await page.locator('#journal-discover').click();assert.equal(await page.locator('#feed .card').count(),2);
+  await page.locator('#public-grid-view').click();assert.equal(await page.locator('#public-category').inputValue(),'Animals');assert.equal(await page.locator('#feed .card').count(),2);
+  await page.locator('#public-reset').click();assert.equal(await page.locator('#feed .card').count(),5);
+  for(const width of [320,390,1024]){
+    await page.setViewportSize({width,height:844});
+    for(const locale of locales){
+      await page.locator('#lang').selectOption(locale,{force:true});
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'photo grid overflow '+width+' '+locale);
+      assert.equal(await page.locator('#feed').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),width>900?3:2);
+      assert.equal(await page.locator('#feed .public-photo img').first().evaluate(e=>getComputedStyle(e).objectFit),'contain');
+      assert.equal(await page.locator('#feed .comments').first().isVisible(),false);
+      assert.equal(await page.locator('#feed .feed-comment-preview').first().isVisible(),true);
+    }
+    await page.locator('#lang').selectOption('ko',{force:true});await page.evaluate(()=>scrollTo(0,0));
+    await page.locator('#feed .public-photo img').evaluateAll(es=>Promise.all(es.map(e=>e.decode())));
+    assert.ok(await page.locator('#feed .public-photo img').evaluateAll(es=>es.filter(e=>e.getBoundingClientRect().top<innerHeight-90).length)>=(width>900?3:4),'gallery exposes multiple photographs in the first viewport');
+    await page.screenshot({path:path.join(output,'public-gallery-'+width+'.png')});
+  }
+  await page.setViewportSize({width:390,height:844});const tabsBeforeGridComments=context.pages().length;
+  await page.locator('#feed [data-public-comments="201"]').click();await page.waitForFunction(()=>document.querySelectorAll('#public-viewer .comment').length===2);
+  assert.equal(await page.locator('#public-viewer .comments').evaluate(e=>e.open),true);assert.equal(await page.locator('#public-viewer-title').textContent(),'숲의 고사리');assert.equal(context.pages().length,tabsBeforeGridComments);
+  await page.keyboard.press('Escape');await page.waitForFunction(()=>document.activeElement.dataset.publicComments==='201');
+  const beforeLayoutRequests=requests;await page.locator('#public-list-view').click();assert.equal(await page.locator('#feed .comments').first().isVisible(),true);assert.equal(await page.locator('#feed .feed-comment-preview').first().isVisible(),false);assert.equal(requests,beforeLayoutRequests);
+  await page.locator('#public-grid-view').click();await page.reload();await page.waitForFunction(()=>document.querySelectorAll('#feed .card').length===4);assert.equal(await page.locator('body').getAttribute('data-photo-layout'),'grid');assert.equal(await page.locator('#public-grid-view').getAttribute('aria-pressed'),'true');
   await page.setViewportSize({width:390,height:844});
   await page.locator('#guide-nav-mobile').click();assert.equal(await page.locator('#guide').isVisible(),true);
   await page.locator('.locale-menu summary').click();await page.locator('#lang').selectOption('ar');assert.equal(await page.locator('html').getAttribute('dir'),'rtl');await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(output,'arabic-mobile.png')});
