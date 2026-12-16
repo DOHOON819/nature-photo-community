@@ -1,4 +1,4 @@
-import {groupDefs} from './taxonomy.js?v=journal50';
+import {groupDefs} from './taxonomy.js?v=journal51';
 
 const legacyGroups={Insects:'insects',Amphibians:'amphibians',Mammals:'mammals',Reptiles:'reptiles',Birds:'birds',Fish:'fish',Fungi:'fungi'};
 export function classifyPost(post){
@@ -6,6 +6,8 @@ export function classifyPost(post){
  const kingdom=groupDefs.find(([id])=>id===group)?.[1]||(['Plants','Fungi'].includes(post.category)?post.category:'Other');
  return {group,kingdom};
 }
+// Fungi has one public menu option; other supported subgroups have their own.
+export function publicTaxonFilter(post){const{group,kingdom}=classifyPost(post);return group&&group!=='fungi'?group:kingdom}
 const normalized=value=>String(value||'').normalize('NFKC').toLowerCase();
 export function filterPublicPosts(posts,{category='all',query=''}={}){
  const terms=normalized(query).trim().split(/\s+/u).filter(Boolean);

@@ -814,3 +814,13 @@ body[data-journal=discover] #feed>.empty{padding:12px;margin-bottom:14px;backgro
 .public-empty-search #public-search-scope,.public-empty-search #public-match-count,.public-empty-search .public-layout-buttons,.public-empty-search #public-search-submit{display:none}
 .public-empty-search #feed-refresh{position:absolute;inset-inline-end:7px;top:7px}
 .public-empty-search .public-search-field{padding-inline-end:47px}
+
+/* Taxonomic labels double as shortcuts to the corresponding photo collection. */
+#public-controls,.channel-filters{scroll-margin-top:calc(var(--journal-header-height,72px) + var(--journal-tabs-height,49px) + 12px)}
+#feed button.post-taxonomy,button.channel-quick-taxon{min-height:28px;min-width:0;max-width:100%;padding:4px 7px;gap:5px;border:1px solid #d5dbc5;border-radius:5px;background:#f0f2e6;color:#667b54;text-align:start;letter-spacing:0;cursor:pointer;line-height:1.5}
+body[data-photo-layout=grid] #feed button.post-taxonomy{padding:4px 7px;border:1px solid #d5dbc5;background:#f0f2e6;font-size:10px}
+button.channel-quick-taxon{display:inline-flex;align-items:center;font-size:10px}
+button.channel-quick-taxon>span{min-width:0;overflow-wrap:anywhere}button.channel-quick-taxon>.ui-icon{flex:none}
+#feed button.post-taxonomy[aria-pressed=true],button.channel-quick-taxon[aria-pressed=true]{background:#dfe7cd;border-color:#9aaf7e;color:#405b35}
+#feed button.post-taxonomy:hover,button.channel-quick-taxon:hover{border-color:#8ba070}
+#feed button.post-taxonomy:focus-visible,button.channel-quick-taxon:focus-visible{outline:2px solid #748c5c;outline-offset:3px}

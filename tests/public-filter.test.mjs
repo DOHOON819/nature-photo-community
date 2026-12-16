@@ -27,3 +27,8 @@ test('public search labels are supplied in all 50 interface languages',()=>{
  for(const [locale] of languages)assert.ok(discoveryWords[locale]?.length===3&&discoveryWords[locale].every(text=>typeof text==='string'&&text.length),locale);
  for(const [locale] of languages)assert.ok(photoLayoutWords[locale]?.length===2&&photoLayoutWords[locale].every(text=>typeof text==='string'&&text.length),locale);
 });
+
+import{publicTaxonFilter}from'../public-filter.js';
+test('card taxonomy shortcuts map to available public filter options, including legacy groups',()=>{
+ assert.equal(publicTaxonFilter({group:'ferns',category:'Plants'}),'ferns');assert.equal(publicTaxonFilter({category:'Plants'}),'Plants');assert.equal(publicTaxonFilter({category:'Reptiles'}),'reptiles');assert.equal(publicTaxonFilter({group:'fungi',category:'Fungi'}),'Fungi');assert.equal(publicTaxonFilter({category:'Other'}),'Other');
+});
