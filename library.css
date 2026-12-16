@@ -161,3 +161,11 @@ body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview>span{min-
 .library-card-top{padding-block:3px}
 .library-card-top .organism-like{width:44px;height:44px;min-height:44px;padding:11px}
 @media(max-width:600px){.library-tabs>button{font-size:11px;padding:5px 4px}.library-card-top{padding-block:1px}}
+
+/* App navigation stays readable while retaining every translated label. */
+@media(max-width:800px){
+ .mobile-nav>button{font-size:10px;line-height:1.35;color:#56674b;padding:5px 3px;border:1px solid transparent;border-radius:9px}
+ .mobile-nav>button.active{color:#2d482c;background:#e6edda;border-color:#bccaa5;box-shadow:inset 0 -2px 0 #82996b;font-weight:700}
+ .mobile-nav>button>span:last-child:lang(ko){word-break:keep-all}
+ .mobile-nav>button:focus-visible{outline:2px solid #4c693d;outline-offset:-4px}
+}
