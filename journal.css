@@ -1093,3 +1093,12 @@ body[data-photo-layout=grid] .channel-placeholder-photo{height:auto;aspect-ratio
 #groups .group .group-count{flex:none}
 .group-row>.result-count{justify-self:start;width:82px;max-width:100%;padding:7px 6px;border:1px solid #d2d4bd;border-radius:5px;background:#efefdf;color:#61704f;font-size:11px;line-height:1.5;text-align:center;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:600px){.group-row>.result-count{width:64px;padding:6px 4px;font-size:10px}}
+
+/* Field counts stay beside the labels and leave optional notes optional. */
+#upload .record-field-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 0 8px;min-width:0}
+#upload .record-editor-details>.record-field-heading:first-child{margin-top:0}
+#upload .record-field-heading>label{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;min-width:0;margin:0;overflow-wrap:anywhere}
+#upload .record-field-heading .optional-label{margin:0}
+#upload .record-field-heading>output{flex:none;font:11px/1.6 Georgia,serif;color:#7a8069;white-space:nowrap;font-variant-numeric:tabular-nums}
+#upload .record-field-heading>output[data-full=true]{color:#3e5d36;font-weight:700}
+#upload textarea{--entry-line:1.9em;line-height:var(--entry-line);background:repeating-linear-gradient(transparent 0,transparent calc(var(--entry-line) - 1px),#c5b79744 calc(var(--entry-line) - 1px),#c5b79744 var(--entry-line)),#fffdf7}
