@@ -267,11 +267,11 @@ let browser;
     for(const direction of ['next','prev']){
       const motion=await page.evaluate(direction=>{
         document.querySelector('#book-'+direction).click();
-        const spread=document.querySelector('.book-spread'),animations=spread.getAnimations({subtree:true}).filter(a=>a.animationName?.startsWith('book-leaf-'));
+        const spread=document.querySelector('.book-spread'),animations=spread.getAnimations({subtree:true});
         for(const animation of animations){animation.pause();animation.currentTime=60}
-        return{count:animations.length,shift:new DOMMatrixReadOnly(getComputedStyle(spread).transform).m41,title:spread.querySelector('h2').textContent};
+        return{count:animations.length,shift:new DOMMatrixReadOnly(getComputedStyle(spread).transform).m41,title:spread.querySelector('h2').textContent,opacity:getComputedStyle(spread.querySelector('.book-page')).opacity};
       },direction);
-      assert.equal(motion.count,2);assert.equal(motion.title,direction==='next'?'청나래고사리':'두메꿀풀');assert.equal(Math.sign(motion.shift),(direction==='next'?1:-1)*(locale==='ar'?-1:1),'paper follows the reading direction');
+      assert.equal(motion.count,2);assert.equal(motion.opacity,'1','photographs stay opaque while turning');assert.equal(motion.title,direction==='next'?'청나래고사리':'두메꿀풀');assert.equal(Math.sign(motion.shift),(direction==='next'?1:-1)*(locale==='ar'?-1:1),'paper follows the reading direction');
       if(locale==='ko'&&direction==='next')await page.screenshot({path:path.join(output,'book-page-turn.png')});
       await page.locator('.book-spread').evaluate(async e=>{const animations=e.getAnimations({subtree:true});for(const animation of animations)animation.play();await Promise.all(animations.map(a=>a.finished))});
       assert.equal(await page.locator('.book-spread').evaluate(e=>getComputedStyle(e).transform),'none');
