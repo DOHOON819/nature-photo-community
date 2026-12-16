@@ -1,5 +1,5 @@
-import{normalizeObservation}from'./observation.js?v=journal62';
-import{classifyPost}from'./public-filter.js?v=journal62';
+import{normalizeObservation}from'./observation.js?v=journal63';
+import{classifyPost}from'./public-filter.js?v=journal63';
 export function libraryKey(kind,id){return ['catalog','public','private'].includes(kind)&&((kind==='private'&&/^[\w-]{1,100}$/.test(String(id)))||(kind!=='private'&&Number.isSafeInteger(Number(id))&&Number(id)>0))?kind+':'+id:null}
 export function normalizeSaved(value){
  if(!value||typeof value!=='object'||!libraryKey(value.kind,value.id)||value.key!==libraryKey(value.kind,value.id))return null;

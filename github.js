@@ -1,5 +1,5 @@
-import{normalizeObservation,encodeObservation,decodeObservation}from'./observation.js?v=journal62';
-import{decodeAuthor,encodeAuthor}from'./identity.js?v=journal62';
+import{normalizeObservation,encodeObservation,decodeObservation}from'./observation.js?v=journal63';
+import{decodeAuthor,encodeAuthor}from'./identity.js?v=journal63';
 export const repo='DOHOON819/nature-photo-community';
 export const base='https://github.com/'+repo;
 export const api='https://api.github.com/repos/'+repo;
@@ -27,7 +27,10 @@ export function newPostUrl({title,category,description,instruction,group,profile
  url.searchParams.set('body',`<!-- nature-photo:${category} -->\n${profile?encodeAuthor(profile,entryId)+'\n':''}${group && /^[a-z]+$/.test(group) ? `<!-- nature-group:${group} -->\n` : ''}${marker?marker+'\n':''}<!-- description:start -->\n${String(description||'').replaceAll('<!--','').replaceAll('-->','')}\n<!-- description:end -->\n\n${facts?facts+'\n\n':''}${instruction}\n\n`);return url.href;
 }
 export async function getPage(path,page=1,fresh=false){
- const response=await fetch(api+path+(path.includes('?')?'&':'?')+'per_page=20&page='+page,{headers:{Accept:'application/vnd.github+json'},cache:fresh?'no-cache':'default'});
- if(!response.ok)throw Error('GitHub '+response.status);
- return{items:await response.json(),more:/(?:^|,)\s*<[^>]+>;\s*rel="next"/.test(response.headers.get('link')||'')};
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+ try{
+  const response=await fetch(api+path+(path.includes('?')?'&':'?')+'per_page=20&page='+page,{signal:controller.signal,headers:{Accept:'application/vnd.github+json'},cache:fresh?'no-cache':'default'});
+  if(!response.ok)throw Error('GitHub '+response.status);
+  return{items:await response.json(),more:/(?:^|,)\s*<[^>]+>;\s*rel="next"/.test(response.headers.get('link')||'')};
+ }finally{clearTimeout(timer)}
 }

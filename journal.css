@@ -881,3 +881,10 @@ body[data-photo-layout=grid] #feed .feed-comment-preview,.channel-comments{color
 #feed .observation-facts dt,.channel-entry .observation-facts dt{font-size:11px;color:#74694f}
 #feed .observation-facts dd,.channel-entry .observation-facts dd{font-size:13px;color:#4f543c}
 body[data-photo-layout=grid] #feed .observation-facts,body[data-photo-layout=grid] .channel-entry .observation-facts{display:none}
+
+/* Keep recovery beside the error, including when older photos are still visible. */
+#feed .feed-error{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 18px;padding:16px 18px;background:#f2ecdc;border-color:#d6c9a7;border-radius:6px;color:#665c43}
+.feed-error-message{display:flex;align-items:center;gap:10px;flex:1 1 200px;min-width:0;font-size:13px;line-height:1.6}
+.feed-error-message>.ui-icon{width:20px;height:20px;flex:none}.feed-error-message>span{overflow-wrap:anywhere}
+#feed-retry{gap:7px;min-height:44px;max-width:100%;padding:9px 13px;background:#fcf9ee;border-color:#c9bc97;color:#536344;font-size:12px;white-space:normal;overflow-wrap:anywhere}
+#feed-retry>.ui-icon{width:16px;height:16px;flex:none}
