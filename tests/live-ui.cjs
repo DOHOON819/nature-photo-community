@@ -14,6 +14,19 @@ let browser;
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.url().startsWith(new URL(url).origin)&&r.status()>=400)assets.push([r.status(),r.url()])});
   page.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))writes.push(r.url())});
+  await page.goto(url.split('#')[0],{waitUntil:'networkidle'});
+  await page.waitForFunction(()=>document.querySelector('#feed').getAttribute('aria-busy')==='false');
+  assert.equal(await page.locator('#journal-discover').getAttribute('aria-selected'),'true');
+  assert.equal(await page.locator('#discover-nav').getAttribute('aria-current'),'page');
+  assert.equal(await page.locator('.feed-error').count(),0);
+  if(await page.locator('#feed .card').count()===0){
+    assert.equal(await page.locator('.discovery-card').count(),13);assert.match(await page.locator('.discovery-heading').textContent(),/975/);
+    await page.locator('.discovery-card img').first().evaluate(e=>e.decode());
+  }
+  await page.setViewportSize({width:390,height:844});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  if(output)await page.screenshot({path:path.join(output,'live-discovery-mobile.png')});
+  await page.setViewportSize({width:1440,height:1000});
   await page.goto(url.split('#')[0]+'#guide',{waitUntil:'networkidle'});
   await page.waitForFunction(()=>document.querySelectorAll('.specimen').length===24);
   assert.equal(await page.locator('#total-count').textContent(),'975');

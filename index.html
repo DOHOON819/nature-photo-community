@@ -8,15 +8,16 @@
   <meta name="description" content="식물, 동물, 균류를 사진으로 만나는 생물 도감. 이름과 학명으로 찾아보고, 직접 촬영한 생물 사진을 공유하세요.">
   <title>생물 사진 도감</title>
   <link rel="icon" href="./assets/nature-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=journal30">
-  <link rel="stylesheet" href="./nature.css?v=journal30">
-  <link rel="stylesheet" href="./journal.css?v=journal30">
+  <link rel="stylesheet" href="./style.css?v=journal31">
+  <link rel="stylesheet" href="./nature.css?v=journal31">
+  <link rel="stylesheet" href="./journal.css?v=journal31">
 </head>
 <body>
   <svg class="svg-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 20c1-5 5-10 12-13M5 15C1 4 14 3 21 3c0 10-3 18-13 15M10 13l-1-5m5 2 5 1"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
     <symbol id="i-photos" viewBox="0 0 24 24"><rect x="7" y="3" width="14" height="16" rx="3"/><path d="M3 7v11a3 3 0 0 0 3 3h11M7 15l4-4 4 4 3-2 3 3"/><circle cx="16.5" cy="7.5" r="1"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 1Zm0 0v15M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/></symbol>
     <symbol id="i-camera" viewBox="0 0 24 24"><path d="M8 5l2-2h4l2 2h3a2 2 0 0 1 2 2v12H3V7a2 2 0 0 1 2-2Z"/><circle cx="12" cy="12" r="4"/></symbol>
     <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
@@ -47,8 +48,9 @@
     <div class="shell topbar">
       <a class="brand" href="./" aria-label="생물 사진 공유"><span class="brand-mark"><svg class="ui-icon" aria-hidden="true"><use href="#i-leaf"/></svg></span><span data-t="Nature Photos">생물 사진 공유</span></a>
       <nav class="topnav" aria-label="Menu">
+        <button id="discover-nav" class="navbutton"><svg class="ui-icon" aria-hidden="true"><use href="#i-photos"/></svg><span data-j="discover">모두의 관찰</span></button>
         <button id="guide-nav" class="navbutton active" aria-current="page"><svg class="ui-icon" aria-hidden="true"><use href="#i-grid"/></svg><span data-t="Photo guide">생물 사진 도감</span></button>
-        <button id="community-nav" class="navbutton"><svg class="ui-icon" aria-hidden="true"><use href="#i-photos"/></svg><span data-t="Shared photos">내 생물 도감</span></button>
+        <button id="community-nav" class="navbutton"><svg class="ui-icon" aria-hidden="true"><use href="#i-book"/></svg><span data-t="Shared photos">내 생물 도감</span></button>
       </nav>
       <details class="locale-menu">
         <summary><svg class="ui-icon" aria-hidden="true"><use href="#i-globe"/></svg><span id="current-language">한국어</span><span class="chevron" aria-hidden="true">⌄</span></summary>
@@ -79,14 +81,15 @@
     <section id="community" hidden>
       <div class="section-top"><div><span class="eyebrow" data-t="Nature Photos">생물 사진 공유</span><h2 data-t="Shared photos">내 생물 도감</h2></div><button class="primary community-upload" data-open-upload><svg class="ui-icon" aria-hidden="true"><use href="#i-camera"/></svg><span data-t="Upload a photo">사진 올리기</span></button></div>
       <p class="community-note"><svg class="ui-icon" aria-hidden="true"><use href="#i-info"/></svg><span data-t="GitHub sign-in is required to share photos and comments.">사진과 댓글 작성에는 GitHub 로그인이 필요합니다.</span></p>
-      <div id="feed" class="catalog-grid"></div><div class="load-wrap"><button id="more-posts" class="secondary" data-t="Load more" hidden>더 보기</button></div>
+      <div id="feed" class="catalog-grid"></div><div class="load-wrap"><button id="more-posts" class="secondary" data-t="Load more" hidden>더 보기</button></div><section id="discover-reference" hidden></section>
     </section>
   </main>
   <footer class="shell footer"><span class="footer-brand"><svg class="ui-icon" aria-hidden="true"><use href="#i-leaf"/></svg><span data-t="Nature Photos">생물 사진 공유</span></span><span>GitHub Pages · <a href="./sources.html" data-t="Photo credit">사진 출처</a> · <a href="https://github.com/DOHOON819/nature-photo-community">GitHub</a></span></footer>
   <nav class="mobile-nav" aria-label="Menu">
+    <button id="discover-nav-mobile"><svg class="ui-icon" aria-hidden="true"><use href="#i-photos"/></svg><span data-j="discover">모두의 관찰</span></button>
     <button id="guide-nav-mobile" class="active" aria-current="page"><svg class="ui-icon" aria-hidden="true"><use href="#i-grid"/></svg><span data-t="Photo guide">생물 사진 도감</span></button>
     <button class="mobile-upload" data-open-upload><span class="mobile-camera"><svg class="ui-icon" aria-hidden="true"><use href="#i-camera"/></svg></span><span data-t="Upload a photo">사진 올리기</span></button>
-    <button id="community-nav-mobile"><svg class="ui-icon" aria-hidden="true"><use href="#i-photos"/></svg><span data-t="Shared photos">내 생물 도감</span></button>
+    <button id="community-nav-mobile"><svg class="ui-icon" aria-hidden="true"><use href="#i-book"/></svg><span data-t="Shared photos">내 생물 도감</span></button>
   </nav>
   <dialog id="dialog" aria-labelledby="upload-heading">
     <div class="dialoghead"><div class="dialog-title"><span class="dialog-mark"><svg class="ui-icon" aria-hidden="true"><use href="#i-camera"/></svg></span><h2 id="upload-heading" data-t="Upload a photo">사진 올리기</h2></div><button id="close" class="icon-close" aria-label="닫기"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
@@ -99,7 +102,7 @@
     </form>
   </dialog>
   <dialog id="detail" class="detail" aria-labelledby="detail-title"><button id="detail-close" class="icon-close detail-close" aria-label="닫기"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button><div id="detail-content"></div></dialog>
-  <script type="module" src="./app.js?v=journal30"></script>
+  <script type="module" src="./app.js?v=journal31"></script>
 </body>
 </html>
 

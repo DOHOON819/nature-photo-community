@@ -641,3 +641,42 @@ body:has(#notebook-content:not([hidden]) .book-pagination:not([hidden])) #journa
  #kingdoms .kingdom{min-height:52px;padding:9px 7px;border-radius:7px}
 }
 @media(max-width:360px){.hero{grid-template-columns:minmax(0,1fr) 54px;gap:9px;padding:17px 16px}.guide-cover-engraving{width:54px}.hero-copy h1{font-size:23px}.hero-stats{gap:8px 13px}}
+
+/* Keep the notebook's three sections within reach while reading. */
+.journal-tabs{position:sticky;top:var(--journal-header-height,72px);z-index:9;background:#f4f3e9f5;backdrop-filter:blur(12px);box-shadow:0 5px 12px #3b4d2d0b;padding-inline:4px}
+.book-index{top:calc(var(--journal-header-height,72px) + var(--journal-tabs-height,49px) + 12px)}
+.book-spread,#community [data-public-photo],.channel-comments,#community .comments{scroll-margin-top:calc(var(--journal-header-height,72px) + var(--journal-tabs-height,49px) + 12px)}
+.journal-tabs button:focus-visible{outline:2px solid #73865b;outline-offset:-4px;border-radius:4px}
+
+/* Public observations and the existing reference photos are the primary entry points. */
+body[data-journal=discover] .journal-toolbar .eyebrow{display:none}
+body[data-journal=discover] #feed>.empty{padding:12px;margin-bottom:14px;background:transparent;border:0;box-shadow:none}
+.mobile-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mobile-nav>button{min-width:0}
+.public-empty-note{grid-column:1/-1;margin:0 0 18px;font-size:12px;line-height:1.6;color:#6d7662}
+#community>.load-wrap:has(>#more-posts[hidden]){display:none}
+#discover-reference{max-width:1060px;margin:0 auto}
+.discovery-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px}
+.discovery-heading>div{min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:7px 12px}
+.discovery-heading h2{font-size:22px;line-height:1.4;margin:0;overflow-wrap:anywhere}
+.discovery-heading span{font-size:12px;color:#718065}
+.discovery-heading>a{display:flex;align-items:center;gap:8px;font-size:12px;padding:9px 14px;min-height:42px;text-decoration:none;max-width:50%;overflow-wrap:anywhere}
+.discovery-heading .ui-icon{width:17px;height:17px}
+#discovery-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px}
+.discovery-card{min-width:0;border:1px solid #d7dccc;background:#fffef6;border-radius:10px;overflow:hidden}
+.discovery-card>button{display:block;width:100%;padding:0;background:transparent;text-align:start;cursor:zoom-in;border-radius:0}
+.discovery-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#e4e8da}
+.discovery-category{display:flex;align-items:center;gap:5px;margin:12px 12px 5px;color:#778367;font-size:10px;line-height:1.5}
+.discovery-category .ui-icon{width:15px;height:15px}
+.discovery-card strong{display:block;font-size:15px;line-height:1.5;margin:0 12px 8px;overflow-wrap:anywhere}
+.discovery-credit{display:block;color:#758068;font-size:9px;line-height:1.6;padding:0 12px 12px;overflow-wrap:anywhere;text-decoration:none}
+.discovery-credit:hover{text-decoration:underline}
+.discovery-card>button:focus-visible{outline:3px solid #788e62;outline-offset:-3px}
+@media(max-width:1000px){#discovery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){
+ body{padding-bottom:calc(var(--journal-nav-inset,80px) + 12px)}
+ .mobile-nav{gap:3px;padding-inline:7px}.mobile-nav>button{font-size:9px;line-height:1.4;padding-inline:2px}
+ .discovery-heading{gap:10px;margin-bottom:14px}.discovery-heading h2{font-size:18px}.discovery-heading>div{gap:4px 8px}.discovery-heading>a{font-size:10px;padding:8px 10px;gap:5px}
+ #discovery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 11px}
+ .discovery-card strong{font-size:13px;margin-inline:10px}.discovery-category{margin:10px 10px 5px;font-size:9px}.discovery-credit{font-size:8px;padding-inline:10px}
+}

@@ -47,6 +47,14 @@ let browser;
   });
   await context.route('https://github.com/user-attachments/**',route=>route.fulfill({contentType:'image/jpeg',body:fs.readFileSync(path.join(root,'assets/species/82574.jpg'))}));
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(url+'/');await page.waitForSelector('#feed .card');
+  assert.equal(await page.locator('#journal-discover').getAttribute('aria-selected'),'true');
+  assert.equal(await page.locator('#discover-nav').getAttribute('aria-current'),'page');
+  assert.equal(await page.locator('#community h1').textContent(),'모두의 관찰');
+  assert.equal(await page.locator('#discover-reference').isVisible(),false);
+  assert.ok(await page.locator('#feed .public-photo').first().evaluate(e=>e.getBoundingClientRect().top<400));
+  await page.screenshot({path:path.join(output,'public-home-desktop.png')});
+  await page.goto(url+'/#community');await page.waitForSelector('#feed .card');assert.equal(await page.locator('#journal-discover').getAttribute('aria-selected'),'true');
   await page.goto(url+'/#guide');await page.waitForFunction(()=>document.querySelectorAll('.specimen').length===24);
   await page.locator('#hero-large img').evaluate(img=>img.decode());
   assert.equal(await page.locator('#total-count').textContent(),'975');
@@ -109,7 +117,7 @@ let browser;
       if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))overflow.push({width,locale});
     }
   }
-  await page.goto(url+'/#community');
+  await page.goto(url+'/#notebook');
   for(const width of [320,390,1024]){
     await page.setViewportSize({width,height:900});
     for(const locale of locales){
@@ -136,7 +144,7 @@ let browser;
   }
   await page.setViewportSize({width:390,height:844});await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(output,'mobile.png')});
   await page.locator('#community-nav-mobile').click();await page.locator('#journal-discover').click();await page.waitForSelector('.card');
-  assert.equal(await page.locator('#hero').isVisible(),false);assert.equal(await page.locator('#community-nav-mobile').getAttribute('aria-current'),'page');assert.equal(new URL(page.url()).hash,'#observations');
+  assert.equal(await page.locator('#hero').isVisible(),false);assert.equal(await page.locator('#discover-nav-mobile').getAttribute('aria-current'),'page');assert.equal(new URL(page.url()).hash,'#observations');
   await page.locator('.comments summary').click();await page.waitForSelector('.comment');assert.equal(await page.locator('.comment').count(),2);assert.equal(await page.locator('.comment img').count(),0);
   assert.equal(await page.locator('.comment-count').textContent(),'2+');assert.equal(await page.locator('.comment time').count(),2);
   commentMode='page-error';await page.locator('.more-comments').click();await page.waitForSelector('.comment-error');assert.equal(await page.locator('.comment').count(),2,'failed next page preserves earlier comments');assert.equal(await page.locator('.more-comments').isDisabled(),false);const readsAfterError=commentPages.length;await page.evaluate(()=>{const now=Date.now;try{Date.now=()=>now()+20000;window.dispatchEvent(new Event('focus'))}finally{Date.now=now}});await page.waitForFunction(()=>document.querySelector('#feed').getAttribute('aria-busy')==='false');assert.equal(commentPages.length,readsAfterError,'focus does not replace a failed pagination request');assert.equal(await page.locator('.comments').evaluate(e=>e.open),true);assert.equal(await page.locator('.comment-error').isVisible(),true);
@@ -288,7 +296,7 @@ let browser;
   const readerBar=await page.locator('.book-pagination').evaluate(e=>{const r=e.getBoundingClientRect(),app=document.querySelector('.mobile-nav').getBoundingClientRect();return{visible:r.top>=0&&r.bottom<=app.top,sticky:getComputedStyle(e).position}});assert.equal(readerBar.visible,true);assert.equal(readerBar.sticky,'sticky');
   await page.screenshot({path:path.join(output,'reading-bar-mobile.png')});
   await page.locator('#book-next').click();assert.equal(await page.locator('.book-page h2').textContent(),'청나래고사리');assert.equal(await page.evaluate(()=>document.activeElement.classList.contains('book-pagination')),true);assert.equal(await page.locator('#book-next').isDisabled(),true);
-  const newPageTop=await page.locator('.book-spread').evaluate(e=>e.getBoundingClientRect().top-document.querySelector('.header').getBoundingClientRect().bottom);assert.ok(newPageTop>=10&&newPageTop<30,'new page starts below the app header');
+  const newPageTop=await page.locator('.book-spread').evaluate(e=>e.getBoundingClientRect().top-Math.max(document.querySelector('.header').getBoundingClientRect().bottom,document.querySelector('.journal-tabs').getBoundingClientRect().bottom));assert.ok(newPageTop>=10&&newPageTop<30,'new page starts below the app header and journal tabs');
   await page.locator('#book-prev').click();assert.equal(await page.locator('.book-page h2').textContent(),'두메꿀풀');
   async function chooseBookRecord(index){await page.locator('#record-jump').click();await page.locator('[data-record-choice="'+index+'"]').click();await page.waitForFunction(()=>!document.querySelector('#book-index-dialog').open&&document.querySelector('#record-jump').getAttribute('aria-expanded')==='false');assert.equal(await page.evaluate(()=>document.activeElement.id),'record-jump')}
   assert.equal(await page.locator('[data-book-index]').count(),2);await page.locator('[data-book-index="1"]').click();assert.equal(await page.locator('.book-page h2').textContent(),'청나래고사리');await chooseBookRecord(0);assert.equal(await page.locator('.book-page h2').textContent(),'두메꿀풀');
@@ -390,9 +398,31 @@ let browser;
     await page.locator('#lang').selectOption('ko',{force:true});await page.locator('.profile-content').evaluate(e=>e.scrollTop=0);await page.screenshot({path:path.join(output,'profile-'+width+'.png')});
   }
   await page.locator('#profile-anonymous').uncheck();assert.equal(await page.locator('#identity-preview-name').textContent(),'숲의 기록자');await page.locator('#profile-save').click();assert.equal(await page.locator('.personal-cover h2').textContent(),'숲의 기록자');await page.setViewportSize({width:390,height:844});
-  mode='empty';await page.reload();await page.locator('#journal-discover').click();await page.waitForSelector('#feed .empty [data-open-upload]');await page.locator('#feed [data-open-upload]').click();assert.equal(await page.locator('#dialog').evaluate(e=>e.open),true);await page.keyboard.press('Escape');
-  mode='error';await page.reload();await page.locator('#journal-discover').click();await page.waitForSelector('.feed-error');assert.equal(await page.locator('#more-posts').isVisible(),true);
-  mode='posts';await page.locator('#more-posts').click();await page.waitForSelector('.card');
+  mode='empty';await page.goto(url+'/');await page.waitForSelector('.discovery-card');
+  assert.equal(await page.locator('#journal-discover').getAttribute('aria-selected'),'true');
+  assert.equal(await page.locator('#discover-nav-mobile').getAttribute('aria-current'),'page');
+  assert.equal(await page.locator('#community h1').textContent(),'모두의 관찰');
+  assert.equal(await page.locator('.bound-book').isVisible(),false);
+  assert.equal(await page.locator('.discovery-card').count(),13);
+  assert.match(await page.locator('.discovery-heading').textContent(),/975/);
+  assert.equal(await page.locator('#feed .card').count(),0);
+  await page.locator('[data-discovery-photo]').first().click();assert.equal(await page.locator('#detail .viewer-page-nav span').textContent(),'1 / 75');
+  await page.keyboard.press('Escape');await page.waitForFunction(()=>document.activeElement.hasAttribute('data-discovery-photo'));
+  for(const width of [320,390,768,1024]){
+    await page.setViewportSize({width,height:844});
+    for(const locale of locales){
+      await page.locator('#lang').selectOption(locale,{force:true});
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'discovery overflow '+width+' '+locale);
+    }
+    await page.locator('#lang').selectOption('ko',{force:true});await page.evaluate(()=>scrollTo(0,0));
+    assert.ok(await page.locator('.discovery-card img').first().evaluate(e=>e.getBoundingClientRect().top<390),'existing photos appear immediately');
+    await page.screenshot({path:path.join(output,'discovery-'+width+'.png')});
+  }
+  await page.locator('.discovery-heading a').click();await page.waitForSelector('#hero');assert.equal(await page.locator('#hero').isVisible(),true);assert.equal(await page.locator('#total-count').textContent(),'975');
+  await page.setViewportSize({width:390,height:844});await page.locator('#discover-nav-mobile').click();assert.equal(await page.locator('#discover-reference').isVisible(),true);
+  await page.locator('.mobile-upload').click();assert.equal(await page.locator('#dialog').evaluate(e=>e.open),true);await page.keyboard.press('Escape');
+  mode='error';await page.reload();await page.locator('#journal-discover').click();await page.waitForSelector('.feed-error');assert.equal(await page.locator('#more-posts').isVisible(),true);await page.waitForSelector('.discovery-card');assert.equal(await page.locator('.discovery-card').count(),13);
+  mode='posts';await page.locator('#more-posts').click();await page.waitForSelector('.card');assert.equal(await page.locator('#discover-reference').isVisible(),false);
   await page.locator('#guide-nav-mobile').click();assert.equal(await page.locator('#guide').isVisible(),true);
   await page.locator('.locale-menu summary').click();await page.locator('#lang').selectOption('ar');assert.equal(await page.locator('html').getAttribute('dir'),'rtl');await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(output,'arabic-mobile.png')});
   assert.deepEqual(errors,[]);assert.equal(writes,0);
