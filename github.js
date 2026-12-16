@@ -1,5 +1,6 @@
-import{normalizeObservation,encodeObservation,decodeObservation}from'./observation.js?v=journal71';
-import{decodeAuthor,encodeAuthor}from'./identity.js?v=journal71';
+import{normalizeObservation,encodeObservation,decodeObservation}from'./observation.js?v=journal72';
+import{normalizeCommentCount}from'./comment-count.js?v=journal72';
+import{decodeAuthor,encodeAuthor}from'./identity.js?v=journal72';
 export const repo='DOHOON819/nature-photo-community';
 export const base='https://github.com/'+repo;
 export const api='https://api.github.com/repos/'+repo;
@@ -16,7 +17,7 @@ export function parsePost(issue){
  if(!marker||!categories.includes(marker[1])||!image)return null;
  const description=(body.match(/<!-- description:start -->([\s\S]*?)<!-- description:end -->/)||[])[1]||'';
  const identity=decodeAuthor(body);
- return{id:issue.number,title:String(issue.title||''),author:issue.user?.login||'',nickname:identity?.nickname||'',anonymous:identity?.anonymous||false,entryId:identity?.entryId||null,createdAt:issue.created_at||'',category:marker[1],group:(body.match(/<!-- nature-group:([a-z]+) -->/)||[])[1]||null,image,description:description.trim(),url:base+'/issues/'+issue.number,...decodeObservation(body)};
+ return{id:issue.number,title:String(issue.title||''),author:issue.user?.login||'',nickname:identity?.nickname||'',anonymous:identity?.anonymous||false,entryId:identity?.entryId||null,createdAt:issue.created_at||'',commentsCount:normalizeCommentCount(issue.comments),category:marker[1],group:(body.match(/<!-- nature-group:([a-z]+) -->/)||[])[1]||null,image,description:description.trim(),url:base+'/issues/'+issue.number,...decodeObservation(body)};
 }
 export function newPostUrl({title,category,description,instruction,group,profile,entryId,observedAt,location,dateLabel='Date',locationLabel='Location'}){
  if(!categories.includes(category))throw Error('Invalid category');
