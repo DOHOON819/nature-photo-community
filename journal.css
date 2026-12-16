@@ -795,3 +795,13 @@ body[data-journal=discover] #feed>.empty{padding:12px;margin-bottom:14px;backgro
  #public-viewer .viewer-page-nav{padding-inline:16px;gap:10px}
  #public-viewer .public-viewer-actions{gap:12px}
 }
+
+/* Explicit shared search; typing still filters immediately on this device. */
+#public-search-submit{display:grid;place-items:center;flex:none;width:34px;min-height:34px;border-radius:7px;background:#3e5a39;color:#fffdf2;padding:7px}
+#public-search-submit[hidden]{display:none}#public-search-submit:disabled{opacity:.4}#public-search-submit:focus-visible{outline:2px solid #3e5a39;outline-offset:3px}
+.public-empty-search .public-search-caption,.public-empty-search #public-category{display:none}
+#public-controls.public-empty-search{grid-template-columns:1fr;margin-bottom:8px}
+[dir=rtl] #public-search-submit .ui-icon{transform:rotate(180deg)}
+/* The reference heading already identifies the fallback; keep its photos near the top. */
+#community:has(#discover-reference:not([hidden])) #feed>.public-empty-note{display:none}
+#community:has(.public-empty-search) .discovery-heading{margin-bottom:12px}

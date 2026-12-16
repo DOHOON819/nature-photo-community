@@ -1,5 +1,5 @@
-import {validLogin} from './identity.js?v=journal44';
-import {groupDefs} from './taxonomy.js?v=journal44';
+import {validLogin} from './identity.js?v=journal45';
+import {groupDefs} from './taxonomy.js?v=journal45';
 
 export function guideHash(kingdom,group){return '#guide/'+(group==='all'?kingdom:group)}
 
