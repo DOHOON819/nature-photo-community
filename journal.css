@@ -466,8 +466,8 @@ main.shell{padding-bottom:40px}.shell{width:min(1340px,calc(100% - 64px))}.foote
 /* A compact cloth cover above a channel's specimen index. */
 .channel-cover{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;padding:22px 26px;margin-bottom:18px}
 .channel-emblem{width:62px;height:62px;font-size:29px}
-.channel-identity{min-width:0;overflow-wrap:anywhere}.channel-cover h1{font-size:28px;margin:5px 0 8px}.channel-cover p{margin:0;line-height:1.8}
-.channel-cover>button{max-width:220px;white-space:normal;overflow-wrap:anywhere}
+.channel-identity{min-width:0;overflow-wrap:anywhere}.channel-cover h1{font-size:28px;margin:5px 0 8px}.channel-cover h1:lang(ko){word-break:keep-all}.channel-cover p{margin:0;line-height:1.8}
+.channel-cover>button{max-width:220px;min-height:44px;white-space:normal;overflow-wrap:anywhere}
 .channel-record-heading{margin:20px 0 0;padding-bottom:10px;letter-spacing:.4px}
 .channel-filters{display:flex;gap:7px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;padding:13px 2px 15px;margin-bottom:8px}
 .channel-filters[hidden]{display:none}
@@ -480,8 +480,8 @@ main.shell{padding-bottom:40px}.shell{width:min(1340px,calc(100% - 64px))}.foote
 @media(max-width:600px){
  .channel-cover{grid-template-columns:36px minmax(0,1fr) auto;gap:12px;padding:16px;margin:10px 0 14px;border-inline-start-width:6px;border-radius:3px 12px 12px 3px}
  .channel-emblem{width:36px;height:36px;font-size:21px;outline-offset:3px}
- .channel-cover .eyebrow{display:none}.channel-cover h1{font-size:19px;line-height:1.4;margin:0 0 4px}.channel-cover p{font-size:10px;line-height:1.6}
- .channel-cover>button{grid-column:auto;width:auto;max-width:clamp(80px,26vw,112px);min-width:64px;min-height:40px;justify-self:end;margin:0;padding:7px 10px;font-size:11px}
+ .channel-cover .eyebrow{display:none}.channel-cover h1{font-size:19px;line-height:1.4;margin:0 0 6px}.channel-cover p{font-size:11px;line-height:1.6}
+ .channel-cover>button{grid-column:auto;width:auto;max-width:clamp(80px,26vw,112px);min-width:64px;min-height:44px;justify-self:end;margin:0;padding:9px 10px;font-size:12px}
  .channel-record-heading{margin-top:16px;padding-bottom:8px}.channel-filters{padding:8px 2px 10px;margin-bottom:4px;gap:6px}.channel-filters button{padding:8px 10px;font-size:11px;min-height:40px}
  .channel-entry{padding:16px}.channel-entry>.channel-entry-top{margin-bottom:12px;padding-bottom:10px}
 }
@@ -989,6 +989,13 @@ body[data-startup=error] main,body[data-startup=error] .mobile-nav,body[data-sta
  .book-page.companion-page{display:none}
  .book-page .mounted-photo{width:100%}
  .book-page .mounted-photo img{height:340px;max-height:48dvh}
+}
+
+/* On the narrowest phones, the author keeps the full remaining line width. */
+@media(max-width:360px){
+ .channel-cover{grid-template-columns:36px minmax(0,1fr);gap:10px 12px}
+ .channel-cover .channel-emblem{align-self:start;margin-top:5px}
+ .channel-cover>button{grid-column:2;width:100%;max-width:none}
 }
 
 /* Unloaded channel pages remain distinct from an empty field guide. */
