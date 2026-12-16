@@ -805,3 +805,12 @@ body[data-journal=discover] #feed>.empty{padding:12px;margin-bottom:14px;backgro
 /* The reference heading already identifies the fallback; keep its photos near the top. */
 #community:has(#discover-reference:not([hidden])) #feed>.public-empty-note{display:none}
 #community:has(.public-empty-search) .discovery-heading{margin-bottom:12px}
+
+/* Refresh is explicit, so switching windows cannot replace a reading list. */
+#feed-refresh{display:grid;place-items:center;flex:none;width:34px;min-height:34px;padding:7px;border:1px solid #cdd5bf;border-radius:8px;background:#f5f5e9;color:#647a54}
+#feed-refresh .ui-icon{width:17px;height:17px}#feed-refresh[hidden]{display:none}#feed-refresh:focus-visible{outline:2px solid #72895c;outline-offset:2px}
+#public-controls.public-empty-search{position:relative}
+.public-empty-search .public-search-caption,.public-empty-search .public-view-options{display:contents}
+.public-empty-search #public-search-scope,.public-empty-search #public-match-count,.public-empty-search .public-layout-buttons,.public-empty-search #public-search-submit{display:none}
+.public-empty-search #feed-refresh{position:absolute;inset-inline-end:7px;top:7px}
+.public-empty-search .public-search-field{padding-inline-end:47px}

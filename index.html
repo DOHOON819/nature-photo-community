@@ -8,10 +8,10 @@
   <meta name="description" content="식물, 동물, 균류를 사진으로 만나는 생물 도감. 이름과 학명으로 찾아보고, 직접 촬영한 생물 사진을 공유하세요.">
   <title>생물 사진 도감</title>
   <link rel="icon" href="./assets/nature-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=journal49">
-  <link rel="stylesheet" href="./nature.css?v=journal49">
-  <link rel="stylesheet" href="./journal.css?v=journal49">
-  <link rel="stylesheet" href="./library.css?v=journal49">
+  <link rel="stylesheet" href="./style.css?v=journal50">
+  <link rel="stylesheet" href="./nature.css?v=journal50">
+  <link rel="stylesheet" href="./journal.css?v=journal50">
+  <link rel="stylesheet" href="./library.css?v=journal50">
 </head>
 <body>
   <svg class="svg-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -90,7 +90,7 @@
       <form id="public-controls" role="search" hidden>
         <div class="public-search-field"><svg class="ui-icon" aria-hidden="true"><use href="#i-search"/></svg><input id="public-query" type="search" maxlength="120" autocomplete="off" aria-describedby="public-search-scope"><button id="public-reset" type="button" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button><button id="public-search-submit" type="submit"><svg class="ui-icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
         <select id="public-category"></select>
-        <div class="public-search-caption"><span id="public-search-scope"></span><div class="public-view-options"><output id="public-match-count" aria-live="polite"></output><div class="public-layout-buttons" role="group"><button type="button" id="public-grid-view" data-photo-layout-mode="grid"><svg class="ui-icon" aria-hidden="true"><use href="#i-grid"/></svg></button><button type="button" id="public-list-view" data-photo-layout-mode="list"><svg class="ui-icon" aria-hidden="true"><use href="#i-photos"/></svg></button></div></div></div>
+        <div class="public-search-caption"><span id="public-search-scope"></span><div class="public-view-options"><button type="button" id="feed-refresh"><svg class="ui-icon" aria-hidden="true"><use href="#i-refresh"/></svg></button><output id="public-match-count" aria-live="polite"></output><div class="public-layout-buttons" role="group"><button type="button" id="public-grid-view" data-photo-layout-mode="grid"><svg class="ui-icon" aria-hidden="true"><use href="#i-grid"/></svg></button><button type="button" id="public-list-view" data-photo-layout-mode="list"><svg class="ui-icon" aria-hidden="true"><use href="#i-photos"/></svg></button></div></div></div>
       </form>
       <div id="feed" class="catalog-grid"></div><div class="load-wrap"><button id="more-posts" class="secondary" data-t="Load more" hidden>더 보기</button></div><section id="discover-reference" hidden></section>
     </section>
@@ -115,7 +115,7 @@
     </form>
   </dialog>
   <dialog id="detail" class="detail" aria-labelledby="detail-title"><button id="detail-close" class="icon-close detail-close" aria-label="닫기"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button><div id="detail-content"></div></dialog>
-  <script type="module" src="./app.js?v=journal49"></script>
+  <script type="module" src="./app.js?v=journal50"></script>
 </body>
 </html>
 

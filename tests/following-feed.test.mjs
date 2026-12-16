@@ -30,3 +30,8 @@ test('refresh keeps previous photos on an error and replaces them after success'
  let phase=0;const feed=new FollowingFeed(async()=>{if(phase===1)throw Error('offline');return{items:[post(phase===2?3:1,'gardener')],more:false}},p=>p);
  feed.sync(['gardener']);await feed.load();phase=1;await feed.refresh();assert.deepEqual(feed.snapshot().items.map(p=>p.id),[1]);assert.equal(feed.snapshot().error,true);phase=2;await feed.load();assert.deepEqual(feed.snapshot().items.map(p=>p.id),[3]);
 });
+
+test('explicit following refresh bypasses cached responses, including retries',async()=>{
+ let fail=false;const fresh=[];const feed=new FollowingFeed(async(path,page,revalidate)=>{fresh.push(revalidate);if(fail)throw Error('offline');return{items:[post(page,'gardener')],more:true}},p=>p);
+ feed.sync(['gardener']);await feed.load();fail=true;await feed.refresh();fail=false;await feed.load();await feed.load();assert.deepEqual(fresh,[false,true,true,false]);
+});

@@ -1,4 +1,4 @@
-import{validLogin}from'./identity.js?v=journal49';
+import{validLogin}from'./identity.js?v=journal50';
 
 // Resolve repeated cached records before choosing a channel's newest public cover.
 export function latestObserverPhotos(posts){
@@ -25,7 +25,7 @@ export class FollowingFeed{
   for(const channel of channels)for(const item of channel.items)unique.set(item.id,item);
   return{items:[...unique.values()].sort((a,b)=>(Date.parse(b.createdAt)||0)-(Date.parse(a.createdAt)||0)||b.id-a.id),busy:!!this.pending,error:channels.some(c=>c.error),more:channels.some(c=>c.more||c.error),unloaded:channels.some(c=>!c.loaded),count:channels.length};
  }
- refresh(){if(this.pending)return this.pending;for(const channel of this.channels.values()){channel.page=1;channel.more=true;channel.loaded=false;channel.error=false}return this.load()}
+ refresh(){if(this.pending)return this.pending;for(const channel of this.channels.values()){channel.page=1;channel.more=true;channel.loaded=false;channel.error=false;channel.fresh=true}return this.load()}
  load(){
   if(this.pending)return this.pending;
   const batch=[...this.channels.values()].filter(c=>c.more||c.error).sort((a,b)=>a.attempt-b.attempt).slice(0,4);
@@ -33,12 +33,12 @@ export class FollowingFeed{
   this.pending=Promise.all(batch.map(async channel=>{
    channel.attempt=++this.sequence;channel.error=false;
    try{
-    const response=await this.fetchPage('/issues?state=open&sort=created&direction=desc&creator='+encodeURIComponent(channel.login),channel.page);
+    const response=await this.fetchPage('/issues?state=open&sort=created&direction=desc&creator='+encodeURIComponent(channel.login),channel.page,channel.fresh===true);
     if(this.channels.get(channel.login)!==channel)return;
     const items=response.items.map(this.parsePost).filter(post=>post&&!post.anonymous&&post.author.toLowerCase()===channel.login);
     if(channel.page===1)channel.items=[];
     const existing=new Set(channel.items.map(post=>post.id));channel.items.push(...items.filter(post=>!existing.has(post.id)));
-    channel.page++;channel.more=response.more;
+    channel.page++;channel.more=response.more;channel.fresh=false;
    }catch{if(this.channels.get(channel.login)===channel)channel.error=true}
    finally{if(this.channels.get(channel.login)===channel)channel.loaded=true}
   })).finally(()=>{this.pending=null});
