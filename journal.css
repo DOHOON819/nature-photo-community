@@ -372,3 +372,22 @@ main.shell{padding-bottom:40px}.shell{width:min(1340px,calc(100% - 64px))}.foote
 #feed .comment-compose .button{width:100%;min-height:42px;border:1px solid #cbd6b9;border-radius:9px;justify-content:center;font-size:12px;background:#e7eddb;color:#587149;padding:10px 13px;line-height:1.6}
 @media(max-width:600px){#feed .comments summary{min-height:46px}.comments-summary-label>span{font-size:12px}#feed .comment{padding:13px 14px}#feed .comment>p{font-size:13px}#feed .comment-list{max-height:390px}}
 @media(prefers-reduced-motion:reduce){.comments-chevron .ui-icon{transition:none}}
+
+/* Fine-line classification marks are shared across every view of an observation. */
+#groups .group{display:flex;align-items:center;gap:8px;min-height:42px;padding:10px 14px}
+#groups .group>.ui-icon{width:19px;height:19px;flex:none;stroke-width:1.25;opacity:.9}
+#groups .group .group-label{font:inherit;line-height:1.5;opacity:1;margin:0}
+#groups .group .group-count{font-size:10px;opacity:.65;margin:0;line-height:1.5}
+#catalog-grid .group-badge{display:inline-flex;align-items:center;gap:6px;min-width:0}
+#catalog-grid .group-badge>.ui-icon{width:15px;height:15px;flex:none;stroke-width:1.2}
+#catalog-grid .group-badge>span{min-width:0;overflow-wrap:anywhere}
+.detail-photo-heading>.ui-icon{width:23px;height:23px;stroke-width:1.15}
+.taxonomy-heading{display:inline-flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere;line-height:1.7}
+.taxonomy-heading>.ui-icon{width:19px;height:19px;flex:none;stroke-width:1.15}
+.channel-entry-top .taxonomy-heading>.ui-icon{width:17px;height:17px}
+.post-taxonomy{display:inline-flex;align-items:center;gap:6px;flex:0 1 auto;max-width:42%;line-height:1.6}
+.post-taxonomy>.ui-icon{width:15px;height:15px;flex:none;stroke-width:1.25}
+.post-taxonomy>span{min-width:0;overflow-wrap:anywhere}
+.post-observer .observer-link{min-width:0;flex:1}
+.post-observer .observer-link>span:last-child{min-width:0;overflow-wrap:anywhere}
+@media(max-width:600px){#groups .group{gap:7px;padding:9px 11px;min-height:41px}#groups .group>.ui-icon{width:17px;height:17px}#catalog-grid .group-badge{gap:4px}#catalog-grid .group-badge>.ui-icon{width:13px;height:13px}.post-taxonomy{padding:6px 8px;gap:5px}.post-taxonomy>.ui-icon{width:13px;height:13px}}

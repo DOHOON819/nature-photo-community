@@ -69,7 +69,8 @@ let browser;
   for(const kingdom of ['Plants','Animals','Fungi']){
     await page.locator('[data-kingdom="'+kingdom+'"]').click();
     const ids=await page.locator('#groups [data-group]').evaluateAll(es=>es.map(e=>e.dataset.group));
-    for(const id of ids){await page.locator('[data-group="'+id+'"]').click();assert.equal(await page.locator('.specimen').count(),24);assert.equal(await page.locator('.group.selected').getAttribute('data-group'),id)}
+    for(const id of ids){await page.locator('[data-group="'+id+'"]').click();assert.equal(await page.locator('.specimen').count(),24);assert.equal(await page.locator('.group.selected').getAttribute('data-group'),id);const mark=await page.locator('.group.selected use').getAttribute('href');assert.equal(await page.locator(mark).count(),1);if(id!=='all')assert.equal(await page.locator('.specimen .group-badge use').first().getAttribute('href'),mark)}
+    await page.locator('#groups').screenshot({path:path.join(output,'taxonomy-'+kingdom+'.png')});
   }
   await page.locator('[data-kingdom="Plants"]').click();
   await page.locator('.locale-menu summary').click();await page.locator('#japanese').click();assert.equal(await page.locator('html').getAttribute('lang'),'ja');
@@ -197,7 +198,7 @@ let browser;
   }
   await page.locator('#lang').selectOption('ko',{force:true});
   assert.equal(await page.locator('.personal-cover h2').textContent(),'숲의 기록자');assert.equal(await page.locator('.personal-cover p strong').textContent(),'3');
-  assert.equal(await page.locator('.page-taxonomy use').first().getAttribute('href'),'#i-leaf');
+  assert.equal(await page.locator('.page-taxonomy use').first().getAttribute('href'),'#i-flower');
   for(const width of [320,390,768,1440]){
     await page.setViewportSize({width,height:1000});await page.evaluate(()=>scrollTo(0,0));
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'populated journal overflow '+width);
