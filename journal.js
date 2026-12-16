@@ -1,10 +1,10 @@
-import{groupIcon}from'./taxonomy.js?v=journal26';
-import{enablePageSwipe}from'./journal-swipe.js?v=journal26';
-import{routeFromHash,hashForMode}from'./journal-route.js?v=journal26';
-import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal26';
-import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal26';
-import{journalText}from'./journal-words.js?v=journal26';
-import{newPostUrl,parsePost,getPage}from'./github.js?v=journal26';
+import{groupIcon}from'./taxonomy.js?v=journal27';
+import{enablePageSwipe}from'./journal-swipe.js?v=journal27';
+import{routeFromHash,hashForMode}from'./journal-route.js?v=journal27';
+import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal27';
+import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal27';
+import{journalText}from'./journal-words.js?v=journal27';
+import{newPostUrl,parsePost,getPage}from'./github.js?v=journal27';
 const $=s=>document.querySelector(s),html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const categoryFor={flowering:'Plants',conifers:'Plants',ferns:'Plants',mosses:'Plants',mammals:'Mammals',reptiles:'Reptiles',birds:'Birds',amphibians:'Amphibians',fish:'Fish',insects:'Insects',arachnids:'Other',molluscs:'Other',fungi:'Fungi'};
 let config,profile=readProfile(),records=[],spread=0,bookAnchor=0,bookQuery='',mode='mine',filter='all',editing=null,channel=null,channelPosts=[],channelPage=1,channelMore=false,channelBusy=false,channelEpoch=0,channelReturn='mine',viewedRecord=null;
@@ -269,8 +269,9 @@ function openPublicPhoto(post,origin){
  if(!dialog){
   dialog=document.createElement('dialog');dialog.id='public-viewer';dialog.className='record-viewer';dialog.tabIndex=-1;dialog.setAttribute('aria-labelledby','public-viewer-title');document.body.append(dialog);
   enablePageSwipe(dialog,'.record-viewer-image',movePublicPhoto);
-  dialog.addEventListener('keydown',event=>{if(!event.altKey&&!event.ctrlKey&&!event.metaKey&&(event.key==='ArrowRight'||event.key==='ArrowLeft')){event.preventDefault();movePublicPhoto((event.key==='ArrowLeft')!==(document.documentElement.dir==='rtl')?-1:1)}});
-  dialog.addEventListener('close',()=>{const id=publicSequence[publicIndex]?.id;if(location.hash===publicReturnHash){const origin=document.querySelector(publicSource+' [data-public-photo="'+id+'"]')||(isFollowing()?$('#journal-following'):$('#journal-discover'));origin?.focus()}publicSequence=[];publicIndex=0});
+  dialog.addEventListener('keydown',event=>{if(!event.target.closest('.comments')&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&(event.key==='ArrowRight'||event.key==='ArrowLeft')){event.preventDefault();movePublicPhoto((event.key==='ArrowLeft')!==(document.documentElement.dir==='rtl')?-1:1)}});
+  dialog.addEventListener('close',()=>{const id=publicSequence[publicIndex]?.id;if(location.hash===publicReturnHash){const origin=document.querySelector(publicSource+' [data-public-photo="'+id+'"]')||(isFollowing()?$('#journal-following'):$('#journal-discover'));origin?.focus()}publicSequence=[];publicIndex=0;dialog.replaceChildren()});
+  dialog.addEventListener('click',event=>{if(event.target.closest('a[href^="#channel/"]'))dialog.close()});
  }
  renderPublicPhoto();dialog.showModal();
 }
@@ -282,10 +283,11 @@ function movePublicPhoto(step){
 function renderPublicPhoto(preservePosition=false){
  const post=publicSequence[publicIndex],dialog=$('#public-viewer');if(!post||!dialog)return;
  const scroll=preservePosition?(dialog.querySelector('.record-viewer-layout')?.scrollTop||0):0,focusId=preservePosition&&dialog.contains(document.activeElement)?document.activeElement.id:null;
+ const commentScroll=preservePosition?(dialog.querySelector('.comment-list')?.scrollTop||0):0;
  const number=n=>new Intl.NumberFormat(config.locale()).format(n),rtl=document.documentElement.dir==='rtl';
- dialog.innerHTML=`<header class="record-viewer-bar"><span>${html(text('record'))}</span><button id="public-viewer-close" class="icon-close" aria-label="${html(config.tr('Close'))}">×</button></header><div class="record-viewer-layout"><div class="record-viewer-image"><img src="${html(post.image)}" alt="${html(post.title)}"></div><section class="record-viewer-notes"><div class="viewer-observer">${authorLink(post)}${observerFollowButton(post,'public-viewer-follow')}<p id="public-follow-error" role="status"></p></div><span class="eyebrow taxonomy-heading"><svg class="ui-icon" aria-hidden="true"><use href="#i-${groupIcon(post.group||post.category)}"/></svg>${html(config.groupLabel(post.group||post.category))}</span><h2 id="public-viewer-title">${html(post.title)}</h2><p class="handwritten-note">${html(post.description)}</p><a class="secondary" href="${post.url}" target="_blank" rel="noopener">${html(config.tr('Show comments'))} ↗</a></section></div><nav class="viewer-page-nav" aria-label="${html(text('record'))}"><button id="public-viewer-prev" aria-label="${html(text('previous'))}" ${publicIndex===0?'disabled':''}>${rtl?'→':'←'}</button><span role="status" aria-live="polite">${number(publicIndex+1)} / ${number(publicSequence.length)}</span><button id="public-viewer-next" aria-label="${html(text('next'))}" ${publicIndex===publicSequence.length-1?'disabled':''}>${rtl?'←':'→'}</button></nav>`;
+ dialog.innerHTML=`<header class="record-viewer-bar"><span>${html(text('record'))}</span><button id="public-viewer-close" class="icon-close" aria-label="${html(config.tr('Close'))}">×</button></header><div class="record-viewer-layout"><div class="record-viewer-image"><img src="${html(post.image)}" alt="${html(post.title)}"></div><section class="record-viewer-notes"><div class="viewer-observer">${authorLink(post)}${observerFollowButton(post,'public-viewer-follow')}<p id="public-follow-error" role="status"></p></div><span class="eyebrow taxonomy-heading"><svg class="ui-icon" aria-hidden="true"><use href="#i-${groupIcon(post.group||post.category)}"/></svg>${html(config.groupLabel(post.group||post.category))}</span><h2 id="public-viewer-title">${html(post.title)}</h2><p class="handwritten-note">${html(post.description)}</p>${config.commentThread(post,'viewer')}</section></div><nav class="viewer-page-nav" aria-label="${html(text('record'))}"><button id="public-viewer-prev" aria-label="${html(text('previous'))}" ${publicIndex===0?'disabled':''}>${rtl?'→':'←'}</button><span role="status" aria-live="polite">${number(publicIndex+1)} / ${number(publicSequence.length)}</span><button id="public-viewer-next" aria-label="${html(text('next'))}" ${publicIndex===publicSequence.length-1?'disabled':''}>${rtl?'←':'→'}</button></nav>`;
  $('#public-viewer-close').onclick=()=>dialog.close();$('#public-viewer-prev').onclick=()=>movePublicPhoto(-1);$('#public-viewer-next').onclick=()=>movePublicPhoto(1);
- dialog.querySelector('a[href^="#channel/"]')?.addEventListener('click',()=>dialog.close());
+ config.bindComments(dialog,'viewer');dialog.querySelector('.comment-list').scrollTop=commentScroll;
  if($('#public-viewer-follow'))$('#public-viewer-follow').onclick=()=>{if(!followObserver(post.author))$('#public-follow-error').textContent=text('saveError')};
  dialog.querySelector('.record-viewer-layout').scrollTop=scroll;if(focusId){const focus=document.getElementById(focusId);(focus&&!focus.disabled?focus:dialog).focus({preventScroll:true})}
 }
