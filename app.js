@@ -1,21 +1,22 @@
-import{feedRefreshText}from'./feed-refresh-words.js?v=journal67';
-import{FeedScrollMemory}from'./feed-scroll.js?v=journal67';
-import{SharedPhotoSearch}from'./shared-search.js?v=journal67';
-import{sharedSearchText}from'./shared-search-words.js?v=journal67';
-import{initLibrary,refreshLibrary,showLibrary,likeButton,remember,focusLibrary}from'./library.js?v=journal67';
-import{searchCatalog}from'./catalog-search.js?v=journal67';
-import{routeFromHash,guideHash}from'./journal-route.js?v=journal67';
-import{filterPublicPosts,publicTaxonFilter}from'./public-filter.js?v=journal67';
-import{discoveryText,photoLayoutText}from'./discovery-words.js?v=journal67';
-import{enablePageSwipe}from'./journal-swipe.js?v=journal67';
-import{groupIcon,groupDefs}from'./taxonomy.js?v=journal67';
-import{FollowingFeed}from'./following-feed.js?v=journal67';
-import{readFollowing,validLogin}from'./identity.js?v=journal67';
-import{journalText}from'./journal-words.js?v=journal67';
-import{observationFacts,initJournal,refreshJournal,renderFollowing,libraryRecords,openRecordPhoto,openPublicPhoto,authorLink,followObserver,observerFollowButton,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal67';
-import{localizedName,photographer}from'./names.js?v=journal67';
-import{languages,ko,dictionaries}from'./languages.js?v=journal67';
-import{parsePost,newPostUrl,getPage}from'./github.js?v=journal67';
+import{feedRefreshText}from'./feed-refresh-words.js?v=journal68';
+import{FeedScrollMemory}from'./feed-scroll.js?v=journal68';
+import{GuideMemory}from'./guide-memory.js?v=journal68';
+import{SharedPhotoSearch}from'./shared-search.js?v=journal68';
+import{sharedSearchText}from'./shared-search-words.js?v=journal68';
+import{initLibrary,refreshLibrary,showLibrary,likeButton,remember,focusLibrary}from'./library.js?v=journal68';
+import{searchCatalog}from'./catalog-search.js?v=journal68';
+import{routeFromHash,guideHash}from'./journal-route.js?v=journal68';
+import{filterPublicPosts,publicTaxonFilter}from'./public-filter.js?v=journal68';
+import{discoveryText,photoLayoutText}from'./discovery-words.js?v=journal68';
+import{enablePageSwipe}from'./journal-swipe.js?v=journal68';
+import{groupIcon,groupDefs}from'./taxonomy.js?v=journal68';
+import{FollowingFeed}from'./following-feed.js?v=journal68';
+import{readFollowing,validLogin}from'./identity.js?v=journal68';
+import{journalText}from'./journal-words.js?v=journal68';
+import{observationFacts,initJournal,refreshJournal,renderFollowing,libraryRecords,openRecordPhoto,openPublicPhoto,authorLink,followObserver,observerFollowButton,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal68';
+import{localizedName,photographer}from'./names.js?v=journal68';
+import{languages,ko,dictionaries}from'./languages.js?v=journal68';
+import{parsePost,newPostUrl,getPage}from'./github.js?v=journal68';
 const $=s=>document.querySelector(s),escape=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=id=>'<svg class="ui-icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 let locale=localStorage.getItem('lang')||'ko',catalog=[],kingdom='All',group='all',limit=24,query='',currentDetail=null,detailSequence=[],detailIndex=0,detailOrigin=null,speciesNames={};
@@ -31,15 +32,26 @@ const visiblePublicPosts=()=>filterPublicPosts(isFollowing()?followingFeed.snaps
 async function runSharedSearch(next=false){const work=next?remoteSearch.load():remoteSearch.search(publicFilters.discover.query);render();await work;render();refreshLibrary()}
 const followingFeed=new FollowingFeed(getPage,parsePost);let followingSyncPending=false;
 const feedScroll=new FeedScrollMemory({mode:()=>document.body.dataset.journal,view:()=>document.body.dataset.view,root:()=>$('#feed'),header:()=>$('.header'),tabs:()=>$('.journal-tabs')});
+const guideMemory=new GuideMemory({active:()=>document.body.dataset.view==='guide'?guideHash(kingdom,group):null,root:()=>$('#catalog-grid'),header:()=>$('.header')});let guideRestore=null;
 const lang=$('#lang');lang.innerHTML=languages.map(([c,n])=>'<option value="'+c+'">'+n+'</option>').join('');if(!languages.some(([c])=>c===locale))locale='ko';
 function tr(s){return(locale==='ko'?ko:dictionaries[locale])?.[s]||s}
 const groupLabel=id=>tr(groupDefs.find(x=>x[0]===id)?.[2]||id);
 const name=p=>localizedName(p,locale,speciesNames).text;
 const nameNote=p=>localizedName(p,locale,speciesNames).kind==='scientific'?(locale==='ko'?'학명 · 한국어 이름 미등록':tr('Scientific name')):'';
-function language(code){locale=code;localStorage.setItem('lang',code);lang.value=code;document.documentElement.lang=code;document.documentElement.dir=['ar','he','fa','ur'].includes(code)?'rtl':'ltr';document.title=tr('Photo guide');$('.topnav').setAttribute('aria-label',tr('Photo guide'));$('.mobile-nav').setAttribute('aria-label',tr('Photo guide'));$('#current-language').textContent=languages.find(([c])=>c===code)?.[1]||code;$('.locale-menu').open=false;$('.locale-menu summary').setAttribute('aria-label',tr('Language')+' · '+$('#current-language').textContent);$('#japanese').setAttribute('aria-pressed',code==='ja');$('#korean').setAttribute('aria-pressed',code==='ko');$('.brand').setAttribute('aria-label',tr('Nature Photos'));$('#kingdoms').setAttribute('aria-label',tr('Category'));lang.setAttribute('aria-label',tr('Language'));$('#close').setAttribute('aria-label',tr('Close'));$('#detail-close').setAttribute('aria-label',tr('Close'));$('#search').placeholder=tr('Search by name');document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));document.querySelectorAll('#category option').forEach(e=>e.textContent=groupLabel(e.value));renderCatalog();render();hero();refreshJournal();if(currentDetail)renderDetail(currentDetail);refreshLibrary()}
+function language(code){locale=code;localStorage.setItem('lang',code);lang.value=code;document.documentElement.lang=code;document.documentElement.dir=['ar','he','fa','ur'].includes(code)?'rtl':'ltr';document.title=tr('Photo guide');$('.topnav').setAttribute('aria-label',tr('Photo guide'));$('.mobile-nav').setAttribute('aria-label',tr('Photo guide'));$('#current-language').textContent=languages.find(([c])=>c===code)?.[1]||code;$('.locale-menu').open=false;$('.locale-menu summary').setAttribute('aria-label',tr('Language')+' · '+$('#current-language').textContent);$('#japanese').setAttribute('aria-pressed',code==='ja');$('#korean').setAttribute('aria-pressed',code==='ko');$('.brand').setAttribute('aria-label',tr('Nature Photos'));$('#kingdoms').setAttribute('aria-label',tr('Category'));lang.setAttribute('aria-label',tr('Language'));$('#close').setAttribute('aria-label',tr('Close'));$('#detail-close').setAttribute('aria-label',tr('Close'));$('#guide-query').placeholder=tr('Search by name');document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));document.querySelectorAll('#category option').forEach(e=>e.textContent=groupLabel(e.value));renderCatalog();render();hero();refreshJournal();if(currentDetail)renderDetail(currentDetail);refreshLibrary()}
 lang.onchange=()=>language(lang.value);$('#japanese').onclick=()=>language('ja');$('#korean').onclick=()=>language('ko');
 function rememberGuideSelection(){if(document.body.dataset.view==='guide')history.replaceState(history.state,'',guideHash(kingdom,group))}
-function applyGuideRoute(){const route=routeFromHash(location.hash);if(route.guide){kingdom=route.guide.kingdom;group=route.guide.group;query='';limit=24;$('#search').value='';renderCatalog()}return route}
+function applyGuideRoute(){
+ const route=routeFromHash(location.hash);
+ if(route.guide){
+  const previous=guideHash(kingdom,group),next=guideHash(route.guide.kingdom,route.guide.group);
+  if(document.body.dataset.view!=='guide'||previous!==next){
+   guideMemory.remember(previous,{query,limit});guideMemory.cancel();
+   const saved=guideMemory.get(next);kingdom=route.guide.kingdom;group=route.guide.group;query=saved?.query||'';limit=saved?.limit||24;$('#guide-query').value=query;guideRestore=saved?next:null;renderCatalog();
+  }
+ }
+ return route;
+}
 function revealGuideGroup(focus=true){const choice=$('#groups [aria-pressed="true"]'),rail=$('#groups');if(!choice)return;if(focus)choice.focus({preventScroll:true});const box=rail.getBoundingClientRect(),item=choice.getBoundingClientRect();if(item.left<box.left)rail.scrollLeft+=item.left-box.left-4;else if(item.right>box.right)rail.scrollLeft+=item.right-box.right+4}
 function setKingdom(k){kingdom=k;group='all';limit=24;rememberGuideSelection();renderCatalog();$('#groups').scrollLeft=0;document.querySelector('[data-kingdom="'+k+'"]').focus({preventScroll:true})}
 function filteredCatalog(){return searchCatalog(catalog,speciesNames,{kingdom,group,query})}
@@ -83,7 +95,7 @@ $('#detail').addEventListener('close',()=>{
  }
  currentDetail=null;detailSequence=[];detailIndex=0;detailOrigin=null;
 });
-const searchGuide=e=>{if(e.isComposing)return;query=e.target.value.trim();limit=24;renderCatalog()};$('#search').oninput=searchGuide;$('#search').addEventListener('compositionend',searchGuide);$('#more-catalog').onclick=()=>{limit+=24;renderCatalog()};$('#browse').onclick=()=>$('#guide').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+const searchGuide=e=>{if(e.isComposing)return;query=e.target.value.trim();limit=24;renderCatalog()};$('#guide-query').oninput=searchGuide;$('#guide-query').addEventListener('compositionend',searchGuide);$('#more-catalog').onclick=()=>{limit+=24;renderCatalog()};$('#browse').onclick=()=>$('#guide').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 function syncNavigation(){
  const shared=document.body.dataset.view==='community';for(const type of ['discover','guide','community','library'])for(const suffix of ['','-mobile']){const b=$('#'+type+'-nav'+suffix),active=type==='library'?document.body.dataset.view==='library':type==='guide'?document.body.dataset.view==='guide':shared&&(type==='community'?isMine():!isMine());b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
 }
@@ -93,17 +105,21 @@ function renderDiscovery(){
  const picks=groupDefs.map(([group])=>catalog.find(p=>p.group===group)).filter(Boolean);
  host.innerHTML=`<div class="discovery-heading"><div><h2>${escape(tr('Photo guide'))}</h2><span>${new Intl.NumberFormat(locale).format(catalog.length)} ${escape(tr('Species'))}</span></div><a class="secondary" href="#guide">${escape(tr('Browse living things'))} ${icon('arrow')}</a></div><div id="discovery-grid">${picks.map(p=>`<article class="discovery-card"><a class="discovery-category discovery-group-link" href="${guideHash(p.kingdom,p.group)}" data-discovery-group="${p.group}" aria-label="${escape(groupLabel(p.group))}: ${catalog.filter(entry=>entry.group===p.group).length} ${escape(tr('Species'))}">${icon(groupIcon(p.group))}<span>${escape(groupLabel(p.group))}</span><small>${new Intl.NumberFormat(locale).format(catalog.filter(entry=>entry.group===p.group).length)}</small>${icon('arrow')}</a><button id="discovery-photo-${p.id}" data-discovery-photo="${p.id}" aria-label="${escape(name(p))}"><img src="${p.image}" alt="" loading="lazy"><strong>${escape(name(p))}</strong></button><a class="discovery-credit" href="${p.photoSource}" target="_blank" rel="noopener">${escape(tr('Photo credit'))}: ${escape(photographer(p.attribution))} · ${escape(p.license.toUpperCase())}</a></article>`).join('')}</div>`;
  host.querySelectorAll('[data-discovery-photo]').forEach(button=>button.onclick=()=>openDetail(Number(button.dataset.discoveryPhoto),button));
+ host.querySelectorAll('a[href^="#guide"]').forEach(link=>link.onclick=()=>{const route=routeFromHash(link.hash);if(route.guide)guideMemory.clear(guideHash(route.guide.kingdom,route.guide.group))});
 }
 function view(which,scroll=true){
  if(which!==document.body.dataset.view||routeFromHash(location.hash).mode!==document.body.dataset.journal)feedScroll.remember();
+ if(document.body.dataset.view==='guide'&&which!=='guide'){guideMemory.remember(guideHash(kingdom,group),{query,limit});guideMemory.cancel()}
  const shared=which==='community',inLibrary=which==='library';document.title=shared?$('#community h1').textContent:tr('Photo guide');document.body.dataset.view=which;$('#hero').hidden=which!=='guide';$('#guide').hidden=which!=='guide';$('#community').hidden=!shared;$('#library').hidden=!inLibrary;if(inLibrary)showLibrary(routeFromHash(location.hash).library);
  syncNavigation();renderDiscovery();
  if((shared||(inLibrary&&routeFromHash(location.hash).library==='all'))&&!loadedCommunity){loadedCommunity=true;load(true)}
- if(scroll){$(inLibrary?'#library':shared?'#community':'#guide').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+ const restored=which==='guide'&&guideRestore?guideMemory.restore(guideRestore):false;guideRestore=null;
+ if(scroll&&!restored){$(inLibrary?'#library':shared?'#community':'#guide').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+ return restored;
 }
 $('#global-search').onclick=()=>{location.hash='search';view('library');$('#library-query').focus({preventScroll:true})};
-for(const suffix of ['','-mobile']){$('#library-nav'+suffix).onclick=()=>{location.hash='library';view('library')};$('#discover-nav'+suffix).onclick=()=>{location.hash='observations';view('community');journalRoute()};$('#guide-nav'+suffix).onclick=()=>{location.hash=guideHash(kingdom,group);view('guide')};$('#community-nav'+suffix).onclick=()=>{location.hash='notebook';view('community');journalRoute()}}
-window.addEventListener('hashchange',()=>{const route=applyGuideRoute();view(route.view,!!route.guide);journalRoute();if(route.guide)revealGuideGroup()});
+for(const suffix of ['','-mobile']){$('#library-nav'+suffix).onclick=()=>{location.hash='library';view('library')};$('#discover-nav'+suffix).onclick=()=>{location.hash='observations';view('community');journalRoute()};$('#guide-nav'+suffix).onclick=()=>{const hash=guideHash(kingdom,group);if(location.hash===hash)view('guide');else location.hash=hash};$('#community-nav'+suffix).onclick=()=>{location.hash='notebook';view('community');journalRoute()}}
+window.addEventListener('hashchange',()=>{const route=applyGuideRoute(),restored=view(route.view,!!route.guide);journalRoute();if(route.guide)revealGuideGroup(!restored)});
 document.addEventListener('click',e=>{if(e.target.closest('[data-open-upload]'))$('#dialog').showModal();if(!e.target.closest('.locale-menu'))$('.locale-menu').open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('.locale-menu').open=false});
 async function load(reset=false){
@@ -201,7 +217,7 @@ async function loadReference(fresh=false){
  if(referenceBusy)return;const restoreFocus=document.activeElement===$('#reference-retry'),originView=document.body.dataset.view;referenceBusy=true;referenceError=false;renderReferenceNotice();
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
  try{
-  const options={signal:controller.signal,cache:fresh?'no-cache':'default'},responses=await Promise.all([fetch('./catalog.json?v=journal67',options),fetch('./species-names.json?v=journal67',options)]);
+  const options={signal:controller.signal,cache:fresh?'no-cache':'default'},responses=await Promise.all([fetch('./catalog.json?v=journal68',options),fetch('./species-names.json?v=journal68',options)]);
   if(responses.some(response=>!response.ok))throw Error('Reference data unavailable');
   const [nextCatalog,nextNames]=await Promise.all(responses.map(response=>response.json()));
   if(!Array.isArray(nextCatalog)||!nextCatalog.length||!nextNames||typeof nextNames!=='object'||Array.isArray(nextNames))throw Error('Invalid reference data');
@@ -210,6 +226,6 @@ async function loadReference(fresh=false){
  finally{
   clearTimeout(timer);referenceBusy=false;const focused=restoreFocus&&document.body.dataset.view===originView&&(document.activeElement===document.body||$('#reference-status').contains(document.activeElement));renderCatalog();hero();renderDiscovery();refreshLibrary();renderReferenceNotice();
   if(!referenceError&&routeFromHash(location.hash).guide)revealGuideGroup(false);
-  if(focused){const target=referenceError?$('#reference-retry'):document.body.dataset.view==='guide'?$('#search'):document.body.dataset.view==='library'?$('#library-query'):$('#discover-reference a')||$('#journal-discover');target?.focus({preventScroll:true})}
+  if(focused){const target=referenceError?$('#reference-retry'):document.body.dataset.view==='guide'?$('#guide-query'):document.body.dataset.view==='library'?$('#library-query'):$('#discover-reference a')||$('#journal-discover');target?.focus({preventScroll:true})}
  }
 }
