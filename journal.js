@@ -1,15 +1,15 @@
-import{groupIcon}from'./taxonomy.js?v=journal14';
-import{enablePageSwipe}from'./journal-swipe.js?v=journal14';
-import{routeFromHash,hashForMode}from'./journal-route.js?v=journal14';
-import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal14';
-import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal14';
-import{journalText}from'./journal-words.js?v=journal14';
-import{newPostUrl,parsePost,getPage}from'./github.js?v=journal14';
+import{groupIcon}from'./taxonomy.js?v=journal15';
+import{enablePageSwipe}from'./journal-swipe.js?v=journal15';
+import{routeFromHash,hashForMode}from'./journal-route.js?v=journal15';
+import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal15';
+import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal15';
+import{journalText}from'./journal-words.js?v=journal15';
+import{newPostUrl,parsePost,getPage}from'./github.js?v=journal15';
 const $=s=>document.querySelector(s),html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const categoryFor={flowering:'Plants',conifers:'Plants',ferns:'Plants',mosses:'Plants',mammals:'Mammals',reptiles:'Reptiles',birds:'Birds',amphibians:'Amphibians',fish:'Fish',insects:'Insects',arachnids:'Other',molluscs:'Other',fungi:'Fungi'};
 let config,profile=readProfile(),records=[],spread=0,mode='mine',filter='all',editing=null,channel=null,channelPosts=[],channelPage=1,channelMore=false,channelBusy=false,channelEpoch=0,channelReturn='mine',viewedRecord=null;
 const photos=new Map();
-let previewEpoch=0,publishingRecord=null,statusTimer=null,channelFilter='all',channelError=false;
+let previewEpoch=0,publishingRecord=null,statusTimer=null,channelFilter='all',channelError=false,publicSequence=[],publicIndex=0,publicReturnHash='',publicSource='';
 const text=key=>journalText(config.locale(),key),owner=()=>profile.anonymous?text('anonymousName'):profile.nickname||text('untitled');
 function photo(entry){if(!photos.has(entry.id))photos.set(entry.id,URL.createObjectURL(entry.photo));return photos.get(entry.id)}
 function status(key,kind='note'){clearTimeout(statusTimer);const box=$('#journal-status');box.dataset.kind=kind;box.dataset.messageKey=key;box.textContent=key?text(key):'';if(kind==='success')statusTimer=setTimeout(()=>{box.textContent='';delete box.dataset.kind;delete box.dataset.messageKey},6000)}
@@ -34,7 +34,7 @@ export function initJournal(options){
  $('#upload').onsubmit=saveObservation;
  $('#record-photo').onchange=updateRecordPreview;
  $('#dialog').addEventListener('close',clearRecordPreview);
- document.addEventListener('click',event=>{if(!event.target.closest('.book-tools'))$('.storage-disclosure[open]')?.removeAttribute('open');const publicPhoto=event.target.closest('[data-public-photo]');if(publicPhoto){const post=[...channelPosts,...config.publicPosts()].find(p=>p.id===Number(publicPhoto.dataset.publicPhoto));if(post)openPublicPhoto(post)}const target=event.target.closest('[data-open-upload],#open');if(target)openRecord();const visit=event.target.closest('a[href^="#channel/"]');if(visit){event.preventDefault();location.hash=visit.getAttribute('href')}});
+ document.addEventListener('click',event=>{if(!event.target.closest('.book-tools'))$('.storage-disclosure[open]')?.removeAttribute('open');const publicPhoto=event.target.closest('[data-public-photo]');if(publicPhoto){const source=publicPhoto.closest('.channel-grid')?channelPosts:config.visiblePosts(),post=source.find(p=>p.id===Number(publicPhoto.dataset.publicPhoto));if(post)openPublicPhoto(post,publicPhoto)}const target=event.target.closest('[data-open-upload],#open');if(target)openRecord();const visit=event.target.closest('a[href^="#channel/"]');if(visit){event.preventDefault();location.hash=visit.getAttribute('href')}});
  enablePageSwipe($('#notebook-content'),'.book-spread',step=>{const count=records.filter(p=>filter==='all'||p.group===filter).length,pages=Math.ceil(count/(matchMedia('(max-width:600px)').matches?1:2)),next=spread+step;if(next>=0&&next<pages){spread=next;renderBook()}});
  document.addEventListener('keydown',event=>{const disclosure=$('.storage-disclosure[open]');if(event.key==='Escape'&&disclosure&&!document.querySelector('dialog[open]')){event.preventDefault();disclosure.removeAttribute('open');disclosure.querySelector('summary').focus({preventScroll:true})}});
  matchMedia('(max-width:600px)').addEventListener('change',()=>{spread=0;renderBook()});refreshJournal();loadRecords();
@@ -46,7 +46,7 @@ export function refreshJournal(){
  $('#upload-heading').textContent=text(editing?'edit':'add');$('#profile-close').setAttribute('aria-label',config.tr('Close'));
  $('#record-location').placeholder=text('locationHint');$('#record-photo').setAttribute('aria-label',text('choosePhoto'));$('#journal-restore').setAttribute('aria-label',text('import'));if($('#profile-dialog').open)previewIdentity();
  document.querySelectorAll('[data-mode]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.mode===mode);b.classList.toggle('selected',b.dataset.mode===mode)});
- renderBook();renderFollowing();if(channel)renderChannel();if(viewedRecord)renderRecordPhoto();if(publishingRecord&&$('#publish-dialog')?.open)renderPublish();
+ renderBook();renderFollowing();if(channel)renderChannel();if(viewedRecord)renderRecordPhoto();if($('#public-viewer')?.open)renderPublicPhoto();if(publishingRecord&&$('#publish-dialog')?.open)renderPublish();
 }
 function openProfile(){$('#profile-nickname').value=profile.nickname;$('#profile-anonymous').checked=profile.anonymous;previewIdentity();$('#profile-dialog').showModal();$('.profile-content').scrollTop=0}
 function previewIdentity(){const nickname=cleanNickname($('#profile-nickname').value),anonymous=$('#profile-anonymous').checked,name=anonymous?text('anonymousName'):nickname||text('untitled');$('#identity-preview-name').textContent=name;$('#identity-preview-avatar').innerHTML=anonymous||!nickname?'<svg class="ui-icon"><use href="#i-leaf"/></svg>':html(Array.from(nickname)[0]);$('.identity-preview').classList.toggle('is-anonymous',anonymous);$('#profile-error').textContent='';$('#profile-nickname').removeAttribute('aria-invalid')}
@@ -178,8 +178,29 @@ function renderRecordPhoto(){
  $('#record-viewer-close').onclick=()=>$('#record-viewer').close();$('#record-viewer-prev').onclick=()=>moveRecordPhoto(-1);$('#record-viewer-next').onclick=()=>moveRecordPhoto(1);
 }
 
-function openPublicPhoto(post){
- let dialog=$('#public-viewer');if(!dialog){dialog=document.createElement('dialog');dialog.id='public-viewer';dialog.className='record-viewer';dialog.setAttribute('aria-labelledby','public-viewer-title');document.body.append(dialog)}
- dialog.innerHTML=`<header class="record-viewer-bar"><span>${html(text('record'))}</span><button id="public-viewer-close" class="icon-close" aria-label="${html(config.tr('Close'))}">×</button></header><div class="record-viewer-layout"><div class="record-viewer-image"><img src="${html(post.image)}" alt="${html(post.title)}"></div><section class="record-viewer-notes"><div class="viewer-observer">${authorLink(post)}</div><span class="eyebrow taxonomy-heading"><svg class="ui-icon" aria-hidden="true"><use href="#i-${groupIcon(post.group||post.category)}"/></svg>${html(config.groupLabel(post.group||post.category))}</span><h2 id="public-viewer-title">${html(post.title)}</h2><p class="handwritten-note">${html(post.description)}</p><a class="secondary" href="${post.url}" target="_blank" rel="noopener">${html(config.tr('Show comments'))} ↗</a></section></div>`;
- $('#public-viewer-close').onclick=()=>dialog.close();dialog.querySelector('a[href^="#channel/"]')?.addEventListener('click',()=>dialog.close());dialog.showModal();
+function openPublicPhoto(post,origin){
+ publicSource=origin.closest('.channel-grid')?'#channel-head':'#feed';publicReturnHash=location.hash;
+ const known=publicSource==='#channel-head'?channelPosts:config.visiblePosts(),ids=[...document.querySelectorAll(publicSource+' [data-public-photo]')].map(button=>Number(button.dataset.publicPhoto));
+ publicSequence=[...new Set(ids)].map(id=>known.find(p=>p.id===id)).filter(Boolean);publicIndex=publicSequence.findIndex(p=>p.id===post.id);
+ if(publicIndex<0){publicSequence=[post];publicIndex=0}
+ let dialog=$('#public-viewer');
+ if(!dialog){
+  dialog=document.createElement('dialog');dialog.id='public-viewer';dialog.className='record-viewer';dialog.tabIndex=-1;dialog.setAttribute('aria-labelledby','public-viewer-title');document.body.append(dialog);
+  enablePageSwipe(dialog,'.record-viewer-image',movePublicPhoto);
+  dialog.addEventListener('keydown',event=>{if(!event.altKey&&!event.ctrlKey&&!event.metaKey&&(event.key==='ArrowRight'||event.key==='ArrowLeft')){event.preventDefault();movePublicPhoto((event.key==='ArrowLeft')!==(document.documentElement.dir==='rtl')?-1:1)}});
+  dialog.addEventListener('close',()=>{const id=publicSequence[publicIndex]?.id;if(location.hash===publicReturnHash)document.querySelector(publicSource+' [data-public-photo="'+id+'"]')?.focus();publicSequence=[];publicIndex=0});
+ }
+ renderPublicPhoto();dialog.showModal();
+}
+function movePublicPhoto(step){
+ const next=publicIndex+step;if(next<0||next>=publicSequence.length)return;
+ const focusedId=document.activeElement?.id;publicIndex=next;renderPublicPhoto();
+ const target=focusedId?document.getElementById(focusedId):null;(target&&!target.disabled?target:$('#public-viewer')).focus({preventScroll:true});
+}
+function renderPublicPhoto(){
+ const post=publicSequence[publicIndex],dialog=$('#public-viewer');if(!post||!dialog)return;
+ const number=n=>new Intl.NumberFormat(config.locale()).format(n),rtl=document.documentElement.dir==='rtl';
+ dialog.innerHTML=`<header class="record-viewer-bar"><span>${html(text('record'))}</span><button id="public-viewer-close" class="icon-close" aria-label="${html(config.tr('Close'))}">×</button></header><div class="record-viewer-layout"><div class="record-viewer-image"><img src="${html(post.image)}" alt="${html(post.title)}"></div><section class="record-viewer-notes"><div class="viewer-observer">${authorLink(post)}</div><span class="eyebrow taxonomy-heading"><svg class="ui-icon" aria-hidden="true"><use href="#i-${groupIcon(post.group||post.category)}"/></svg>${html(config.groupLabel(post.group||post.category))}</span><h2 id="public-viewer-title">${html(post.title)}</h2><p class="handwritten-note">${html(post.description)}</p><a class="secondary" href="${post.url}" target="_blank" rel="noopener">${html(config.tr('Show comments'))} ↗</a></section></div><nav class="viewer-page-nav" aria-label="${html(text('record'))}"><button id="public-viewer-prev" aria-label="${html(text('previous'))}" ${publicIndex===0?'disabled':''}>${rtl?'→':'←'}</button><span role="status" aria-live="polite">${number(publicIndex+1)} / ${number(publicSequence.length)}</span><button id="public-viewer-next" aria-label="${html(text('next'))}" ${publicIndex===publicSequence.length-1?'disabled':''}>${rtl?'←':'→'}</button></nav>`;
+ $('#public-viewer-close').onclick=()=>dialog.close();$('#public-viewer-prev').onclick=()=>movePublicPhoto(-1);$('#public-viewer-next').onclick=()=>movePublicPhoto(1);
+ dialog.querySelector('a[href^="#channel/"]')?.addEventListener('click',()=>dialog.close());
 }

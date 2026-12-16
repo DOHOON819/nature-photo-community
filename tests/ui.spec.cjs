@@ -21,7 +21,7 @@ let browser;
   const url='http://127.0.0.1:'+server.address().port;
   browser=await chromium.launch({headless:true,executablePath:process.env.NATURE_BROWSER});
   const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
-  const errors=[];let mode='posts',commentMode='normal',channelGallery=false,channelFail=false,requests=0,writes=0;const commentPages=[];
+  const errors=[];let mode='posts',commentMode='normal',channelGallery=false,channelFail=false,followTitle='지난 숲의 기록',requests=0,writes=0;const commentPages=[];
   await context.route('https://api.github.com/**',async route=>{
     requests++;
     if(route.request().method()!=='GET'){writes++;return route.abort()}
@@ -41,7 +41,7 @@ let browser;
       if(query.get('page')==='2'&&channelFail)return route.fulfill({status:503,body:'unavailable'});
       return route.fulfill({json:query.get('page')==='1'?[record(8,'ferns','지난 숲의 기록'),record(9,'flowering','꽃의 기록')]:[record(8,'ferns','지난 숲의 기록'),record(10,'ferns','새 고사리 기록'),record(11,'insects','곤충 기록')],headers:query.get('page')==='1'?{'access-control-expose-headers':'link',link:'<https://api.github.com/repos/DOHOON819/nature-photo-community/issues?page=2>; rel="next"'}:{}});
     }
-    const channelPosts=new URL(route.request().url()).searchParams.has('creator')?[{...posts[0],number:8,user:{login:new URL(route.request().url()).searchParams.get('creator')},title:'지난 숲의 기록',created_at:'2026-10-01T12:00:00Z'}]:posts;return route.fulfill({json:mode==='empty'?[]:channelPosts});
+    const channelPosts=new URL(route.request().url()).searchParams.has('creator')?[{...posts[0],number:8,user:{login:new URL(route.request().url()).searchParams.get('creator')},title:followTitle,created_at:'2026-10-01T12:00:00Z'}]:posts;return route.fulfill({json:mode==='empty'?[]:channelPosts});
   });
   await context.route('https://github.com/user-attachments/**',route=>route.fulfill({contentType:'image/jpeg',body:fs.readFileSync(path.join(root,'assets/species/82574.jpg'))}));
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
@@ -129,7 +129,7 @@ let browser;
   await page.setViewportSize({width:390,height:844});
 
   await page.screenshot({path:path.join(output,'community-mobile.png')});
-  await page.locator('#feed .public-photo').click();await page.waitForSelector('#public-viewer[open]');assert.match(await page.locator('#public-viewer-title').textContent(),/고사리/);await page.keyboard.press('Escape');
+  await page.locator('#feed .public-photo').click();await page.waitForSelector('#public-viewer[open]');assert.match(await page.locator('#public-viewer-title').textContent(),/고사리/);assert.equal(await page.locator('#public-viewer-prev').isDisabled(),true);assert.equal(await page.locator('#public-viewer-next').isDisabled(),true);await page.keyboard.press('Escape');
   channelGallery=true;await page.locator('#feed .observer-link').click();await page.waitForFunction(()=>document.querySelectorAll('.channel-entry').length===2);assert.match(new URL(page.url()).hash,/#channel\/nature-test/);
   await page.locator('#channel-follow').click();assert.equal(await page.locator('#channel-follow').getAttribute('aria-pressed'),'true');
   await page.locator('[data-channel-group="flowering"]').click();assert.equal(await page.locator('.channel-entry').count(),1);assert.equal(await page.locator('.channel-entry h3').textContent(),'꽃의 기록');assert.equal(await page.locator('.channel-entry-top>span:last-child').textContent(),'02');
@@ -137,8 +137,31 @@ let browser;
   await page.locator('[data-channel-group="ferns"]').click();channelFail=true;await page.locator('#channel-more').click();await page.waitForFunction(()=>document.querySelector('#channel-more').textContent==='再試行');assert.equal(await page.locator('.channel-entry').count(),1);
   await page.locator('#lang').selectOption('ko',{force:true});assert.match(await page.locator('#channel-state').textContent(),/불러오지/);assert.equal(await page.locator('#channel-more').textContent(),'다시 시도');
   channelFail=false;await page.locator('#channel-more').click();await page.waitForFunction(()=>document.querySelectorAll('.channel-entry').length===2);assert.equal(await page.locator('#channel-more').isVisible(),false);assert.equal(await page.locator('[data-channel-group="ferns"]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('[data-channel-group="ferns"] small').textContent(),'02');
-  await page.locator('.channel-entry .public-photo').last().click();assert.equal(await page.locator('#public-viewer-title').textContent(),'새 고사리 기록');await page.keyboard.press('Escape');
+  await page.locator('.channel-entry .public-photo').last().click();assert.equal(await page.locator('#public-viewer-title').textContent(),'새 고사리 기록');assert.equal(await page.locator('#public-viewer .viewer-page-nav span').textContent(),'2 / 2');assert.equal(await page.locator('#public-viewer-next').isDisabled(),true);
+  await page.keyboard.press('ArrowLeft');assert.equal(await page.locator('#public-viewer-title').textContent(),'지난 숲의 기록');assert.equal(await page.locator('#public-viewer-prev').isDisabled(),true);await page.keyboard.press('ArrowLeft');assert.equal(await page.locator('#public-viewer-title').textContent(),'지난 숲의 기록');
+  await page.locator('#public-viewer-next').click();assert.equal(await page.locator('#public-viewer-title').textContent(),'새 고사리 기록');await page.keyboard.press('Escape');await page.waitForFunction(()=>document.activeElement.dataset.publicPhoto==='10');
   await page.locator('[data-channel-group="all"]').click();assert.equal(await page.locator('.channel-entry').count(),4);
+  await page.locator('.channel-entry .public-photo').first().click();
+  for(const width of [320,390,1024]){
+    await page.setViewportSize({width,height:800});
+    for(const locale of locales){await page.locator('#lang').selectOption(locale,{force:true});const layout=await page.locator('#public-viewer').evaluate(e=>{const body=e.querySelector('.record-viewer-layout'),next=e.querySelector('#public-viewer-next').getBoundingClientRect();return {overflow:e.scrollWidth>e.clientWidth+1||body.scrollWidth>body.clientWidth+1,visible:next.bottom<=innerHeight&&next.top>=0}});assert.equal(layout.overflow,false,'public viewer overflow '+width+' '+locale);assert.equal(layout.visible,true,'public navigation visible '+width+' '+locale)}
+    await page.locator('#lang').selectOption('ko',{force:true});await page.screenshot({path:path.join(output,'public-viewer-'+width+'.png')});
+  }
+  await page.setViewportSize({width:390,height:844});
+  const publicTouch=await context.newCDPSession(page);await publicTouch.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+  async function swipePublic(dx,dy=0,two=false){
+    await page.locator('#public-viewer .record-viewer-layout').evaluate(e=>e.scrollTop=0);
+    const box=await page.locator('#public-viewer .record-viewer-image').boundingBox(),x=box.x+box.width/2,y=box.y+Math.min(box.height/2,140),points=t=>[{x:x+dx*t,y:y+dy*t,id:1},...(two?[{x:x+dx*t+20,y:y+dy*t+20,id:2}]:[])];
+    await publicTouch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points(0)});for(const t of [.2,.4,.6,.8,1])await publicTouch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:points(t)});await publicTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(120);
+  }
+  await swipePublic(-110);assert.equal(await page.locator('#public-viewer-title').textContent(),'꽃의 기록');
+  await swipePublic(110);assert.equal(await page.locator('#public-viewer-title').textContent(),'지난 숲의 기록');
+  await swipePublic(10,-110);assert.equal(await page.locator('#public-viewer-title').textContent(),'지난 숲의 기록');
+  await swipePublic(-100,0,true);assert.equal(await page.locator('#public-viewer-title').textContent(),'지난 숲의 기록');
+  await page.locator('#lang').selectOption('ar',{force:true});await swipePublic(110);assert.equal(await page.locator('#public-viewer-title').textContent(),'꽃의 기록');await page.keyboard.press('ArrowLeft');assert.equal(await page.locator('#public-viewer-title').textContent(),'새 고사리 기록');await page.locator('#lang').selectOption('ko',{force:true});
+  await publicTouch.send('Emulation.setTouchEmulationEnabled',{enabled:false});await publicTouch.detach();
+  await page.locator('#public-viewer-next').click();assert.equal(await page.locator('#public-viewer-title').textContent(),'곤충 기록');assert.equal(await page.locator('#public-viewer-next').isDisabled(),true);await page.keyboard.press('Escape');await page.waitForFunction(()=>document.activeElement.dataset.publicPhoto==='11');
+
   for(const width of [320,390,1024]){
     await page.setViewportSize({width,height:844});
     for(const locale of locales){await page.locator('#lang').selectOption(locale,{force:true});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'channel overflow '+width+' '+locale)}
@@ -149,7 +172,7 @@ let browser;
   await page.setViewportSize({width:390,height:844});await page.locator('[data-channel-group="insects"]').click();await page.screenshot({path:path.join(output,'channel-mobile.png')});channelGallery=false;
 
   await page.locator('#channel-back').click();assert.equal(new URL(page.url()).hash,'#observations');await page.reload();await page.waitForSelector('.card');assert.equal(await page.locator('#journal-discover').getAttribute('aria-selected'),'true');
-  await page.locator('#journal-following').click();await page.reload();await page.waitForSelector('.card');assert.equal(await page.locator('#journal-following').getAttribute('aria-selected'),'true');assert.equal(await page.locator('#feed .post-heading h2').textContent(),'지난 숲의 기록');await page.screenshot({path:path.join(output,'following-mobile.png')});
+  await page.locator('#journal-following').click();await page.reload();await page.waitForSelector('.card');assert.equal(await page.locator('#journal-following').getAttribute('aria-selected'),'true');assert.equal(await page.locator('#feed .post-heading h2').textContent(),'지난 숲의 기록');await page.screenshot({path:path.join(output,'following-mobile.png')});followTitle='수정한 숲의 기록';await page.reload();await page.waitForSelector('#feed .public-photo');await page.locator('#feed .public-photo').click();assert.equal(await page.locator('#public-viewer-title').textContent(),'수정한 숲의 기록');assert.equal(await page.locator('#public-viewer-next').isDisabled(),true);await page.keyboard.press('Escape');followTitle='지난 숲의 기록';
   await page.goBack();assert.equal(new URL(page.url()).hash,'#observations');await page.goForward();assert.equal(new URL(page.url()).hash,'#following');
   await page.locator('#journal-discover').click();
 

@@ -1,11 +1,11 @@
-import{groupIcon}from'./taxonomy.js?v=journal14';
-import{FollowingFeed}from'./following-feed.js?v=journal14';
-import{readFollowing,validLogin}from'./identity.js?v=journal14';
-import{journalText}from'./journal-words.js?v=journal14';
-import{initJournal,refreshJournal,authorLink,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal14';
-import{localizedName,photographer}from'./names.js?v=journal14';
-import{languages,ko,dictionaries}from'./languages.js?v=journal14';
-import{parsePost,newPostUrl,getPage}from'./github.js?v=journal14';
+import{groupIcon}from'./taxonomy.js?v=journal15';
+import{FollowingFeed}from'./following-feed.js?v=journal15';
+import{readFollowing,validLogin}from'./identity.js?v=journal15';
+import{journalText}from'./journal-words.js?v=journal15';
+import{initJournal,refreshJournal,authorLink,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal15';
+import{localizedName,photographer}from'./names.js?v=journal15';
+import{languages,ko,dictionaries}from'./languages.js?v=journal15';
+import{parsePost,newPostUrl,getPage}from'./github.js?v=journal15';
 const $=s=>document.querySelector(s),escape=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=id=>'<svg class="ui-icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const groupDefs=[['flowering','Plants','Flowering plants'],['conifers','Plants','Gymnosperms'],['ferns','Plants','Ferns'],['mosses','Plants','Mosses'],['mammals','Animals','Mammals'],['reptiles','Animals','Reptiles'],['birds','Animals','Birds'],['amphibians','Animals','Amphibians'],['fish','Animals','Fish'],['insects','Animals','Insects'],['arachnids','Animals','Arachnids'],['molluscs','Animals','Molluscs'],['fungi','Fungi','Fungi']];
@@ -84,7 +84,7 @@ function refreshVisibleComments(){
 }
 let lastRefresh=0;window.addEventListener('focus',()=>{if(loadedCommunity&&Date.now()-lastRefresh>60000){lastRefresh=Date.now();if(isFollowing())loadFollowing(true);else load(true)}refreshVisibleComments()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshVisibleComments()});
-initJournal({locale:()=>locale,tr,groupLabel,renderFeed:render,publicPosts:()=>[...posts,...followingFeed.snapshot().items],syncFollowing,showCommunity:(scroll=true)=>view('community',scroll)});language(locale);view(location.hash==='#guide'?'guide':'community',false);journalRoute();try{const [r,n]=await Promise.all([fetch('./catalog.json?v=journal14'),fetch('./species-names.json?v=journal14')]);if(!r.ok||!n.ok)throw Error();catalog=await r.json();speciesNames=await n.json();renderCatalog();hero()}catch{$('#catalog-status').hidden=false;$('#catalog-status').textContent=tr('Could not load photos.')}
+initJournal({locale:()=>locale,tr,groupLabel,renderFeed:render,publicPosts:()=>[...posts,...followingFeed.snapshot().items],visiblePosts:()=>isFollowing()?followingFeed.snapshot().items:posts,syncFollowing,showCommunity:(scroll=true)=>view('community',scroll)});language(locale);view(location.hash==='#guide'?'guide':'community',false);journalRoute();try{const [r,n]=await Promise.all([fetch('./catalog.json?v=journal15'),fetch('./species-names.json?v=journal15')]);if(!r.ok||!n.ok)throw Error();catalog=await r.json();speciesNames=await n.json();renderCatalog();hero()}catch{$('#catalog-status').hidden=false;$('#catalog-status').textContent=tr('Could not load photos.')}
 
 function syncFollowing(){const changed=followingFeed.sync(readFollowing()),state=followingFeed.snapshot();if(changed&&state.busy)followingSyncPending=true;if(isFollowing()&&(changed||state.unloaded)&&!state.busy)loadFollowing();else render()}
 async function loadFollowing(refresh=false){const pending=refresh?followingFeed.refresh():followingFeed.load();render();await pending;refreshJournal();render();if(followingSyncPending){followingSyncPending=false;if(isFollowing())loadFollowing()}}
