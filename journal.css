@@ -1056,7 +1056,7 @@ body[data-photo-layout=grid] .channel-actions>.channel-comments{min-height:44px;
 .channel-placeholder-photo{display:grid;place-items:center;min-width:0;height:230px;border:6px solid #fffcf1;outline:1px solid #d2c7a7;background:#e6e0cc;color:#a2a789}
 .channel-placeholder-photo>.ui-icon{width:34px;height:34px;stroke-width:1.2}
 .channel-placeholder-rule{display:block;width:72%;height:8px;flex:none;border-radius:2px;background:#ded7bf}
-.channel-placeholder-rule:first-child{width:38%;margin:5px 0}
+.channel-placeholder-photo+.channel-placeholder-rule{width:38%;margin:5px 0}
 .channel-placeholder-rule.short{width:44%;margin-bottom:7px}
 body[data-photo-layout=grid] .channel-placeholder-photo{height:auto;aspect-ratio:1}
 @media(max-width:900px){.channel-placeholder:nth-child(n+3){display:none}}
@@ -1380,4 +1380,12 @@ dialog:modal{position:fixed;top:var(--app-safe-top);left:env(safe-area-inset-lef
 @media(max-width:600px){
  .has-records .book-running-title{display:none}
  .has-records .book-ribbon{height:22px;width:14px;inset-inline-end:38px}
+}
+
+/* Channel cards lead with the photograph, then its specimen label. */
+.channel-entry>.channel-entry-top{margin:16px 0 0}
+body[data-photo-layout=grid] .channel-entry>.channel-entry-top{margin:10px 0 0}
+@media(max-width:600px){
+ .channel-entry>.channel-entry-top{margin-top:12px}
+ body[data-photo-layout=grid] .channel-entry>.channel-entry-top{margin-top:8px}
 }
