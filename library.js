@@ -1,9 +1,9 @@
-import{discoveryText}from'./discovery-words.js?v=journal61';
-import{createLibraryDayFormatter}from'./library-dates.js?v=journal61';
-import{groupIcon,groupDefs}from'./taxonomy.js?v=journal61';
-import{classifyPost,publicTaxonFilter,filterPublicPosts}from'./public-filter.js?v=journal61';
-import{libraryText}from'./library-words.js?v=journal61';
-import{libraryKey,librarySelection,readLibrary,writeLibrary}from'./library-store.js?v=journal61';
+import{discoveryText}from'./discovery-words.js?v=journal62';
+import{createLibraryDayFormatter}from'./library-dates.js?v=journal62';
+import{groupIcon,groupDefs}from'./taxonomy.js?v=journal62';
+import{classifyPost,publicTaxonFilter,filterPublicPosts}from'./public-filter.js?v=journal62';
+import{libraryText}from'./library-words.js?v=journal62';
+import{libraryKey,librarySelection,readLibrary,writeLibrary}from'./library-store.js?v=journal62';
 const $=s=>document.querySelector(s),escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=id=>'<svg class="ui-icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 let config,ready,mode='recent',query='',kind='all',category='all',limit=30,queue=Promise.resolve(),toastTimer;

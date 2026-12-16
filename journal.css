@@ -873,3 +873,11 @@ body[data-photo-layout=grid] #feed .feed-comment-preview,.channel-comments{color
 .photo-recovery>button .ui-icon{width:17px;height:17px;flex:none}
 .photo-recovery[aria-busy=true]>button{opacity:.65;cursor:wait}
 .photo-recovery>button:focus-visible{outline-color:#e0e9be;outline-offset:4px}
+
+/* List cards carry the same dated field label as the open observation. */
+#feed .observation-facts,.channel-entry .observation-facts{margin:14px 0 18px;padding:4px 12px;background:#f4efdf;border:1px solid #dcd3b9;border-radius:3px}
+#feed .observation-facts>div,.channel-entry .observation-facts>div{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 14px;padding:8px 0}
+#feed .observation-facts>div:first-child,.channel-entry .observation-facts>div:first-child{border-top:0}
+#feed .observation-facts dt,.channel-entry .observation-facts dt{font-size:11px;color:#74694f}
+#feed .observation-facts dd,.channel-entry .observation-facts dd{font-size:13px;color:#4f543c}
+body[data-photo-layout=grid] #feed .observation-facts,body[data-photo-layout=grid] .channel-entry .observation-facts{display:none}
