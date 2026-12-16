@@ -1,14 +1,14 @@
-import{libraryText}from'./library-words.js?v=journal46';
-import{likeButton,remember,focusLibrary,refreshLibrary,captureLibraryOrigin,restoreLibraryOrigin}from'./library.js?v=journal46';
-import{photoLayoutText}from'./discovery-words.js?v=journal46';
-import{latestObserverPhotos}from'./following-feed.js?v=journal46';
-import{groupIcon}from'./taxonomy.js?v=journal46';
-import{enablePageSwipe}from'./journal-swipe.js?v=journal46';
-import{routeFromHash,hashForMode}from'./journal-route.js?v=journal46';
-import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal46';
-import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal46';
-import{journalText}from'./journal-words.js?v=journal46';
-import{newPostUrl,parsePost,getPage}from'./github.js?v=journal46';
+import{libraryText}from'./library-words.js?v=journal47';
+import{likeButton,remember,focusLibrary,refreshLibrary,captureLibraryOrigin,restoreLibraryOrigin}from'./library.js?v=journal47';
+import{photoLayoutText}from'./discovery-words.js?v=journal47';
+import{latestObserverPhotos}from'./following-feed.js?v=journal47';
+import{groupIcon}from'./taxonomy.js?v=journal47';
+import{enablePageSwipe}from'./journal-swipe.js?v=journal47';
+import{routeFromHash,hashForMode}from'./journal-route.js?v=journal47';
+import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal47';
+import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal47';
+import{journalText}from'./journal-words.js?v=journal47';
+import{newPostUrl,parsePost,getPage}from'./github.js?v=journal47';
 const $=s=>document.querySelector(s),html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const categoryFor={flowering:'Plants',conifers:'Plants',ferns:'Plants',mosses:'Plants',mammals:'Mammals',reptiles:'Reptiles',birds:'Birds',amphibians:'Amphibians',fish:'Fish',insects:'Insects',arachnids:'Other',molluscs:'Other',fungi:'Fungi'};
 let config,profile=readProfile(),records=[],spread=0,bookAnchor=0,bookQuery='',mode='discover',filter='all',editing=null,channel=null,channelPosts=[],channelPage=1,channelMore=false,channelBusy=false,channelEpoch=0,channelReturn='mine',viewedRecord=null;
@@ -230,7 +230,7 @@ function restoreChannelOrigin(mark){
   if(anchor){align();const region=card?$('#feed'):$('#following-shelf');observer=new ResizeObserver(align);observer.observe(region);changes=new MutationObserver(align);changes.observe(region,{childList:true});timer=setTimeout(stop,1000)}else{scrollTo({top:mark.postId||mark.cover?0:mark.scroll,behavior:'instant'});stop()}
  }));
 }
-function setMode(next){const returning=!!channel&&(next===channelReturn||(channelReturn==='library'&&document.body.dataset.view==='library'))?channelOrigin:null;const changed=mode!==next||channel!==null;mode=next;document.body.dataset.journal=mode;channel=null;channelEpoch++;$('#channel-head').hidden=true;$('#notebook-content').hidden=mode!=='mine';$('#journal-search').hidden=mode!=='mine'||!records.length;$('#feed').hidden=mode==='mine';$('#more-posts').hidden=mode==='mine';$('#following-shelf').hidden=mode!=='following';document.querySelectorAll('[data-mode]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.mode===mode);b.classList.toggle('selected',b.dataset.mode===mode)});if(changed)status('');syncJournalNavigation();renderFollowing();if(mode==='following')config.syncFollowing();config.renderFeed();if(returning){if(returning.libraryHash)restoreLibraryOrigin(returning);else restoreChannelOrigin(returning)}}
+function setMode(next){const returning=!!channel&&(next===channelReturn||(channelReturn==='library'&&document.body.dataset.view==='library'))?channelOrigin:null;const changed=mode!==next||channel!==null;if(changed&&!channel)config.rememberFeed();mode=next;document.body.dataset.journal=mode;channel=null;channelEpoch++;$('#channel-head').hidden=true;$('#notebook-content').hidden=mode!=='mine';$('#journal-search').hidden=mode!=='mine'||!records.length;$('#feed').hidden=mode==='mine';$('#more-posts').hidden=mode==='mine';$('#following-shelf').hidden=mode!=='following';document.querySelectorAll('[data-mode]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.mode===mode);b.classList.toggle('selected',b.dataset.mode===mode)});if(changed)status('');syncJournalNavigation();renderFollowing();if(mode==='following')config.syncFollowing();config.renderFeed();if(returning){if(returning.libraryHash)restoreLibraryOrigin(returning);else restoreChannelOrigin(returning)}config.finishFeedNavigation(next,!returning,changed)}
 export function renderFollowing(){
  const list=readFollowing(),covers=latestObserverPhotos(config.publicPosts()),scroll=$('.channel-shelf')?.scrollLeft||0,focused=$('#following-shelf').contains(document.activeElement)?document.activeElement.closest('[data-observer-cover]')?.dataset.observerCover:null;
  $('#following-shelf').innerHTML=list.length?`<div class="following-heading"><span>${html(text('following'))}</span><span>${list.length}</span></div><div class="channel-shelf">${list.map(login=>{const post=covers.get(login),name=post?.nickname||login;return`<a href="#channel/${login}" class="channel-chip" data-observer-cover="${login}" aria-label="${html(text('openChannel')+': '+name)}"><span class="subscription-cover"><span class="subscription-imprint">${html(text('volume'))}</span><span class="subscription-photo"><svg class="ui-icon" aria-hidden="true"><use href="#i-leaf"/></svg>${post?`<img src="${html(post.image)}" alt="" loading="lazy" data-cover-post="${post.id}">`:''}</span><span class="subscription-classification"><svg class="ui-icon" aria-hidden="true"><use href="#i-${post?groupIcon(post.group||post.category):'leaf'}"/></svg><span>${html(post?config.groupLabel(post.group||post.category):text('channel'))}</span></span></span><strong>${html(name)}</strong><small>@${html(login)}</small>${post?`<span class="subscription-latest">${html(post.title)}</span>`:''}</a>`}).join('')}</div>`:`<div class="following-empty"><span class="empty-following-mark" aria-hidden="true"><svg class="ui-icon"><use href="#i-photos"/></svg></span><h3>${html(text('noFollowing'))}</h3><p>${html(text('followingHint'))}</p><button class="secondary" id="find-observers">${html(text('discover'))} →</button></div>`;
