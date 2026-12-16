@@ -21,7 +21,7 @@ let browser;
   const url='http://127.0.0.1:'+server.address().port;
   browser=await chromium.launch({headless:true,executablePath:process.env.NATURE_BROWSER});
   const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
-  const errors=[];let mode='posts',commentMode='normal',requests=0,writes=0;const commentPages=[];
+  const errors=[];let mode='posts',commentMode='normal',channelGallery=false,channelFail=false,requests=0,writes=0;const commentPages=[];
   await context.route('https://api.github.com/**',async route=>{
     requests++;
     if(route.request().method()!=='GET'){writes++;return route.abort()}
@@ -35,6 +35,12 @@ let browser;
       return route.fulfill({json:commentPage===1?first:[first[1],{id:103,user:{login:'nature-observer-with-a-long-name-123456'},created_at:'2026-12-03T12:00:00Z',body:'잎 뒷면도 관찰해 보고 싶어요.'}],headers:commentPage===1?{'access-control-expose-headers':'link',link:'<https://api.github.com/repos/DOHOON819/nature-photo-community/issues/7/comments?page=2>; rel="next"'}:{}});
     }
     const posts=[{number:7,title:'고사리 관찰',user:{login:'nature-test'},body:'<!-- nature-photo:Plants -->\n<!-- nature-group:ferns -->\n<!-- description:start -->직접 관찰한 잎입니다.<!-- description:end -->\n![fern](https://github.com/user-attachments/assets/mock-fern)'}];
+    const query=new URL(route.request().url()).searchParams;
+    if(channelGallery&&query.has('creator')){
+      const record=(id,group,title)=>({...posts[0],number:id,user:{login:query.get('creator')},title,body:posts[0].body.replace('nature-group:ferns','nature-group:'+group)});
+      if(query.get('page')==='2'&&channelFail)return route.fulfill({status:503,body:'unavailable'});
+      return route.fulfill({json:query.get('page')==='1'?[record(8,'ferns','지난 숲의 기록'),record(9,'flowering','꽃의 기록')]:[record(8,'ferns','지난 숲의 기록'),record(10,'ferns','새 고사리 기록'),record(11,'insects','곤충 기록')],headers:query.get('page')==='1'?{'access-control-expose-headers':'link',link:'<https://api.github.com/repos/DOHOON819/nature-photo-community/issues?page=2>; rel="next"'}:{}});
+    }
     const channelPosts=new URL(route.request().url()).searchParams.has('creator')?[{...posts[0],number:8,user:{login:new URL(route.request().url()).searchParams.get('creator')},title:'지난 숲의 기록',created_at:'2026-10-01T12:00:00Z'}]:posts;return route.fulfill({json:mode==='empty'?[]:channelPosts});
   });
   await context.route('https://github.com/user-attachments/**',route=>route.fulfill({contentType:'image/jpeg',body:fs.readFileSync(path.join(root,'assets/species/82574.jpg'))}));
@@ -124,9 +130,24 @@ let browser;
 
   await page.screenshot({path:path.join(output,'community-mobile.png')});
   await page.locator('#feed .public-photo').click();await page.waitForSelector('#public-viewer[open]');assert.match(await page.locator('#public-viewer-title').textContent(),/고사리/);await page.keyboard.press('Escape');
-  await page.locator('#feed .observer-link').click();await page.waitForSelector('#channel-follow');assert.match(new URL(page.url()).hash,/#channel\/nature-test/);
+  channelGallery=true;await page.locator('#feed .observer-link').click();await page.waitForFunction(()=>document.querySelectorAll('.channel-entry').length===2);assert.match(new URL(page.url()).hash,/#channel\/nature-test/);
   await page.locator('#channel-follow').click();assert.equal(await page.locator('#channel-follow').getAttribute('aria-pressed'),'true');
-  await page.screenshot({path:path.join(output,'channel-mobile.png')});
+  await page.locator('[data-channel-group="flowering"]').click();assert.equal(await page.locator('.channel-entry').count(),1);assert.equal(await page.locator('.channel-entry h3').textContent(),'꽃의 기록');assert.equal(await page.locator('.channel-entry-top>span:last-child').textContent(),'02');
+  await page.locator('#lang').selectOption('ja',{force:true});assert.equal(await page.locator('[data-channel-group="flowering"]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('.channel-entry').count(),1);
+  await page.locator('[data-channel-group="ferns"]').click();channelFail=true;await page.locator('#channel-more').click();await page.waitForFunction(()=>document.querySelector('#channel-more').textContent==='再試行');assert.equal(await page.locator('.channel-entry').count(),1);
+  await page.locator('#lang').selectOption('ko',{force:true});assert.match(await page.locator('#channel-state').textContent(),/불러오지/);assert.equal(await page.locator('#channel-more').textContent(),'다시 시도');
+  channelFail=false;await page.locator('#channel-more').click();await page.waitForFunction(()=>document.querySelectorAll('.channel-entry').length===2);assert.equal(await page.locator('#channel-more').isVisible(),false);assert.equal(await page.locator('[data-channel-group="ferns"]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('[data-channel-group="ferns"] small').textContent(),'02');
+  await page.locator('.channel-entry .public-photo').last().click();assert.equal(await page.locator('#public-viewer-title').textContent(),'새 고사리 기록');await page.keyboard.press('Escape');
+  await page.locator('[data-channel-group="all"]').click();assert.equal(await page.locator('.channel-entry').count(),4);
+  for(const width of [320,390,1024]){
+    await page.setViewportSize({width,height:844});
+    for(const locale of locales){await page.locator('#lang').selectOption(locale,{force:true});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'channel overflow '+width+' '+locale)}
+    await page.locator('#lang').selectOption('ko',{force:true});await page.evaluate(()=>scrollTo(0,0));
+    if(width<=390)assert.ok(await page.locator('.channel-entry .public-photo').first().evaluate(e=>e.getBoundingClientRect().top)<610,'channel photo visible near top');
+    await page.screenshot({path:path.join(output,'channel-'+width+'.png')});
+  }
+  await page.setViewportSize({width:390,height:844});await page.locator('[data-channel-group="insects"]').click();await page.screenshot({path:path.join(output,'channel-mobile.png')});channelGallery=false;
+
   await page.locator('#channel-back').click();assert.equal(new URL(page.url()).hash,'#observations');await page.reload();await page.waitForSelector('.card');assert.equal(await page.locator('#journal-discover').getAttribute('aria-selected'),'true');
   await page.locator('#journal-following').click();await page.reload();await page.waitForSelector('.card');assert.equal(await page.locator('#journal-following').getAttribute('aria-selected'),'true');assert.equal(await page.locator('#feed .post-heading h2').textContent(),'지난 숲의 기록');await page.screenshot({path:path.join(output,'following-mobile.png')});
   await page.goBack();assert.equal(new URL(page.url()).hash,'#observations');await page.goForward();assert.equal(new URL(page.url()).hash,'#following');
