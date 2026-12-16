@@ -1,8 +1,8 @@
-import{createLibraryDayFormatter}from'./library-dates.js?v=journal48';
-import{groupIcon}from'./taxonomy.js?v=journal48';
-import{classifyPost}from'./public-filter.js?v=journal48';
-import{libraryText}from'./library-words.js?v=journal48';
-import{libraryKey,librarySelection,readLibrary,writeLibrary}from'./library-store.js?v=journal48';
+import{createLibraryDayFormatter}from'./library-dates.js?v=journal49';
+import{groupIcon}from'./taxonomy.js?v=journal49';
+import{classifyPost}from'./public-filter.js?v=journal49';
+import{libraryText}from'./library-words.js?v=journal49';
+import{libraryKey,librarySelection,readLibrary,writeLibrary}from'./library-store.js?v=journal49';
 const $=s=>document.querySelector(s),escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=id=>'<svg class="ui-icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 let config,ready,mode='recent',query='',kind='all',limit=30,queue=Promise.resolve(),toastTimer;
@@ -10,9 +10,9 @@ const saved=new Map(),known=new Map();
 const t=key=>libraryText(config?.locale()||'ko',key);
 const source=kind=>kind==='catalog'?config.tr('Photo guide'):kind==='private'?config.notebook():config.discover();
 function register(kind,record){const key=libraryKey(kind,record.id);if(key)known.set(key,{key,kind,id:record.id,record});return key}
-export function likeButton(kind,record,id=''){
+export function likeButton(kind,record,id='',describedBy=''){
  const key=register(kind,record),liked=!!saved.get(key)?.likedAt;
- return `<button type="button" ${id?`id="${id}"`:''} class="organism-like" data-like-key="${escape(key)}" aria-pressed="${liked}" aria-label="${escape(t(liked?'unlike':'like'))}" title="${escape(t(liked?'unlike':'like'))}">${icon('heart')}</button>`;
+ return `<button type="button" ${id?`id="${id}"`:''} class="organism-like" ${describedBy?`aria-describedby="${escape(describedBy)}"`:''} data-like-key="${escape(key)}" aria-pressed="${liked}" aria-label="${escape(t(liked?'unlike':'like'))}" title="${escape(t(liked?'unlike':'like'))}">${icon('heart')}</button>`;
 }
 function syncHearts(){document.querySelectorAll('[data-like-key]').forEach(b=>{const liked=!!saved.get(b.dataset.likeKey)?.likedAt;b.setAttribute('aria-pressed',String(liked));b.setAttribute('aria-label',t(liked?'unlike':'like'));b.title=t(liked?'unlike':'like')})}
 function fail(){clearTimeout(toastTimer);$('#library-message').textContent=config.saveError();toastTimer=setTimeout(()=>$('#library-message').textContent='',8000)}

@@ -1,14 +1,14 @@
-import{libraryText}from'./library-words.js?v=journal48';
-import{likeButton,remember,focusLibrary,refreshLibrary,captureLibraryOrigin,restoreLibraryOrigin}from'./library.js?v=journal48';
-import{photoLayoutText}from'./discovery-words.js?v=journal48';
-import{latestObserverPhotos}from'./following-feed.js?v=journal48';
-import{groupIcon}from'./taxonomy.js?v=journal48';
-import{enablePageSwipe}from'./journal-swipe.js?v=journal48';
-import{routeFromHash,hashForMode}from'./journal-route.js?v=journal48';
-import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal48';
-import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal48';
-import{journalText}from'./journal-words.js?v=journal48';
-import{newPostUrl,parsePost,getPage}from'./github.js?v=journal48';
+import{libraryText}from'./library-words.js?v=journal49';
+import{likeButton,remember,focusLibrary,refreshLibrary,captureLibraryOrigin,restoreLibraryOrigin}from'./library.js?v=journal49';
+import{photoLayoutText}from'./discovery-words.js?v=journal49';
+import{latestObserverPhotos}from'./following-feed.js?v=journal49';
+import{groupIcon}from'./taxonomy.js?v=journal49';
+import{enablePageSwipe}from'./journal-swipe.js?v=journal49';
+import{routeFromHash,hashForMode}from'./journal-route.js?v=journal49';
+import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal49';
+import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal49';
+import{journalText}from'./journal-words.js?v=journal49';
+import{newPostUrl,parsePost,getPage}from'./github.js?v=journal49';
 const $=s=>document.querySelector(s),html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const categoryFor={flowering:'Plants',conifers:'Plants',ferns:'Plants',mosses:'Plants',mammals:'Mammals',reptiles:'Reptiles',birds:'Birds',amphibians:'Amphibians',fish:'Fish',insects:'Insects',arachnids:'Other',molluscs:'Other',fungi:'Fungi'};
 let config,profile=readProfile(),records=[],spread=0,bookAnchor=0,bookQuery='',mode='discover',filter='all',editing=null,channel=null,channelPosts=[],channelPage=1,channelMore=false,channelBusy=false,channelEpoch=0,channelReturn='mine',viewedRecord=null;
@@ -190,7 +190,7 @@ function observationFacts(entry){
  const date=entry.observedAt,location=entry.location;if(!date&&!location)return'';
  return`<dl class="observation-facts">${date?`<div><dt>${html(text('date'))}</dt><dd><time datetime="${html(date)}">${html(displayDate(date))}</time></dd></div>`:''}${location?`<div><dt>${html(text('location'))}</dt><dd>${html(location)}</dd></div>`:''}</dl>`;
 }
-function recordPage(p,index){return`<article class="book-page"><div class="page-meta"><span class="page-taxonomy"><svg class="ui-icon" aria-hidden="true"><use href="#i-${groupIcon(p.group)}"/></svg>${html(config.groupLabel(p.group))}</span><span class="plate-number">${String(index).padStart(2,'0')}</span></div><button class="mounted-photo" data-record-photo="${p.id}" aria-label="${html(config.tr('Photo'))}: ${html(p.title)}"><img src="${photo(p)}" alt="${html(p.title)}"><span class="photo-corner a" aria-hidden="true"></span><span class="photo-corner b" aria-hidden="true"></span><span class="photo-zoom-mark" aria-hidden="true"><svg class="ui-icon"><use href="#i-search"/></svg></span></button><div class="observation-label"><h2>${html(p.title)}</h2>${observationFacts(p)}</div>${p.description?`<p class="handwritten-note">${html(p.description)}</p>`:''}<div class="page-actions"><button class="text-button" data-edit="${p.id}"><svg class="ui-icon" aria-hidden="true"><use href="#i-pencil"/></svg><span>${html(text('edit'))}</span></button><button class="text-button" data-download="${p.id}"><svg class="ui-icon" aria-hidden="true"><use href="#i-download"/></svg><span>${html(text('download'))}</span></button><button class="publish-button" data-publish="${p.id}">${html(text('publish'))} ↗</button></div><span class="folio">${String(index).padStart(2,'0')}</span></article>`}
+function recordPage(p,index){return`<article class="book-page"><div class="page-meta"><span class="page-taxonomy"><svg class="ui-icon" aria-hidden="true"><use href="#i-${groupIcon(p.group)}"/></svg>${html(config.groupLabel(p.group))}</span><span class="plate-number">${String(index).padStart(2,'0')}</span></div><button class="mounted-photo" data-record-photo="${p.id}" aria-label="${html(config.tr('Photo'))}: ${html(p.title)}"><img src="${photo(p)}" alt="${html(p.title)}"><span class="photo-corner a" aria-hidden="true"></span><span class="photo-corner b" aria-hidden="true"></span><span class="photo-zoom-mark" aria-hidden="true"><svg class="ui-icon"><use href="#i-search"/></svg></span></button><div class="observation-label"><div class="observation-label-heading"><h2 id="record-label-${html(p.id)}">${html(p.title)}</h2>${likeButton('private',p,'','record-label-'+p.id)}</div>${observationFacts(p)}</div>${p.description?`<p class="handwritten-note">${html(p.description)}</p>`:''}<div class="page-actions"><button class="text-button" data-edit="${p.id}"><svg class="ui-icon" aria-hidden="true"><use href="#i-pencil"/></svg><span>${html(text('edit'))}</span></button><button class="text-button" data-download="${p.id}"><svg class="ui-icon" aria-hidden="true"><use href="#i-download"/></svg><span>${html(text('download'))}</span></button><button class="publish-button" data-publish="${p.id}">${html(text('publish'))} ↗</button></div><span class="folio">${String(index).padStart(2,'0')}</span></article>`}
 function publish(entry){
  if(!profile.nickname&&!profile.anonymous){openProfile();return}
  let dialog=$('#publish-dialog');if(!dialog){dialog=document.createElement('dialog');dialog.id='publish-dialog';dialog.setAttribute('aria-labelledby','publish-title');dialog.addEventListener('close',()=>publishingRecord=null);document.body.append(dialog)}

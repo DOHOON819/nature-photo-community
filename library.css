@@ -63,3 +63,10 @@ body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview>span{min-
 .library-date:first-child{margin-top:0}.library-date>.ui-icon{width:16px;height:16px;flex:none;color:#929b7d}.library-date>time{min-width:0;overflow-wrap:anywhere}
 .library-date:after{content:'';min-width:16px;flex:1;border-top:1px solid #bdc3a7;border-bottom:1px solid #fffdf277;height:2px}
 @media(max-width:600px){.library-date{font-size:12px;gap:7px}.library-date>.ui-icon{width:14px;height:14px}}
+
+/* A small seal beside the specimen name keeps favourites within the open book. */
+.observation-label-heading{display:flex;align-items:flex-start;gap:12px;margin:0 0 12px;min-width:0}
+.book-page .observation-label-heading h2{flex:1;min-width:0;margin:0;padding-block:3px}
+.observation-label-heading>.organism-like{width:42px;height:42px;min-height:42px;background:#f8f0da;border-color:#c9bc95;color:#8a8060;box-shadow:0 2px 0 #b6a77e22}
+.observation-label-heading>.organism-like[aria-pressed=true]{background:#f3e0d1;border-color:#c89e88;color:#9a5651}
+@media(max-width:600px){.observation-label-heading{gap:9px}.observation-label-heading>.organism-like{width:44px;height:44px;min-height:44px}}
