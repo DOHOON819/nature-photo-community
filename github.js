@@ -1,4 +1,5 @@
-import{decodeAuthor,encodeAuthor}from'./identity.js?v=journal58';
+import{normalizeObservation,encodeObservation,decodeObservation}from'./observation.js?v=journal59';
+import{decodeAuthor,encodeAuthor}from'./identity.js?v=journal59';
 export const repo='DOHOON819/nature-photo-community';
 export const base='https://github.com/'+repo;
 export const api='https://api.github.com/repos/'+repo;
@@ -15,12 +16,15 @@ export function parsePost(issue){
  if(!marker||!categories.includes(marker[1])||!image)return null;
  const description=(body.match(/<!-- description:start -->([\s\S]*?)<!-- description:end -->/)||[])[1]||'';
  const identity=decodeAuthor(body);
- return{id:issue.number,title:String(issue.title||''),author:issue.user?.login||'',nickname:identity?.nickname||'',anonymous:identity?.anonymous||false,entryId:identity?.entryId||null,createdAt:issue.created_at||'',category:marker[1],group:(body.match(/<!-- nature-group:([a-z]+) -->/)||[])[1]||null,image,description:description.trim(),url:base+'/issues/'+issue.number};
+ return{id:issue.number,title:String(issue.title||''),author:issue.user?.login||'',nickname:identity?.nickname||'',anonymous:identity?.anonymous||false,entryId:identity?.entryId||null,createdAt:issue.created_at||'',category:marker[1],group:(body.match(/<!-- nature-group:([a-z]+) -->/)||[])[1]||null,image,description:description.trim(),url:base+'/issues/'+issue.number,...decodeObservation(body)};
 }
-export function newPostUrl({title,category,description,instruction,group,profile,entryId}){
+export function newPostUrl({title,category,description,instruction,group,profile,entryId,observedAt,location,dateLabel='Date',locationLabel='Location'}){
  if(!categories.includes(category))throw Error('Invalid category');
+ const observation=normalizeObservation({observedAt,location}),marker=encodeObservation(observation);
+ const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replace(/[\r\n]/g,' ');
+ const facts=[observation.observedAt?escape(dateLabel)+': '+observation.observedAt:'',observation.location?escape(locationLabel)+': '+escape(observation.location):''].filter(Boolean).join('\n\n');
  const url=new URL(base+'/issues/new');url.searchParams.set('title',title.trim());
- url.searchParams.set('body',`<!-- nature-photo:${category} -->\n${profile?encodeAuthor(profile,entryId)+'\n':''}${group && /^[a-z]+$/.test(group) ? `<!-- nature-group:${group} -->\n` : ''}<!-- description:start -->\n${description.replaceAll('<!--','').replaceAll('-->','')}\n<!-- description:end -->\n\n${instruction}\n\n`);return url.href;
+ url.searchParams.set('body',`<!-- nature-photo:${category} -->\n${profile?encodeAuthor(profile,entryId)+'\n':''}${group && /^[a-z]+$/.test(group) ? `<!-- nature-group:${group} -->\n` : ''}${marker?marker+'\n':''}<!-- description:start -->\n${String(description||'').replaceAll('<!--','').replaceAll('-->','')}\n<!-- description:end -->\n\n${facts?facts+'\n\n':''}${instruction}\n\n`);return url.href;
 }
 export async function getPage(path,page=1,fresh=false){
  const response=await fetch(api+path+(path.includes('?')?'&':'?')+'per_page=20&page='+page,{headers:{Accept:'application/vnd.github+json'},cache:fresh?'no-cache':'default'});

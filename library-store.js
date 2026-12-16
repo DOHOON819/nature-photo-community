@@ -1,4 +1,5 @@
-import{classifyPost}from'./public-filter.js?v=journal58';
+import{normalizeObservation}from'./observation.js?v=journal59';
+import{classifyPost}from'./public-filter.js?v=journal59';
 export function libraryKey(kind,id){return ['catalog','public','private'].includes(kind)&&((kind==='private'&&/^[\w-]{1,100}$/.test(String(id)))||(kind!=='private'&&Number.isSafeInteger(Number(id))&&Number(id)>0))?kind+':'+id:null}
 export function normalizeSaved(value){
  if(!value||typeof value!=='object'||!libraryKey(value.kind,value.id)||value.key!==libraryKey(value.kind,value.id))return null;
@@ -7,7 +8,7 @@ export function normalizeSaved(value){
  if(value.kind==='public'){
   const p=value.post;if(!p||Number(p.id)!==Number(value.id)||!/^https:\/\/(github\.com|[\w.-]+\.githubusercontent\.com)\//.test(p.image||'')||!/[a-z0-9]/i.test(p.author||''))return null;
   const clip=(v,n=500)=>String(v||'').slice(0,n);
-  item.post={id:Number(value.id),title:clip(p.title),description:clip(p.description,4000),image:clip(p.image,2048),author:clip(p.author,100),nickname:p.anonymous?'':clip(p.nickname,30),anonymous:!!p.anonymous,group:clip(p.group,40),category:clip(p.category,40),createdAt:clip(p.createdAt,50),url:'https://github.com/DOHOON819/nature-photo-community/issues/'+Number(value.id)};
+  item.post={id:Number(value.id),title:clip(p.title),description:clip(p.description,4000),image:clip(p.image,2048),author:clip(p.author,100),nickname:p.anonymous?'':clip(p.nickname,30),anonymous:!!p.anonymous,group:clip(p.group,40),category:clip(p.category,40),createdAt:clip(p.createdAt,50),...normalizeObservation(p),url:'https://github.com/DOHOON819/nature-photo-community/issues/'+Number(value.id)};
  }
  return item;
 }

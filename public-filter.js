@@ -1,4 +1,4 @@
-import {groupDefs} from './taxonomy.js?v=journal58';
+import {groupDefs} from './taxonomy.js?v=journal59';
 
 const legacyGroups={Insects:'insects',Amphibians:'amphibians',Mammals:'mammals',Reptiles:'reptiles',Birds:'birds',Fish:'fish',Fungi:'fungi'};
 export function classifyPost(post){
@@ -15,7 +15,7 @@ export function filterPublicPosts(posts,{category='all',query=''}={}){
   const taxon=classifyPost(post);
   if(category!=='all'&&category!==taxon.group&&category!==taxon.kingdom)return false;
   const visibleAuthor=post.anonymous?'':[post.nickname,post.author].join(' ');
-  const haystack=normalized([post.title,post.description,visibleAuthor].join(' '));
+  const haystack=normalized([post.title,post.description,post.observedAt,post.location,visibleAuthor].join(' '));
   return terms.every(term=>haystack.includes(term));
  });
 }
