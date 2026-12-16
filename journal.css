@@ -54,7 +54,7 @@
 #record-preview-open{display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;padding:10px;border:1px solid #bdc5a8;border-radius:50%;background:#f3f2e2;color:#536b43}
 #record-preview-open>.ui-icon{width:20px;height:20px}
 #record-preview-open:focus-visible,#draft-photo-close:focus-visible{outline:2px solid #7a9361;outline-offset:3px}
-#draft-photo-viewer{width:min(1000px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid #bfc4ab;border-radius:12px;background:#eae5d4;overflow:hidden}
+#draft-photo-viewer{width:min(1000px,calc(100% - var(--app-safe-inline,0px) - 24px));max-width:calc(100% - var(--app-safe-inline,0px) - 24px);max-height:calc(100dvh - var(--app-safe-top,0px) - env(safe-area-inset-bottom,0px) - 24px);bottom:env(safe-area-inset-bottom,0px);padding:0;border:1px solid #bfc4ab;border-radius:12px;background:#eae5d4;overflow:hidden}
 #draft-photo-viewer[open]{display:flex;flex-direction:column}
 .draft-photo-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;padding:12px 18px;background:#354c3b;color:#f7f2e5;border-bottom:1px solid #657456}
 #draft-photo-title{min-width:0;margin:0;font:500 18px/1.5 'Batang',Georgia,serif;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -66,7 +66,7 @@
  #upload .photo-picker:has(img:not([hidden])) #record-preview{grid-column:1;grid-row:1/3;height:140px;min-width:0}
  #upload .photo-picker:has(img:not([hidden]))>strong{grid-column:2;grid-row:1;align-self:end}
  #upload .photo-picker:has(img:not([hidden]))>span[data-j=photoHint]{grid-column:2;grid-row:2;align-self:start}
- #draft-photo-viewer{width:calc(100% - 12px);max-height:calc(100dvh - 12px);border-radius:10px}
+ #draft-photo-viewer{width:calc(100% - var(--app-safe-inline,0px) - 12px);max-width:calc(100% - var(--app-safe-inline,0px) - 12px);max-height:calc(100dvh - var(--app-safe-top,0px) - env(safe-area-inset-bottom,0px) - 12px);border-radius:10px}
  .draft-photo-header{padding:10px 12px;gap:10px}#draft-photo-title{font-size:16px}#draft-photo-image{padding:6px}
 }
 #community,#guide{scroll-margin-top:90px}body[data-journal=mine] #more-posts{display:none}.publish-preview{display:flex;align-items:center;gap:18px;margin:20px 0}.publish-preview img{width:100px;height:100px;object-fit:contain;background:#e8e4d2;border:6px solid #f9f6e9}.publish-preview h3{font-family:'Batang',Georgia,serif;font-size:23px;margin:0 0 10px}.publish-preview p{font-size:13px;color:#7a816b}.publish-steps{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.publish-steps>a,.publish-steps>button{font-size:13px;flex:1;min-width:170px}
