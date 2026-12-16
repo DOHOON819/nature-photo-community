@@ -1,24 +1,25 @@
-import{feedRefreshText}from'./feed-refresh-words.js?v=journal79';
-import{bindPhotoRetry}from'./photo-retry.js?v=journal79';
-import{normalizeCommentCount,commentCountText}from'./comment-count.js?v=journal79';
-import{FeedScrollMemory}from'./feed-scroll.js?v=journal79';
-import{GuideMemory}from'./guide-memory.js?v=journal79';
-import{SharedPhotoSearch}from'./shared-search.js?v=journal79';
-import{sharedSearchText}from'./shared-search-words.js?v=journal79';
-import{initLibrary,refreshLibrary,showLibrary,likeButton,remember,focusLibrary}from'./library.js?v=journal79';
-import{searchCatalog}from'./catalog-search.js?v=journal79';
-import{routeFromHash,guideHash}from'./journal-route.js?v=journal79';
-import{filterPublicPosts,publicTaxonFilter}from'./public-filter.js?v=journal79';
-import{discoveryText,photoLayoutText}from'./discovery-words.js?v=journal79';
-import{enablePageSwipe}from'./journal-swipe.js?v=journal79';
-import{groupIcon,groupDefs}from'./taxonomy.js?v=journal79';
-import{FollowingFeed}from'./following-feed.js?v=journal79';
-import{readFollowing,validLogin}from'./identity.js?v=journal79';
-import{journalText}from'./journal-words.js?v=journal79';
-import{observationFacts,initJournal,refreshJournal,renderFollowing,libraryRecords,openRecordPhoto,openPublicPhoto,authorLink,followObserver,observerFollowButton,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal79';
-import{localizedName,photographer}from'./names.js?v=journal79';
-import{languages,ko,dictionaries}from'./languages.js?v=journal79';
-import{parsePost,newPostUrl,getPage}from'./github.js?v=journal79';
+import{searchClearText}from'./search-clear-words.js?v=journal80';
+import{feedRefreshText}from'./feed-refresh-words.js?v=journal80';
+import{bindPhotoRetry}from'./photo-retry.js?v=journal80';
+import{normalizeCommentCount,commentCountText}from'./comment-count.js?v=journal80';
+import{FeedScrollMemory}from'./feed-scroll.js?v=journal80';
+import{GuideMemory}from'./guide-memory.js?v=journal80';
+import{SharedPhotoSearch}from'./shared-search.js?v=journal80';
+import{sharedSearchText}from'./shared-search-words.js?v=journal80';
+import{initLibrary,refreshLibrary,showLibrary,likeButton,remember,focusLibrary}from'./library.js?v=journal80';
+import{searchCatalog}from'./catalog-search.js?v=journal80';
+import{routeFromHash,guideHash}from'./journal-route.js?v=journal80';
+import{filterPublicPosts,publicTaxonFilter}from'./public-filter.js?v=journal80';
+import{discoveryText,photoLayoutText}from'./discovery-words.js?v=journal80';
+import{enablePageSwipe}from'./journal-swipe.js?v=journal80';
+import{groupIcon,groupDefs}from'./taxonomy.js?v=journal80';
+import{FollowingFeed}from'./following-feed.js?v=journal80';
+import{readFollowing,validLogin}from'./identity.js?v=journal80';
+import{journalText}from'./journal-words.js?v=journal80';
+import{observationFacts,initJournal,refreshJournal,renderFollowing,libraryRecords,openRecordPhoto,openPublicPhoto,authorLink,followObserver,observerFollowButton,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal80';
+import{localizedName,photographer}from'./names.js?v=journal80';
+import{languages,ko,dictionaries}from'./languages.js?v=journal80';
+import{parsePost,newPostUrl,getPage}from'./github.js?v=journal80';
 const $=s=>document.querySelector(s),escape=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=id=>'<svg class="ui-icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 let locale=localStorage.getItem('lang')||'ko',catalog=[],kingdom='All',group='all',limit=24,query='',currentDetail=null,detailSequence=[],detailIndex=0,detailOrigin=null,speciesNames={};
@@ -148,13 +149,17 @@ function renderPublicControls(state,shown){
  const option=(id,label)=>`<option value="${id}">${escape(label)} · ${new Intl.NumberFormat(locale).format(filterPublicPosts(state.items,{category:id}).length)}</option>`;
  $('#public-category').innerHTML=option('all',tr('All'))+['Plants','Animals','Fungi'].map(kingdom=>`<optgroup label="${escape(tr(kingdom))}">${option(kingdom,tr(kingdom))}${groupDefs.filter(([,k])=>k===kingdom&&kingdom!=='Fungi').map(([id,,label])=>option(id,tr(label))).join('')}</optgroup>`).join('')+option('Other',tr('Other'));
  $('#public-category').value=filter.category;$('#public-category').setAttribute('aria-label',tr('Category'));
- $('#public-reset').hidden=!active;$('#public-reset').setAttribute('aria-label',discoveryText(locale,2));$('#public-reset').title=discoveryText(locale,2);
+ $('#public-clear').hidden=!filter.query;$('#public-clear').setAttribute('aria-label',searchClearText(locale));$('#public-clear').title=searchClearText(locale);
+ $('#public-reset').hidden=filter.category==='all';$('#public-reset').setAttribute('aria-label',discoveryText(locale,2));$('#public-reset').title=discoveryText(locale,2);$('#public-reset span').textContent=discoveryText(locale,2);
 }
 const searchPublic=event=>{if(event.isComposing||publicComposing)return;activePublicFilter().query=$('#public-query').value;if(!isFollowing()&&remoteSearch.query!==activePublicFilter().query.trim())remoteSearch.clear();render()};
 $('#feed-refresh').onclick=()=>isFollowing()?loadFollowing(true):load(true);
 $('#public-query').addEventListener('input',searchPublic);$('#public-query').addEventListener('compositionstart',()=>{publicComposing=true});$('#public-query').addEventListener('compositionend',event=>{publicComposing=false;searchPublic(event)});
 $('#public-category').onchange=()=>{activePublicFilter().category=$('#public-category').value;render()};
 $('#public-controls').onsubmit=event=>{event.preventDefault();if(publicComposing)return;if(!isFollowing()&&publicFilters.discover.query.trim())runSharedSearch();$('#public-query').blur();$('#feed').scrollIntoView({block:'start',behavior:'instant'})};
+function clearPublicQuery(){activePublicFilter().query='';if(!isFollowing())remoteSearch.clear();render();$('#public-query').focus({preventScroll:true})}
+$('#public-clear').onclick=clearPublicQuery;
+$('#public-query').addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.isComposing&&!publicComposing&&$('#public-query').value){event.preventDefault();clearPublicQuery()}});
 $('#public-reset').onclick=()=>{Object.assign(activePublicFilter(),{query:'',category:'all'});if(!isFollowing())remoteSearch.clear();render();$('#public-query').focus({preventScroll:true})};
 function publicTaxonomyButton(post){
  const key=publicTaxonFilter(post),label=post.group?groupLabel(post.group):tr(post.category);
@@ -233,7 +238,7 @@ async function loadReference(fresh=false){
  if(referenceBusy)return;const restoreFocus=document.activeElement===$('#reference-retry'),originView=document.body.dataset.view;referenceBusy=true;referenceError=false;renderReferenceNotice();
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
  try{
-  const options={signal:controller.signal,cache:fresh?'no-cache':'default'},responses=await Promise.all([fetch('./catalog.json?v=journal79',options),fetch('./species-names.json?v=journal79',options)]);
+  const options={signal:controller.signal,cache:fresh?'no-cache':'default'},responses=await Promise.all([fetch('./catalog.json?v=journal80',options),fetch('./species-names.json?v=journal80',options)]);
   if(responses.some(response=>!response.ok))throw Error('Reference data unavailable');
   const [nextCatalog,nextNames]=await Promise.all(responses.map(response=>response.json()));
   if(!Array.isArray(nextCatalog)||!nextCatalog.length||!nextNames||typeof nextNames!=='object'||Array.isArray(nextNames))throw Error('Invalid reference data');
