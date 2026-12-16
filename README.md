@@ -2,6 +2,12 @@
 
 사이트: https://dohoon819.github.io/nature-photo-community/
 
+## 홈 화면에서 열기
+
+브라우저의 앱 설치 또는 홈 화면 추가 기능으로 도감을 열 수 있도록 `manifest.webmanifest`와 홈 화면 아이콘을 제공합니다. 실행 주소는 `#observations`이며, 지원하는 브라우저에서는 독립된 앱 창으로 열립니다. 앱 바로가기는 내 생물 도감과 최근 본 생물 보관함으로 연결됩니다. 사이트를 열고 공개 사진을 불러올 때 인터넷 연결이 필요합니다.
+
+앱 아이콘은 기존 책 모양 SVG에서 생성합니다. `npm run build:app-icons`로 일반 아이콘과 둥근 모양 등에 맞는 아이콘을 다시 만들 수 있습니다. `npm run test:app-manifest`는 별도 시험용 Chrome 프로필에서 매니페스트 해석, 설치 조건, 아이콘 크기와 안전 영역, 실행 주소와 기록 유지를 확인합니다. 실행 환경과 결과 경로는 다른 브라우저 검사와 같이 `NATURE_BROWSER`, `NATURE_PLAYWRIGHT`, `NATURE_TEST_OUTPUT`으로 지정합니다.
+
 ## 세부 분류
 
 - 식물: 속씨식물, 겉씨식물, 양치식물, 이끼류
