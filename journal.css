@@ -1176,3 +1176,20 @@ body[data-photo-layout=grid] .feed-placeholder-photo{height:auto;aspect-ratio:1}
 .public-empty-search #feed-refresh{inset-inline-end:3px;top:2px}
 .public-empty-search .public-search-field{padding-inline-end:51px}
 @media(max-width:600px){#public-controls:not(.public-empty-search){margin-bottom:7px}}
+
+/* Mobile search gets the full row; taxonomy and photo tools share the next. */
+@media(max-width:600px){
+ body:is([data-journal=discover],[data-journal=following]) .journal-toolbar{margin-top:16px;margin-bottom:12px}
+ body:is([data-journal=discover],[data-journal=following]) .journal-tabs{margin-bottom:8px}
+ #public-controls:not(.public-empty-search){grid-template-columns:minmax(0,1fr) 44px 92px;gap:7px 6px}
+ #public-controls:not(.public-empty-search)>.public-search-field{grid-column:1/-1;grid-row:1;padding-inline-end:4px}
+ #public-controls:not(.public-empty-search) #public-query{font-size:16px}
+ #public-controls:not(.public-empty-search) :is(#public-clear,#public-search-submit){width:44px;min-width:44px;min-height:44px;padding:12px}
+ #public-controls:not(.public-empty-search) #public-category{grid-column:1;grid-row:2}
+ #public-controls:not(.public-empty-search) :is(.public-search-caption,.public-view-options){display:contents}
+ #public-controls:not(.public-empty-search) #feed-refresh{grid-column:2;grid-row:2;align-self:center}
+ #public-controls:not(.public-empty-search) .public-layout-buttons{grid-column:3;grid-row:2}
+ #public-controls:not(.public-empty-search) .public-search-context{grid-column:1/3;grid-row:3;flex-direction:row;flex-wrap:wrap;gap:5px 8px;align-items:center;font-size:10px}
+ #public-controls:not(.public-empty-search) #public-match-count{grid-column:3;grid-row:3;justify-self:end;align-self:start;font-size:10px}
+ #public-controls:not(.public-empty-search) #public-reset{min-height:44px}
+}
