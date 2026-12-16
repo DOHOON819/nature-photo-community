@@ -414,9 +414,9 @@ let browser;
     await page.screenshot({path:path.join(output,'personal-cover-'+width+'.png')});
   }
   await page.setViewportSize({width:390,height:844});
-  await page.locator('#profile-open').click();await page.locator('#profile-nickname').fill('임시 이름');assert.equal(await page.locator('#identity-preview-name').textContent(),'임시 이름');await page.keyboard.press('Escape');assert.equal(await page.locator('.personal-cover h2').textContent(),'숲의 기록자');
+  await page.locator('#profile-open').click();await page.locator('#profile-nickname').fill('임시 이름');assert.equal(await page.locator('#identity-preview-name').textContent(),'임시 이름');assert.equal(await page.locator('#profile-nickname-count').textContent(),'5 / 30');assert.equal(await page.locator('#identity-preview-mode').textContent(),'닉네임');await page.keyboard.press('Escape');assert.equal(await page.locator('.personal-cover h2').textContent(),'숲의 기록자');
   await page.locator('#profile-open').click();assert.equal(await page.locator('#profile-nickname').inputValue(),'숲의 기록자');await page.locator('#profile-nickname').fill('');await page.locator('#profile-save').click();assert.equal(await page.locator('#profile-dialog').evaluate(e=>e.open),true);assert.equal(await page.locator('#profile-nickname').getAttribute('aria-invalid'),'true');
-  await page.locator('#profile-nickname').fill('숲의 기록자');await page.locator('#profile-anonymous').check();assert.equal(await page.locator('#identity-preview-name').textContent(),'익명 관찰자');assert.equal(await page.locator('#profile-nickname').inputValue(),'숲의 기록자');await page.locator('#profile-save').click();await page.reload();await page.waitForSelector('.personal-cover');assert.equal(await page.locator('.personal-cover h2').textContent(),'익명 관찰자');
+  await page.locator('#profile-nickname').fill('숲의 기록자');await page.locator('#profile-anonymous').check();assert.equal(await page.locator('#identity-preview-name').textContent(),'익명 관찰자');assert.equal(await page.locator('#identity-preview-mode').textContent(),'익명으로 표시');assert.equal(await page.locator('#profile-nickname').inputValue(),'숲의 기록자');await page.locator('#profile-save').click();await page.reload();await page.waitForSelector('.personal-cover');assert.equal(await page.locator('.personal-cover h2').textContent(),'익명 관찰자');
   await page.locator('#profile-open').click();assert.equal(await page.locator('#profile-anonymous').isChecked(),true);assert.equal(await page.locator('#profile-nickname').inputValue(),'숲의 기록자');
   assert.equal(await page.locator('#profile-anonymous').evaluate(e=>Math.round(e.getBoundingClientRect().height)),26);
   for(const width of [320,390,1024]){
@@ -424,7 +424,7 @@ let browser;
     for(const locale of locales){
       await page.locator('#lang').selectOption(locale,{force:true});
       const layout=await page.locator('#profile-dialog').evaluate(e=>{const r=e.getBoundingClientRect(),save=e.querySelector('#profile-save').getBoundingClientRect(),body=e.querySelector('.profile-content');return {overflow:e.scrollWidth>e.clientWidth+1||body.scrollWidth>body.clientWidth+1,visible:save.bottom<=innerHeight&&save.top>=r.top}});
-      assert.equal(layout.overflow,false,'profile overflow '+width+' '+locale);assert.equal(layout.visible,true,'profile save visible '+width+' '+locale);
+      assert.equal(await page.locator('#identity-preview-mode').textContent(),await page.locator('.anonymous-setting [data-j=anonymous]').textContent());assert.equal(await page.locator('#profile-nickname-count').textContent(),await page.evaluate(locale=>new Intl.NumberFormat(locale).format(document.querySelector('#profile-nickname').value.length)+' / '+new Intl.NumberFormat(locale).format(30),locale));assert.equal(layout.overflow,false,'profile overflow '+width+' '+locale);assert.equal(layout.visible,true,'profile save visible '+width+' '+locale);
     }
     await page.locator('#lang').selectOption('ko',{force:true});await page.locator('.profile-content').evaluate(e=>e.scrollTop=0);await page.screenshot({path:path.join(output,'profile-'+width+'.png')});
   }

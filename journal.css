@@ -168,11 +168,16 @@ main.shell{padding-bottom:40px}.shell{width:min(1340px,calc(100% - 64px))}.foote
 .identity-preview-label>span{display:block;font-size:10px;color:#c1c8a6;line-height:1.7;margin-bottom:7px}
 #identity-preview-name{display:block;font:500 24px/1.5 'Batang',Georgia,serif;letter-spacing:-.4px;overflow-wrap:anywhere}
 .identity-preview.is-anonymous{background-color:#56614b}
-#profile-form .identity-fields>label{margin:0 0 9px;font-size:13px}
+.profile-nickname-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px;min-width:0}
+#profile-form .profile-nickname-heading>label{min-width:0;margin:0;font-size:13px;overflow-wrap:anywhere}
+#profile-nickname-count{flex:none;font:12px/1.6 Georgia,serif;font-variant-numeric:tabular-nums;color:#788367}
+#identity-preview-name:lang(ko){word-break:keep-all}
 #profile-form #profile-nickname{background:#fffdf7;border:1px solid #cfd3bd;border-radius:9px;padding:13px 14px;min-height:48px;font-size:16px;color:#354831}
 #profile-form #profile-nickname[aria-invalid=true]{border-color:#a65e43}
 #profile-remember{font-size:11px;line-height:1.8;margin:10px 0 23px;color:#7d866c}
 .anonymous-setting{padding:17px 18px;background:#edf0e3;border:1px solid #d8dfc9;border-radius:12px}
+.anonymous-setting:has(#profile-anonymous:checked){background:#e4ebd7;border-color:#8da277;box-shadow:inset 3px 0 0 #8da277}
+[dir=rtl] .anonymous-setting:has(#profile-anonymous:checked){box-shadow:inset -3px 0 0 #8da277}
 #profile-form .anonymous-setting .check-row{justify-content:space-between;margin:0!important;gap:20px;min-height:44px;font-size:13px;line-height:1.6;color:#43563a}
 #profile-anonymous{appearance:none;position:relative;width:44px!important;height:26px;min-height:26px;max-height:26px;min-width:44px;padding:0!important;border:1px solid #aab598;border-radius:30px;background:#c5ceb7;cursor:pointer;margin:0;flex:none;transition:background .15s}
 #profile-anonymous:before{content:'';position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;background:#fffdf4;border-radius:50%;box-shadow:0 1px 3px #25351c30;transition:inset-inline-start .15s}
