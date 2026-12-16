@@ -1,5 +1,5 @@
-import{libraryText}from'./library-words.js?v=journal40';
-import{libraryKey,librarySelection,readLibrary,writeLibrary}from'./library-store.js?v=journal40';
+import{libraryText}from'./library-words.js?v=journal41';
+import{libraryKey,librarySelection,readLibrary,writeLibrary}from'./library-store.js?v=journal41';
 const $=s=>document.querySelector(s),escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=id=>'<svg class="ui-icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 let config,ready,mode='recent',query='',kind='all',limit=30,queue=Promise.resolve(),toastTimer;
@@ -48,4 +48,25 @@ function render(){
  $('#library-grid').innerHTML=rows.slice(0,limit).map(p=>`<article class="library-card"><div class="library-card-top"><small>${escape(source(p.kind))}</small>${likeButton(p.kind,p.record)}</div><button class="library-photo" data-library-open="${escape(p.key)}"><img src="${escape(p.image)}" alt="" loading="lazy"><strong>${escape(p.title)}</strong><small>${escape(p.subtitle||'')}</small></button>${p.credit||''}</article>`).join('');
  if(activeKey||activeLike){const target=[...document.querySelectorAll('#library [data-library-open],#library [data-like-key]')].find(e=>activeKey?e.dataset.libraryOpen===activeKey:e.dataset.likeKey===activeLike);(target||$('#library-query')).focus({preventScroll:true})}
 }
-export function focusLibrary(kind,id){const key=libraryKey(kind,id),button=[...document.querySelectorAll('[data-library-open]')].find(b=>b.dataset.libraryOpen===key);button?.focus()}
+function revealLibraryKey(key){
+ const index=selected().findIndex(p=>p.key===key);if(index<0)return null;
+ if(index>=limit){limit=Math.ceil((index+1)/30)*30;render()}
+ return [...document.querySelectorAll('[data-library-open]')].find(b=>b.dataset.libraryOpen===key);
+}
+export function focusLibrary(kind,id){if(document.body.dataset.view!=='library')return;(revealLibraryKey(libraryKey(kind,id))||$('#library-query')).focus()}
+export function captureLibraryOrigin(kind,id){
+ const key=libraryKey(kind,id),button=revealLibraryKey(key),top=button?.closest('article').getBoundingClientRect().top;
+ return{libraryHash:location.hash,libraryKey:key,offset:top==null?0:Math.max(90,Math.min(top,innerHeight-220)),scroll:scrollY};
+}
+export function restoreLibraryOrigin(mark){
+ const controller=new AbortController(),stop=()=>controller.abort();
+ for(const type of ['wheel','touchstart','pointerdown','keydown'])window.addEventListener(type,stop,{once:true,capture:true,passive:true,signal:controller.signal});
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(controller.signal.aborted)return;
+  if(document.body.dataset.view==='library'&&location.hash===mark.libraryHash){
+   const button=revealLibraryKey(mark.libraryKey);(button||$('#library-query')).focus({preventScroll:true});
+   scrollTo({top:button?scrollY+button.closest('article').getBoundingClientRect().top-mark.offset:mark.scroll,behavior:'instant'});
+  }
+  stop();
+ }));
+}
