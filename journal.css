@@ -1250,3 +1250,6 @@ body[data-photo-layout=list] #feed .post-observer .observer-anonymous,#public-vi
 
 #upload .photo-picker[data-dragging=true]{border:2px solid #587544;background:#e9f0d9;outline:3px solid #8ca46f66;outline-offset:4px;box-shadow:0 0 0 5px #dbe7c766}
 #upload .photo-picker[data-dragging=true] .photo-corner{border-color:#587544}
+
+#profile-error:not(:empty){padding:9px 11px;border-inline-start:3px solid #aa7154;border-radius:3px;background:#f6e8db;font-size:13px;color:#843e2f;overflow-wrap:anywhere}
+#profile-error:lang(ko){word-break:keep-all}
