@@ -1205,3 +1205,15 @@ body[data-photo-layout=grid] .feed-placeholder-photo{height:auto;aspect-ratio:1}
 #channel-link-fallback{padding:8px 0 0}
 #channel-link-fallback[hidden]{display:none}
 #channel-link-input{width:100%;min-width:0;font-size:16px;min-height:44px;background:#fffdf3;color:#405336;border:1px solid #9eae85;border-radius:5px}
+
+/* Read observation details as a field record alongside the photograph. */
+:is(#public-viewer,#record-viewer) .record-viewer-notes h2:lang(ko){word-break:keep-all}
+:is(#public-viewer,#record-viewer) .observation-facts{padding:4px 10px;background:#fff9e64d;border:1px solid #c5b88e80;border-radius:3px}
+:is(#public-viewer,#record-viewer) .observation-facts>div{grid-template-columns:minmax(0,.7fr) minmax(0,1.6fr);gap:8px 12px}
+:is(#public-viewer,#record-viewer) .observation-facts>div:first-child{border-top:0}
+:is(#public-viewer,#record-viewer) .observation-facts dt{font-size:12px;color:#6d644a}
+:is(#public-viewer,#record-viewer) .observation-facts dt:lang(ko){word-break:keep-all}
+:is(#public-viewer,#record-viewer) .observation-facts dd{font-size:14px;color:#514d39}
+:is(#public-viewer,#record-viewer) .record-viewer-notes .handwritten-note{font-size:15px;color:#534f3b}
+:is(#public-viewer,#record-viewer) .record-viewer-bar>.icon-close{width:44px;height:44px;min-height:44px;flex:none}
+:is(#public-viewer,#record-viewer) .record-viewer-bar>.icon-close:focus-visible{outline:2px solid #5b7545;outline-offset:2px}
