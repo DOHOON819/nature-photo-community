@@ -990,3 +990,19 @@ body[data-startup=error] main,body[data-startup=error] .mobile-nav,body[data-sta
  .book-page .mounted-photo{width:100%}
  .book-page .mounted-photo img{height:340px;max-height:48dvh}
 }
+
+/* Unloaded channel pages remain distinct from an empty field guide. */
+#channel-state[data-state=loading]{display:flex;justify-content:center;align-items:center;min-height:32px;margin:8px 0 14px;padding:10px}
+#channel-state progress{width:min(220px,70%);height:5px;accent-color:#7c8e60}
+#channel-state[data-state=empty],#channel-state[data-state=error]{display:flex;align-items:center;justify-content:center;gap:13px;margin:18px 0;padding:24px 20px;border:1px solid #cfc5a8;border-radius:5px;background:#f6efdc;color:#6b694c;font:14px/1.8 'Batang',Georgia,serif;text-align:start;overflow-wrap:anywhere}
+#channel-state>.ui-icon{width:30px;height:30px;flex:none;stroke-width:1.2;color:#829067}
+#channel-state>span{min-width:0}
+.channel-placeholder{min-width:0;display:flex;flex-direction:column;gap:13px;padding:12px;border:1px solid #d1c7aa;border-radius:5px 10px 10px 5px;background:#f3ecd9;box-shadow:0 2px 0 #e1d7bb}
+.channel-placeholder-photo{display:grid;place-items:center;min-width:0;height:230px;border:6px solid #fffcf1;outline:1px solid #d2c7a7;background:#e6e0cc;color:#a2a789}
+.channel-placeholder-photo>.ui-icon{width:34px;height:34px;stroke-width:1.2}
+.channel-placeholder-rule{display:block;width:72%;height:8px;flex:none;border-radius:2px;background:#ded7bf}
+.channel-placeholder-rule:first-child{width:38%;margin:5px 0}
+.channel-placeholder-rule.short{width:44%;margin-bottom:7px}
+body[data-photo-layout=grid] .channel-placeholder-photo{height:auto;aspect-ratio:1}
+@media(max-width:900px){.channel-placeholder:nth-child(n+3){display:none}}
+@media(max-width:600px){.channel-placeholder{padding:9px;gap:11px}.channel-placeholder-photo{height:300px}.channel-placeholder-photo>.ui-icon{width:28px;height:28px}#channel-state[data-state=empty],#channel-state[data-state=error]{padding:20px 16px;font-size:13px}}
