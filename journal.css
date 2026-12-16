@@ -1364,3 +1364,6 @@ dialog:modal{position:fixed;top:var(--app-safe-top);left:env(safe-area-inset-lef
 
 /* Keep subscription names consistent with the channel identity. */
 #following-shelf .channel-chip>small{font-size:11px;color:#58664c}
+
+/* Publication dates include the year and remain legible beside the taxonomy. */
+#feed .post-caption-meta time{font-size:12px;line-height:1.5}
