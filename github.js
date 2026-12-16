@@ -1,4 +1,4 @@
-import{decodeAuthor,encodeAuthor}from'./identity.js?v=journal54';
+import{decodeAuthor,encodeAuthor}from'./identity.js?v=journal55';
 export const repo='DOHOON819/nature-photo-community';
 export const base='https://github.com/'+repo;
 export const api='https://api.github.com/repos/'+repo;

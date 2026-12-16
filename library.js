@@ -1,12 +1,12 @@
-import{createLibraryDayFormatter}from'./library-dates.js?v=journal54';
-import{groupIcon,groupDefs}from'./taxonomy.js?v=journal54';
-import{classifyPost,publicTaxonFilter,filterPublicPosts}from'./public-filter.js?v=journal54';
-import{libraryText}from'./library-words.js?v=journal54';
-import{libraryKey,librarySelection,readLibrary,writeLibrary}from'./library-store.js?v=journal54';
+import{createLibraryDayFormatter}from'./library-dates.js?v=journal55';
+import{groupIcon,groupDefs}from'./taxonomy.js?v=journal55';
+import{classifyPost,publicTaxonFilter,filterPublicPosts}from'./public-filter.js?v=journal55';
+import{libraryText}from'./library-words.js?v=journal55';
+import{libraryKey,librarySelection,readLibrary,writeLibrary}from'./library-store.js?v=journal55';
 const $=s=>document.querySelector(s),escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=id=>'<svg class="ui-icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 let config,ready,mode='recent',query='',kind='all',category='all',limit=30,queue=Promise.resolve(),toastTimer;
-const saved=new Map(),known=new Map();
+const saved=new Map(),known=new Map(),tabState=new Map();
 const t=key=>libraryText(config?.locale()||'ko',key);
 const source=kind=>kind==='catalog'?config.tr('Photo guide'):kind==='private'?config.notebook():config.discover();
 function register(kind,record){const key=libraryKey(kind,record.id);if(key)known.set(key,{key,kind,id:record.id,record});return key}
@@ -40,7 +40,14 @@ function items(){
  return [...pool.values()].map(item=>({...item,...saved.get(item.key),...config.describe(item.kind,item.record)}));
 }
 function selected(){return librarySelection(items(),{mode,query,kind,category})}
-export function showLibrary(next='recent'){if(mode!==next){mode=next;query='';kind='all';category='all';limit=30;$('#library-query').value=''}refreshLibrary()}
+export function showLibrary(next='recent'){
+ if(mode!==next){
+  tabState.set(mode,{query,kind,category,limit});mode=next;
+  const restored=tabState.get(mode)||{query:'',kind:'all',category:'all',limit:30};
+  ({query,kind,category,limit}=restored);$('#library-query').value=query;
+ }
+ refreshLibrary();
+}
 export function refreshLibrary(){if(!config)return;document.querySelectorAll('[data-l]').forEach(e=>e.textContent=t(e.dataset.l));$('#global-search').setAttribute('aria-label',t('search'));$('#global-search').title=t('search');syncHearts();if(document.body.dataset.view==='library')render()}
 function render(){
  if(!config)return;const active=document.activeElement?.closest('#library')?document.activeElement:null,activeKey=active?.dataset.libraryOpen,activeLike=active?.dataset.likeKey;const all=items(),rows=librarySelection(all,{mode,query,kind,category}),number=n=>new Intl.NumberFormat(config.locale()).format(n);
