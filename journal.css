@@ -1086,3 +1086,10 @@ body[data-photo-layout=grid] .channel-placeholder-photo{height:auto;aspect-ratio
 #guide-clear:hover{background:#e8edda}
 #guide-clear:focus-visible{outline:2px solid #71845a;outline-offset:-2px}
 #guide-clear>.ui-icon{width:17px;height:17px}
+
+/* Keep the selected tab readable beside a separate result-count label. */
+#groups .group{max-width:100%;white-space:normal}
+#groups .group .group-label{min-width:0;overflow-wrap:anywhere}
+#groups .group .group-count{flex:none}
+.group-row>.result-count{justify-self:start;width:82px;max-width:100%;padding:7px 6px;border:1px solid #d2d4bd;border-radius:5px;background:#efefdf;color:#61704f;font-size:11px;line-height:1.5;text-align:center;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:600px){.group-row>.result-count{width:64px;padding:6px 4px;font-size:10px}}
