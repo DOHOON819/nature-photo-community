@@ -711,8 +711,7 @@ body[data-photo-layout=grid] .channel-entry-top .taxonomy-heading>.ui-icon{width
 body[data-photo-layout=grid] .channel-entry .public-photo{aspect-ratio:1;overflow:hidden;flex:none}
 body[data-photo-layout=grid] .channel-entry .public-photo img{width:100%;height:100%;min-height:0;max-height:none;object-fit:contain}
 body[data-photo-layout=grid] .channel-entry>.channel-entry-notes{display:flex;flex-direction:column;flex:1;padding:12px 1px 0}
-body[data-photo-layout=grid] .channel-entry-notes>.library-entry-like{padding-bottom:9px}
-body[data-photo-layout=grid] .channel-entry-notes h3{word-break:keep-all;overflow-wrap:anywhere;font-size:17px;line-height:1.5;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body[data-photo-layout=grid] .channel-entry-notes h3{word-break:keep-all;overflow-wrap:anywhere;font-size:17px;line-height:1.5;margin:0 0 9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 body[data-photo-layout=grid] .channel-entry-notes>p{display:none}
 body[data-photo-layout=grid] .channel-comments{margin-top:auto;padding:8px 0;min-height:36px;font-size:11px}
 body[data-photo-layout=grid] .channel-comments .ui-icon{width:14px;height:14px}
@@ -989,6 +988,21 @@ body[data-startup=error] main,body[data-startup=error] .mobile-nav,body[data-sta
  .book-page.companion-page{display:none}
  .book-page .mounted-photo{width:100%}
  .book-page .mounted-photo img{height:340px;max-height:48dvh}
+}
+
+/* Specimen names get the full card width; social controls share the lower edge. */
+.channel-actions{display:flex;align-items:center;gap:8px;margin-top:17px;padding-top:8px;border-top:1px dashed #c7bd9e}
+.channel-actions>.channel-comments{flex:1;min-width:0;min-height:44px;margin:0;padding:4px 0;border:0}
+.channel-actions>.organism-like{width:44px;height:44px;min-height:44px}
+.channel-actions>.channel-comments>.discussion-count{min-width:0;max-width:100%;flex:0 1 auto;white-space:normal;overflow-wrap:anywhere}
+body[data-photo-layout=grid] .channel-actions{margin-top:auto}
+body[data-photo-layout=grid] .channel-actions>.channel-comments{min-height:44px;margin:0;padding:4px 0}
+@media(max-width:600px){
+ body[data-photo-layout=grid] .channel-actions{gap:6px}
+ body[data-photo-layout=grid] .channel-actions .channel-comments-label,body[data-photo-layout=grid] .channel-actions .channel-comments-arrow{display:none}
+ body[data-photo-layout=grid] .channel-actions>.channel-comments{justify-content:flex-start;flex-wrap:wrap;gap:5px}
+ body[data-photo-layout=grid] .channel-actions>.channel-comments>.discussion-count{margin-inline-start:0}
+ body[data-photo-layout=grid] .channel-actions>.channel-comments>.ui-icon{width:18px;height:18px}
 }
 
 /* On the narrowest phones, the author keeps the full remaining line width. */
