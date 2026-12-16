@@ -1,11 +1,11 @@
-import{groupIcon}from'./taxonomy.js?v=journal11';
-import{FollowingFeed}from'./following-feed.js?v=journal11';
-import{readFollowing,validLogin}from'./identity.js?v=journal11';
-import{journalText}from'./journal-words.js?v=journal11';
-import{initJournal,refreshJournal,authorLink,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal11';
-import{localizedName,photographer}from'./names.js?v=journal11';
-import{languages,ko,dictionaries}from'./languages.js?v=journal11';
-import{parsePost,newPostUrl,getPage}from'./github.js?v=journal11';
+import{groupIcon}from'./taxonomy.js?v=journal12';
+import{FollowingFeed}from'./following-feed.js?v=journal12';
+import{readFollowing,validLogin}from'./identity.js?v=journal12';
+import{journalText}from'./journal-words.js?v=journal12';
+import{initJournal,refreshJournal,authorLink,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal12';
+import{localizedName,photographer}from'./names.js?v=journal12';
+import{languages,ko,dictionaries}from'./languages.js?v=journal12';
+import{parsePost,newPostUrl,getPage}from'./github.js?v=journal12';
 const $=s=>document.querySelector(s),escape=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=id=>'<svg class="ui-icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const groupDefs=[['flowering','Plants','Flowering plants'],['conifers','Plants','Gymnosperms'],['ferns','Plants','Ferns'],['mosses','Plants','Mosses'],['mammals','Animals','Mammals'],['reptiles','Animals','Reptiles'],['birds','Animals','Birds'],['amphibians','Animals','Amphibians'],['fish','Animals','Fish'],['insects','Animals','Insects'],['arachnids','Animals','Arachnids'],['molluscs','Animals','Molluscs'],['fungi','Fungi','Fungi']];
@@ -78,7 +78,7 @@ async function loadComments(id){
 
 $('#open').onclick=()=>$('#dialog').showModal();$('#close').onclick=()=>$('#dialog').close();$('#more-posts').onclick=()=>isFollowing()?loadFollowing():load(loadError&&retryReset);$('#upload').onsubmit=e=>{e.preventDefault();const f=e.currentTarget;window.open(newPostUrl({title:f.elements.title.value,category:({flowering:'Plants',conifers:'Plants',ferns:'Plants',mosses:'Plants',mammals:'Mammals',reptiles:'Reptiles',birds:'Birds',amphibians:'Amphibians',fish:'Fish',insects:'Insects',arachnids:'Other',molluscs:'Other',fungi:'Fungi'})[f.elements.category.value],group:f.elements.category.value,description:f.elements.description.value,instruction:tr('Attach your photo on the next GitHub page, then submit.')}),'_blank','noopener');$('#dialog').close()};
 let lastRefresh=0;window.addEventListener('focus',()=>{if(loadedCommunity&&Date.now()-lastRefresh>60000){lastRefresh=Date.now();comments.clear();if(isFollowing())loadFollowing(true);else load(true)}});
-initJournal({locale:()=>locale,tr,groupLabel,renderFeed:render,publicPosts:()=>[...posts,...followingFeed.snapshot().items],syncFollowing,showCommunity:(scroll=true)=>view('community',scroll)});language(locale);view(location.hash==='#guide'?'guide':'community',false);journalRoute();try{const [r,n]=await Promise.all([fetch('./catalog.json?v=journal11'),fetch('./species-names.json?v=journal11')]);if(!r.ok||!n.ok)throw Error();catalog=await r.json();speciesNames=await n.json();renderCatalog();hero()}catch{$('#catalog-status').hidden=false;$('#catalog-status').textContent=tr('Could not load photos.')}
+initJournal({locale:()=>locale,tr,groupLabel,renderFeed:render,publicPosts:()=>[...posts,...followingFeed.snapshot().items],syncFollowing,showCommunity:(scroll=true)=>view('community',scroll)});language(locale);view(location.hash==='#guide'?'guide':'community',false);journalRoute();try{const [r,n]=await Promise.all([fetch('./catalog.json?v=journal12'),fetch('./species-names.json?v=journal12')]);if(!r.ok||!n.ok)throw Error();catalog=await r.json();speciesNames=await n.json();renderCatalog();hero()}catch{$('#catalog-status').hidden=false;$('#catalog-status').textContent=tr('Could not load photos.')}
 
 function syncFollowing(){const changed=followingFeed.sync(readFollowing()),state=followingFeed.snapshot();if(changed&&state.busy)followingSyncPending=true;if(isFollowing()&&(changed||state.unloaded)&&!state.busy)loadFollowing();else render()}
 async function loadFollowing(refresh=false){const pending=refresh?followingFeed.refresh():followingFeed.load();render();await pending;refreshJournal();render();if(followingSyncPending){followingSyncPending=false;if(isFollowing())loadFollowing()}}

@@ -391,3 +391,48 @@ main.shell{padding-bottom:40px}.shell{width:min(1340px,calc(100% - 64px))}.foote
 .post-observer .observer-link{min-width:0;flex:1}
 .post-observer .observer-link>span:last-child{min-width:0;overflow-wrap:anywhere}
 @media(max-width:600px){#groups .group{gap:7px;padding:9px 11px;min-height:41px}#groups .group>.ui-icon{width:17px;height:17px}#catalog-grid .group-badge{gap:4px}#catalog-grid .group-badge>.ui-icon{width:13px;height:13px}.post-taxonomy{padding:6px 8px;gap:5px}.post-taxonomy>.ui-icon{width:13px;height:13px}}
+
+/* Keep a saved observation close to the top of a small screen. */
+#journal-status[data-kind=success]{position:fixed;inset-inline:auto;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;width:max-content;max-width:calc(100% - 36px);margin:0;padding:13px 20px;border:1px solid #738367;border-radius:13px;background:#3c5238;color:#f5f1dc;box-shadow:0 7px 25px #26341b2b;font-size:13px;line-height:1.7;overflow-wrap:anywhere;pointer-events:none}
+.book-index{z-index:5}
+.book-tools{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;z-index:5}
+.book-tools>#backup-journal{font-size:11px;min-height:38px;text-align:start;line-height:1.6;overflow-wrap:anywhere;padding:7px 0;min-width:0}
+.storage-disclosure{position:relative;flex:none}
+.storage-disclosure>summary{display:flex;align-items:center;justify-content:center;gap:7px;min-width:36px;min-height:38px;padding:7px 0;list-style:none;color:#78886a;font-size:11px;line-height:1.6;cursor:pointer}
+.storage-disclosure>summary::-webkit-details-marker{display:none}
+.storage-disclosure>summary>.ui-icon{width:18px;height:18px;flex:none;stroke-width:1.4}
+.has-records .storage-summary-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.storage-popover{position:absolute;top:calc(100% + 7px);inset-inline-start:0;width:275px;max-width:calc(100vw - 36px);padding:17px 19px;background:#fcf9ec;border:1px solid #c3ccb1;border-radius:11px;box-shadow:0 8px 25px #3a462426;color:#6d7a5c;text-align:start}
+.storage-popover>strong{display:block;font-size:12px;font-weight:600;line-height:1.6;margin-bottom:7px;overflow-wrap:anywhere}
+.book-index .storage-popover .storage-note{font-size:11px;line-height:1.85;margin:0;color:#798369}
+@media(max-width:800px){
+ .book-tools{grid-column:2;grid-row:3;justify-content:flex-end;gap:8px;margin:0;min-width:0}
+ .book-tools>#backup-journal{font-size:10px;max-width:135px;text-align:end}
+ .storage-popover{inset-inline-start:auto;inset-inline-end:0;width:310px}
+ .storage-summary-text{max-width:100px;overflow-wrap:anywhere}
+}
+@media(max-width:600px){
+ #journal-status[data-kind=success]{bottom:92px;font-size:12px;padding:11px 16px;max-width:calc(100% - 32px)}
+ .journal-toolbar{margin:19px 0 14px}
+ .journal-toolbar h1{font-size:26px}
+ .journal-toolbar .eyebrow{margin-bottom:6px}
+ .journal-tabs{margin-bottom:17px}
+ .journal-tabs button{min-height:44px}
+ .profile-pill>span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9em}
+ .has-records .book-index{gap:10px 12px;padding-bottom:12px}
+ .has-records .personal-cover{min-height:88px;padding:15px 23px;gap:16px}
+ .has-records .personal-cover .eyebrow{display:none}
+ .has-records .personal-cover h2{font-size:21px;margin:0 0 4px;line-height:1.4}
+ .has-records .personal-cover p{font-size:10px;line-height:1.5}
+ .has-records .personal-cover p strong{font-size:16px}
+ .has-records .cover-engraving{flex-basis:65px;width:65px;margin:-14px 0}
+ .has-records .book-filters{padding-bottom:9px}
+ .has-records .book-add{min-height:38px;padding:9px 12px}
+ .book-tools>#backup-journal{max-width:104px}
+ .storage-disclosure>summary{min-width:34px}
+}
+@media(max-width:360px){.has-records .personal-cover{padding-inline:19px;gap:10px}.has-records .personal-cover h2{font-size:19px}.has-records .cover-engraving{flex-basis:55px;width:55px}.book-tools{gap:5px}.book-tools>#backup-journal{max-width:90px}}
+
+.book-add{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+
+.storage-disclosure>summary:focus-visible{outline:2px solid #7f9269;outline-offset:3px;border-radius:8px;background:#ecf0e0}
