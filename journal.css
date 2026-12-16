@@ -1304,3 +1304,9 @@ body[data-photo-layout=list] #feed .post-heading h2:lang(ko),body[data-photo-lay
 .book-pagination #record-jump:hover{background:#e2e9ce;border-color:#93a078}
 .book-pagination #record-jump:focus-visible{outline:2px solid #526c3e;outline-offset:2px}
 @media(max-width:600px){.book-pagination #record-jump{font-size:12px}}
+
+/* Clear record details and keyboard focus make the photo index easier to scan. */
+.book-index-meta>time{font-size:12px;color:#645d46}
+.book-index-location{font-size:12px;color:#645d46}
+.book-index-group{font-size:11px;color:#5e6b4c}
+.book-index-choice:focus-visible{outline:3px solid #456137;outline-offset:4px}
