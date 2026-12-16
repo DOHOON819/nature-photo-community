@@ -210,9 +210,9 @@ function renderComments(id){
  const state=commentState(id);document.querySelectorAll('details.comments[data-id="'+id+'"]').forEach(d=>{
  const list=d.querySelector('.comment-list'),scroll=list.scrollTop;list.setAttribute('aria-busy',String(state.busy));list.setAttribute('aria-label',tr('Comments'));list.tabIndex=state.items.length?0:-1;
  list.innerHTML=state.items.length?state.items.map(c=>{
-  const login=String(c.user?.login||'GitHub'),identity=`<span class="comment-avatar" aria-hidden="true">${escape(Array.from(login)[0])}</span><strong>${escape(login)}</strong>`,author=validLogin(login)?`<a class="comment-author" href="#channel/${encodeURIComponent(login)}" aria-label="${escape(login+' · '+journalText(locale,'openChannel'))}">${identity}</a>`:`<span class="comment-author">${identity}</span>`;
+  const login=String(c.user?.login||'GitHub'),identity=`<span class="comment-avatar" aria-hidden="true">${escape(Array.from(login)[0])}</span><strong dir="ltr">${escape(login)}</strong>`,author=validLogin(login)?`<a class="comment-author" href="#channel/${encodeURIComponent(login)}" aria-label="${escape(login+' · '+journalText(locale,'openChannel'))}">${identity}</a>`:`<span class="comment-author">${identity}</span>`;
   const date=c.created_at&&Number.isFinite(Date.parse(c.created_at))?`<time datetime="${escape(c.created_at)}">${escape(new Intl.DateTimeFormat(locale,{dateStyle:'medium'}).format(new Date(c.created_at)))}</time>`:'';
-  return `<article class="comment"><header>${author}${date}</header><p>${escape(c.body)}</p></article>`;
+  return `<article class="comment"><header>${author}${date}</header><p dir="auto">${escape(c.body)}</p></article>`;
  }).join(''):state.loaded?`<p class="comments-empty">${escape(tr('No comments yet.'))}</p>`:'';
  list.scrollTop=scroll;const status=d.querySelector('.comment-status');status.innerHTML=state.error?`<p class="comment-error">${escape(tr('Could not load comments.'))}</p>`:state.busy?`<progress aria-label="${escape(tr('Comments'))}"></progress>`:'';
  const button=d.querySelector('.more-comments');button.hidden=!state.more&&!state.error;button.disabled=state.busy;button.textContent=state.error?journalText(locale,'retry'):tr('Load more');
