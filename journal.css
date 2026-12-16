@@ -694,23 +694,23 @@ body[data-photo-layout=grid] .channel-comments .ui-icon{width:14px;height:14px}
  body[data-photo-layout=grid] .channel-grid{gap:12px 10px}
  body[data-photo-layout=grid] .channel-entry{padding:9px}
  body[data-photo-layout=grid] .channel-entry>.channel-entry-top{padding-bottom:6px;margin-bottom:8px}
- body[data-photo-layout=grid] .channel-entry-top .taxonomy-heading{font-size:9px;gap:4px}
- body[data-photo-layout=grid] .channel-entry-notes h3{font-size:14px;line-height:1.45}
+ body[data-photo-layout=grid] .channel-entry-top .taxonomy-heading{font-size:11px;gap:4px}
+ body[data-photo-layout=grid] .channel-entry-notes h3{font-size:15px;line-height:1.45}
  body[data-photo-layout=grid] .channel-entry>.channel-entry-notes{padding-top:9px}
- body[data-photo-layout=grid] .channel-comments{font-size:10px;gap:5px;min-height:34px}
+ body[data-photo-layout=grid] .channel-comments{font-size:11px;gap:5px;min-height:34px}
  .channel-record-heading{gap:12px}.channel-record-heading>.public-view-options{letter-spacing:0}
 }
 @media(max-width:900px){body[data-photo-layout=grid] #feed.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){
  body[data-photo-layout=grid] #feed.catalog-grid{gap:13px 10px;margin-inline:0}
  body[data-photo-layout=grid] #feed .post-observer{padding:9px;min-height:44px}
- body[data-photo-layout=grid] #feed .observer-link{font-size:10px;gap:5px}
+ body[data-photo-layout=grid] #feed .observer-link{font-size:11px;gap:5px}
  body[data-photo-layout=grid] #feed .observer-avatar{width:22px;height:22px;font-size:10px}
  body[data-photo-layout=grid] #feed .card .body{padding:10px 10px 4px}
- body[data-photo-layout=grid] #feed .post-heading h2{font-size:14px;line-height:1.45;letter-spacing:-.2px}
+ body[data-photo-layout=grid] #feed .post-heading h2{font-size:15px;line-height:1.45;letter-spacing:0}
  body[data-photo-layout=grid] #feed .post-caption-meta time{display:none}
  body[data-photo-layout=grid] #feed .post-taxonomy{font-size:9px}
- body[data-photo-layout=grid] #feed .feed-comment-preview{font-size:10px;margin-top:7px;min-height:34px}
+ body[data-photo-layout=grid] #feed .feed-comment-preview{font-size:11px;margin-top:7px;min-height:34px}
  .public-view-options{gap:8px}.public-layout-buttons button{min-width:30px}
 }
 
@@ -817,9 +817,9 @@ body[data-journal=discover] #feed>.empty{padding:12px;margin-bottom:14px;backgro
 
 /* Taxonomic labels double as shortcuts to the corresponding photo collection. */
 #public-controls,.channel-filters{scroll-margin-top:calc(var(--journal-header-height,72px) + var(--journal-tabs-height,49px) + 12px)}
-#feed button.post-taxonomy,button.channel-quick-taxon{min-height:28px;min-width:0;max-width:100%;padding:4px 7px;gap:5px;border:1px solid #d5dbc5;border-radius:5px;background:#f0f2e6;color:#667b54;text-align:start;letter-spacing:0;cursor:pointer;line-height:1.5}
-body[data-photo-layout=grid] #feed button.post-taxonomy{padding:4px 7px;border:1px solid #d5dbc5;background:#f0f2e6;font-size:10px}
-button.channel-quick-taxon{display:inline-flex;align-items:center;font-size:10px}
+#feed button.post-taxonomy,button.channel-quick-taxon{min-height:28px;min-width:0;max-width:100%;padding:4px 7px;gap:5px;border:1px solid #d5dbc5;border-radius:5px;background:#f0f2e6;color:#536b43;text-align:start;letter-spacing:0;cursor:pointer;line-height:1.5}
+body[data-photo-layout=grid] #feed button.post-taxonomy{padding:4px 7px;border:1px solid #d5dbc5;background:#f0f2e6;font-size:11px}
+button.channel-quick-taxon{display:inline-flex;align-items:center;font-size:11px}
 button.channel-quick-taxon>span{min-width:0;overflow-wrap:anywhere}button.channel-quick-taxon>.ui-icon{flex:none}
 #feed button.post-taxonomy[aria-pressed=true],button.channel-quick-taxon[aria-pressed=true]{background:#dfe7cd;border-color:#9aaf7e;color:#405b35}
 #feed button.post-taxonomy:hover,button.channel-quick-taxon:hover{border-color:#8ba070}
@@ -838,3 +838,8 @@ button.channel-quick-taxon>span{min-width:0;overflow-wrap:anywhere}button.channe
 #channel-match-count{white-space:nowrap;font-variant-numeric:tabular-nums}
 .channel-grid{scroll-margin-top:calc(var(--journal-header-height,72px) + var(--journal-tabs-height,49px) + 12px)}
 @media(max-width:600px){#channel-query{font-size:12px}#channel-search{margin-top:10px}.channel-record-heading>.public-view-options{gap:6px}}
+
+/* Stronger ink for the small labels that identify shared observations. */
+#feed .observer-anonymous,#feed .post-caption-meta time{color:#5f6b53}
+body[data-photo-layout=grid] #feed .feed-comment-preview,.channel-comments{color:#536b43}
+.channel-entry-top>span:last-child{color:#756344}
