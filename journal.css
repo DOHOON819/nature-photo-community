@@ -497,3 +497,12 @@ main.shell{padding-bottom:40px}.shell{width:min(1340px,calc(100% - 64px))}.foote
 .book-spread{scroll-margin-top:calc(var(--journal-header-height,72px) + 12px)}
 @media(max-width:600px){.book-pagination{bottom:calc(var(--journal-nav-inset,80px) + 8px);gap:10px;max-width:calc(100% - 12px);padding:7px 9px;margin-bottom:10px}.book-page-position select{font-size:10px}}
 body:has(#notebook-content:not([hidden]) .book-pagination:not([hidden])) #journal-status[data-kind=success]{bottom:calc(var(--journal-nav-inset,0px) + 88px)}
+
+/* A persistent index search sits above the private volume. */
+#journal-search{display:flex;align-items:center;gap:12px;max-width:100%;margin:0 0 18px;padding:4px 14px;border:1px solid #c6cfb8;border-radius:8px;background:#faf9ef;box-shadow:0 2px 0 #d7deca66}
+#journal-search[hidden]{display:none}#journal-search>.ui-icon{width:19px;height:19px;flex:none;color:#7c8b68;stroke-width:1.3}
+#book-query{min-width:0;flex:1;width:100%;height:43px;padding:8px 0;border:0;background:transparent;border-radius:0;box-shadow:none;font-size:13px;color:#4f6246;outline:none}
+#book-query::placeholder{color:#8b957f;opacity:1}#journal-search:focus-within{border-color:#7b9065;outline:2px solid #c2cdaa;outline-offset:2px}
+#book-match-count{flex:none;padding-inline-start:10px;border-inline-start:1px solid #d8decd;font:12px Georgia,serif;color:#7d896c;white-space:nowrap}
+.no-matching-page>.ui-icon{width:48px;height:48px;color:#9b9f79;stroke-width:.9;margin-bottom:25px}.no-matching-page .secondary{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;background:#e4e3cc;border:1px solid #bfc29d;color:#66744d}
+@media(max-width:600px){#journal-search{margin-bottom:15px;gap:10px;padding:2px 12px}#book-query{font-size:12px;height:40px}#book-match-count{font-size:11px;padding-inline-start:8px}}
