@@ -1,4 +1,4 @@
-import {validLogin} from './identity.js?v=journal18';
+import {validLogin} from './identity.js?v=journal19';
 
 export function routeFromHash(hash){
  if(hash==='#guide')return{view:'guide',mode:'mine',channel:null};

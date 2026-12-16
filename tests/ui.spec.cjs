@@ -57,15 +57,15 @@ let browser;
   await page.locator('#search').fill('Matteuccia struthiopteris');assert.equal(await page.locator('.specimen').count(),1);
   await page.locator('.photo-button').click();await page.waitForFunction(()=>document.querySelector('#detail').open);
   assert.equal(await page.locator('.detail-image').evaluate(e=>getComputedStyle(e).objectFit),'contain');
-  assert.match(await page.locator('#detail-title').textContent(),/청나래고사리/);
+  assert.match(await page.locator('#detail-title').textContent(),/청나래고사리/);assert.equal(await page.locator('#detail-prev').isDisabled(),true);assert.equal(await page.locator('#detail-next').isDisabled(),true);
   assert.ok((await page.locator('.detail-info a').first().getAttribute('href')).startsWith('https://creativecommons.org/'));
   const detailLocales=await page.locator('#lang option').evaluateAll(es=>es.map(e=>e.value));
   for(const width of [320,390,1024]){
     await page.setViewportSize({width,height:800});
     for(const locale of detailLocales){
       await page.locator('#lang').selectOption(locale,{force:true});
-      const layout=await page.locator('#detail').evaluate(e=>{const body=e.querySelector('.detail-layout'),close=e.querySelector('#detail-close');body.scrollTop=body.scrollHeight;const r=close.getBoundingClientRect();return {overflow:e.scrollWidth>e.clientWidth+1||body.scrollWidth>body.clientWidth+1,closeVisible:r.top>=0&&r.bottom<=innerHeight,fit:getComputedStyle(e.querySelector('.detail-image')).objectFit}});
-      assert.equal(layout.overflow,false,'species detail overflow '+width+' '+locale);assert.equal(layout.closeVisible,true,'species close visible '+width+' '+locale);assert.equal(layout.fit,'contain');
+      const layout=await page.locator('#detail').evaluate(e=>{const body=e.querySelector('.detail-layout'),close=e.querySelector('#detail-close');body.scrollTop=body.scrollHeight;const r=close.getBoundingClientRect();return {overflow:e.scrollWidth>e.clientWidth+1||body.scrollWidth>body.clientWidth+1,closeVisible:r.top>=0&&r.bottom<=innerHeight,nextVisible:e.querySelector('#detail-next').getBoundingClientRect().bottom<=innerHeight,fit:getComputedStyle(e.querySelector('.detail-image')).objectFit}});
+      assert.equal(layout.overflow,false,'species detail overflow '+width+' '+locale);assert.equal(layout.closeVisible,true,'species close visible '+width+' '+locale);assert.equal(layout.nextVisible,true,'species navigation visible '+width+' '+locale);assert.equal(layout.fit,'contain');
     }
     await page.locator('#lang').selectOption('ko',{force:true});await page.locator('.detail-layout').evaluate(e=>e.scrollTop=0);await page.screenshot({path:path.join(output,'species-detail-'+width+'.png')});
   }
@@ -74,6 +74,20 @@ let browser;
   assert.equal(await page.locator('#detail').evaluate(e=>e.open),false);
   await page.locator('#search').fill('not-a-known-species');assert.equal(await page.locator('.specimen').count(),0);assert.equal(await page.locator('#catalog-status').isVisible(),true);
   await page.locator('#search').fill('');
+  const fernSequence=catalog.filter(p=>p.group==='ferns');
+  await page.locator('.photo-button').first().click();assert.equal(await page.locator('#detail .viewer-page-nav span').textContent(),'1 / 75');assert.equal(await page.locator('#detail-prev').isDisabled(),true);
+  await page.keyboard.press('ArrowRight');assert.equal(await page.locator('.detail-image').getAttribute('src'),fernSequence[1].image);assert.equal(await page.locator('.detail-actions .primary').getAttribute('href'),fernSequence[1].source);assert.equal(await page.locator('.detail-actions .secondary').getAttribute('href'),fernSequence[1].photoSource);
+  for(let i=1;i<24;i++)await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#detail .viewer-page-nav span').textContent(),'25 / 75');await page.keyboard.press('Escape');await page.waitForFunction(id=>document.activeElement.dataset.photo===String(id),fernSequence[24].id);assert.equal(await page.locator('.specimen').count(),48);
+  await page.locator('#hero-small-a').click();assert.equal(await page.locator('.detail-image').getAttribute('src'),catalog.find(p=>p.group==='insects').image);assert.equal(await page.locator('#detail .viewer-page-nav span').textContent(),'1 / 75');await page.keyboard.press('Escape');await page.waitForFunction(()=>document.activeElement.id==='hero-small-a');assert.equal(await page.locator('.group.selected').getAttribute('data-group'),'ferns');
+  await page.setViewportSize({width:390,height:844});await page.locator('.photo-button').first().click();
+  const detailTouch=await context.newCDPSession(page);await detailTouch.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+  async function swipeDetail(dx,dy=0){
+    await page.locator('#detail .detail-layout').evaluate(e=>e.scrollTop=0);const r=await page.locator('.detail-photo-mount').boundingBox(),x=r.x+r.width/2,y=r.y+Math.min(r.height/2,120),points=t=>[{id:1,x:x+dx*t,y:y+dy*t}];
+    await detailTouch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points(0)});for(const t of [.2,.4,.6,.8,1])await detailTouch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:points(t)});await detailTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(120);
+  }
+  await swipeDetail(-110);assert.equal(await page.locator('.detail-image').getAttribute('src'),fernSequence[1].image);await swipeDetail(110);assert.equal(await page.locator('.detail-image').getAttribute('src'),fernSequence[0].image);await swipeDetail(10,-100);assert.equal(await page.locator('.detail-image').getAttribute('src'),fernSequence[0].image);
+  await page.locator('#lang').selectOption('ar',{force:true});await swipeDetail(110);assert.equal(await page.locator('.detail-image').getAttribute('src'),fernSequence[1].image);await page.locator('#lang').selectOption('ko',{force:true});await page.locator('#detail .detail-layout').evaluate(e=>e.scrollTop=0);await page.screenshot({path:path.join(output,'species-page-navigation-mobile.png')});
+  await detailTouch.send('Emulation.setTouchEmulationEnabled',{enabled:false});await detailTouch.detach();await page.keyboard.press('Escape');await page.waitForFunction(id=>document.activeElement.dataset.photo===String(id),fernSequence[1].id);await page.setViewportSize({width:1440,height:1000});
   for(const kingdom of ['Plants','Animals','Fungi']){
     await page.locator('[data-kingdom="'+kingdom+'"]').click();
     const ids=await page.locator('#groups [data-group]').evaluateAll(es=>es.map(e=>e.dataset.group));

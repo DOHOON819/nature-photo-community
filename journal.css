@@ -506,3 +506,10 @@ body:has(#notebook-content:not([hidden]) .book-pagination:not([hidden])) #journa
 #book-match-count{flex:none;padding-inline-start:10px;border-inline-start:1px solid #d8decd;font:12px Georgia,serif;color:#7d896c;white-space:nowrap}
 .no-matching-page>.ui-icon{width:48px;height:48px;color:#9b9f79;stroke-width:.9;margin-bottom:25px}.no-matching-page .secondary{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;background:#e4e3cc;border:1px solid #bfc29d;color:#66744d}
 @media(max-width:600px){#journal-search{margin-bottom:15px;gap:10px;padding:2px 12px}#book-query{font-size:12px;height:40px}#book-match-count{font-size:11px;padding-inline-start:8px}}
+
+/* Reference photographs turn like the pages of the personal field guide. */
+.detail-photo-mount{touch-action:pan-y pinch-zoom}
+#detail .detail-page-nav{flex:none;padding:10px 24px;margin:0;border-top:1px solid #c3b58f;background:#eee5cf;box-shadow:0 -4px 15px #6051310b;min-height:66px;gap:18px}
+#detail .detail-page-nav button{width:44px;height:44px;flex:none;border-color:#beb18a;background:#faf3df;color:#697653}
+#detail .detail-page-nav span{font:14px Georgia,serif;color:#887750}
+@media(max-width:600px){#detail .detail-page-nav{padding:8px 20px max(8px,env(safe-area-inset-bottom));min-height:63px}}
