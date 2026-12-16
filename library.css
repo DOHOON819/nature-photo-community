@@ -169,3 +169,9 @@ body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview>span{min-
  .mobile-nav>button>span:last-child:lang(ko){word-break:keep-all}
  .mobile-nav>button:focus-visible{outline:2px solid #4c693d;outline-offset:-4px}
 }
+
+/* Catalog names retain the same meaning in the saved collection. */
+.library-photo[data-library-open^="catalog:"]>small{font-size:12px;color:#676046}
+.library-photo strong.library-scientific-name{font-family:Georgia,serif;font-style:italic;letter-spacing:0;word-break:normal}
+.library-photo[data-library-open^="catalog:"]>.library-name-note{font-family:inherit;font-style:normal;font-size:11px;color:#72674d}
+.library-photo>.library-name-note:lang(ko){word-break:keep-all;overflow-wrap:anywhere}
