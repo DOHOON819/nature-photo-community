@@ -1,0 +1,41 @@
+{
+  "id": "/nature-photo-community/",
+  "name": "Мій польовий путівник",
+  "short_name": "Мій польовий путівник",
+  "lang": "uk",
+  "start_url": "../#observations",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#f4f3e9",
+  "theme_color": "#354c3b",
+  "icons": [
+    {
+      "src": "../assets/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/app-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Мій польовий путівник",
+      "url": "../#notebook"
+    },
+    {
+      "name": "Бібліотека",
+      "url": "../#library/recent"
+    }
+  ]
+}
