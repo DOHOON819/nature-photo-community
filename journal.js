@@ -1,3 +1,5 @@
+import{bindPhotoDrop}from'./photo-drop.js?v=journal116';
+import{singlePhotoText}from'./photo-drop-words.js?v=journal116';
 import{bindChannelLink}from'./channel-link.js?v=journal111';
 import{searchClearText}from'./search-clear-words.js?v=journal81';
 import{bindPhotoRetry,bindPhotoPreviews}from'./photo-retry.js?v=journal90';
@@ -53,6 +55,7 @@ export function initJournal(options){
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>navigateMode(b.dataset.mode));
  $('#upload').onsubmit=saveObservation;
  $('#record-photo').onchange=updateRecordPreview;
+ bindPhotoDrop({picker:$('.photo-picker'),input:$('#record-photo'),dialog:$('#dialog'),enabled:()=>!$('#draft-photo-viewer')?.open&&!$('#upload .form-submit').disabled,onMultiple:()=>{$('#record-error').textContent=singlePhotoText(config.locale())},onError:()=>{$('#record-error').textContent=text('photoError')}});
  $('#dialog').addEventListener('close',clearRecordPreview);
  document.addEventListener('click',event=>{if(!event.target.closest('.book-tools'))$('.storage-disclosure[open]')?.removeAttribute('open');const publicPhoto=event.target.closest('[data-public-photo],[data-public-comments]');if(publicPhoto){const source=publicPhoto.closest('.channel-grid')?channelPosts:config.visiblePosts(),post=source.find(p=>p.id===Number(publicPhoto.dataset.publicPhoto||publicPhoto.dataset.publicComments));if(post)openPublicPhoto(post,publicPhoto)}const target=event.target.closest('[data-open-upload],#open');if(target)openRecord();const visit=event.target.closest('a[href^="#channel/"]');if(visit){event.preventDefault();if(!channel)pendingChannelOrigin=captureChannelOrigin(visit);location.hash=visit.getAttribute('href')}});
  enablePageSwipe($('#notebook-content'),'.book-spread',step=>turnBook(spread+step));
