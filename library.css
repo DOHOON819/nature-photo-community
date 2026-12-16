@@ -55,3 +55,11 @@ body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview{flex:1;wi
 body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview>.ui-icon{flex:none}
 body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview>span{min-width:0}
 @media(max-width:600px){body[data-photo-layout=grid] #feed .post-actions{margin-top:8px;gap:6px}body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview{padding-inline:6px;gap:4px}}
+
+/* Date rules turn saved photographs into a compact reading journal. */
+.library-summary:has(+ #library-grid[data-timeline=true]){margin-bottom:0}
+#library-grid[data-timeline=true]{row-gap:10px}
+.library-date{grid-column:1/-1;display:flex;align-items:center;gap:9px;min-width:0;margin:12px 0 0;font:600 13px/20px 'Batang',Georgia,serif;color:#788268}
+.library-date:first-child{margin-top:0}.library-date>.ui-icon{width:16px;height:16px;flex:none;color:#929b7d}.library-date>time{min-width:0;overflow-wrap:anywhere}
+.library-date:after{content:'';min-width:16px;flex:1;border-top:1px solid #bdc3a7;border-bottom:1px solid #fffdf277;height:2px}
+@media(max-width:600px){.library-date{font-size:12px;gap:7px}.library-date>.ui-icon{width:14px;height:14px}}
