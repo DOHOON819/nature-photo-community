@@ -21,7 +21,7 @@ function syncHearts(){document.querySelectorAll('[data-like-key]').forEach(b=>{c
 function fail(){clearTimeout(toastTimer);$('#library-message').textContent=config.saveError();toastTimer=setTimeout(()=>$('#library-message').textContent='',8000)}
 function mutate(kind,record,like){
  const key=register(kind,record);if(!key)return Promise.resolve();
- queue=queue.catch(()=>{}).then(async()=>{await ready;const before=saved.get(key)||{key,kind,id:record.id,viewedAt:0,likedAt:0};const next={...before,...(kind==='public'?{post:record}:{}),...(like?{likedAt:before.likedAt?0:Date.now()}:{viewedAt:Date.now()})};const stored=await writeLibrary(next);saved.set(key,stored);syncHearts();if(document.body.dataset.view==='library'){const focus=document.activeElement?.closest('#library')?document.activeElement.dataset.likeKey:null;render();if(focus){const button=[...document.querySelectorAll('#library [data-like-key]')].find(b=>b.dataset.likeKey===focus);(button||$('#library-query')).focus({preventScroll:true})}}}).catch(fail);
+ queue=queue.catch(()=>{}).then(async()=>{await ready;const before=saved.get(key)||{key,kind,id:record.id,viewedAt:0,likedAt:0};const next={...before,...(kind==='public'?{post:record}:{}),...(like?{likedAt:before.likedAt?0:Date.now()}:{viewedAt:Date.now()})};const stored=await writeLibrary(next);saved.set(key,stored);syncHearts();if(document.body.dataset.view==='library')render()}).catch(fail);
  return queue;
 }
 export function remember(kind,record){return mutate(kind,record,false)}
@@ -57,7 +57,7 @@ export function showLibrary(next='recent'){
 }
 export function refreshLibrary(){if(!config)return;document.querySelectorAll('[data-l]').forEach(e=>e.textContent=t(e.dataset.l));$('#global-search').setAttribute('aria-label',t('search'));$('#global-search').title=t('search');syncHearts();if(document.body.dataset.view==='library')render()}
 function render(){
- if(!config)return;const active=document.activeElement?.closest('#library')?document.activeElement:null,activeKey=active?.dataset.libraryOpen,activeLike=active?.dataset.likeKey;const all=items(),rows=librarySelection(all,{mode,query,kind,category}),number=n=>new Intl.NumberFormat(config.locale()).format(n);
+ if(!config)return;const active=document.activeElement?.closest('#library')?document.activeElement:null,activeKey=active?.dataset.libraryOpen,activeLike=active?.dataset.likeKey,activeLikeIndex=activeLike?[...document.querySelectorAll('#library-grid [data-like-key]')].indexOf(active):-1;const all=items(),rows=librarySelection(all,{mode,query,kind,category}),number=n=>new Intl.NumberFormat(config.locale()).format(n);
  document.title=t(mode==='all'?'all':'library');$('#library-query').placeholder=t('search');$('#library-query').setAttribute('aria-label',t('search'));$('#library-clear').hidden=!query;$('#library-clear').setAttribute('aria-label',searchClearText(config.locale()));$('#library-clear').title=searchClearText(config.locale());
  $('#library-source').innerHTML=['all','catalog','public','private'].map(type=>`<option value="${type}">${escape(type==='all'?config.tr('All'):source(type))}</option>`).join('');$('#library-source').value=kind;$('#library-source').dataset.filtered=String(kind!=='all');$('#library-source').setAttribute('aria-label',config.tr('Photo'));$('#library-source-label').innerHTML=icon('photos')+escape(config.tr('Photo'));$('#library-category-label').innerHTML=icon('leaf')+escape(config.tr('Category'));
  const scoped=librarySelection(all,{mode,query,kind}).map(p=>p.record),option=(id,label)=>`<option value="${id}">${escape(label)} · ${number(filterPublicPosts(scoped,{category:id}).length)}</option>`;
@@ -73,7 +73,11 @@ function render(){
   return `${divider}<article class="library-card" data-library-day="${day?.key||''}" data-library-kingdom="${escape(taxon.kingdom)}"><div class="library-card-top"><button type="button" class="library-taxon" data-library-taxon="${escape(publicTaxonFilter(p.record))}" aria-pressed="${category===publicTaxonFilter(p.record)}" aria-label="${escape(config.tr('Category')+' · '+config.groupLabel(group))}">${icon(groupIcon(group))}<span>${escape(config.groupLabel(group))}</span></button>${likeButton(p.kind,p.record)}</div><button class="library-photo" data-library-open="${escape(p.key)}" aria-label="${escape(p.title+(subtitle?' · '+subtitle:''))}"><span class="photo-preview-frame"><img src="${escape(p.image)}" alt="" loading="lazy"></span><strong${scientific?' class="library-scientific-name" lang="la" dir="ltr"':''}>${escape(p.title)}</strong>${subtitle?`<small${p.kind==='catalog'?(scientific?' class="library-name-note"':' lang="la" dir="ltr"'):''}>${escape(subtitle)}</small>`:''}</button><div class="library-origin"><span>${icon(p.kind==='public'?'photos':p.kind==='private'?'book':'grid')}<small>${escape(source(p.kind))}</small></span>${author}</div>${p.credit||''}</article>`;
  }).join('');
  bindPhotoPreviews($('#library-grid'),{message:config.tr('Could not load photos.'),selector:'[data-library-open]'});
- if(activeKey||activeLike){const target=[...document.querySelectorAll('#library [data-library-open],#library [data-like-key]')].find(e=>activeKey?e.dataset.libraryOpen===activeKey:e.dataset.likeKey===activeLike);(target||$('#library-query')).focus({preventScroll:true})}
+ if(activeKey||activeLike){
+  let target=[...document.querySelectorAll('#library [data-library-open],#library [data-like-key]')].find(e=>activeKey?e.dataset.libraryOpen===activeKey:e.dataset.likeKey===activeLike);
+  if(!target&&mode==='liked'&&activeLikeIndex>=0){const hearts=[...document.querySelectorAll('#library-grid [data-like-key]')];target=hearts[Math.min(activeLikeIndex,hearts.length-1)]}
+  (target||$('#library-query')).focus({preventScroll:true});
+ }
 }
 function revealLibraryKey(key){
  const index=selected().findIndex(p=>p.key===key);if(index<0)return null;
