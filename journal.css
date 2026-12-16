@@ -1102,3 +1102,9 @@ body[data-photo-layout=grid] .channel-placeholder-photo{height:auto;aspect-ratio
 #upload .record-field-heading>output{flex:none;font:11px/1.6 Georgia,serif;color:#7a8069;white-space:nowrap;font-variant-numeric:tabular-nums}
 #upload .record-field-heading>output[data-full=true]{color:#3e5d36;font-weight:700}
 #upload textarea{--entry-line:1.9em;line-height:var(--entry-line);background:repeating-linear-gradient(transparent 0,transparent calc(var(--entry-line) - 1px),#c5b79744 calc(var(--entry-line) - 1px),#c5b79744 var(--entry-line)),#fffdf7}
+
+/* Notebook search controls match the touch targets used in the photo guide. */
+#book-clear,#book-index-clear{width:44px;height:44px;min-height:44px;padding:12px;border-radius:5px}
+#book-query,#book-index-query{min-height:44px}
+#book-index-clear:hover{background:#e8ecd9}
+#book-index-clear:focus-visible{outline:2px solid #71845a;outline-offset:-2px}
