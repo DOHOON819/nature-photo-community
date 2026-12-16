@@ -16,6 +16,7 @@ test('only valid author logins become channel routes',()=>{
 });
 test('reference guide links retain every subgroup and whole-kingdom selection',()=>{
  for(const [group,kingdom] of groupDefs){const route=routeFromHash(guideHash(kingdom,group));assert.equal(route.view,'guide');assert.deepEqual(route.guide,{kingdom,group})}
- for(const kingdom of ['Plants','Animals','Fungi'])assert.deepEqual(routeFromHash(guideHash(kingdom,'all')).guide,{kingdom,group:'all'});
+ for(const kingdom of ['All','Plants','Animals','Fungi'])assert.deepEqual(routeFromHash(guideHash(kingdom,'all')).guide,{kingdom,group:'all'});
+ assert.deepEqual(routeFromHash('#guide').guide,{kingdom:'All',group:'all'});
  for(const hash of ['#guide/%broken','#guide/../../other','#guide/%3Cscript%3E','#guide/unknown']){const route=routeFromHash(hash);assert.equal(route.view,'guide');assert.equal(route.guide,null)}
 });

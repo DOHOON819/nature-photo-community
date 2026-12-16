@@ -33,6 +33,8 @@ let browser;
   await page.goto(url.split('#')[0]+'#guide',{waitUntil:'networkidle'});
   await page.waitForFunction(()=>document.querySelectorAll('.specimen').length===24);
   assert.equal(await page.locator('#total-count').textContent(),'975');
+  assert.equal(await page.locator('#kingdoms .selected').getAttribute('data-kingdom'),'All');assert.match(await page.locator('#result-count').textContent(),/^975 /);
+  await page.locator('#search').fill('청나래고사리');assert.equal(await page.locator('.specimen').count(),1);await page.locator('#search').fill('');
   assert.equal(await page.locator('#lang option').count(),50);
   assert.equal(await page.locator('video,iframe').count(),0);
   await page.locator('#hero-large img').evaluate(e=>e.decode());

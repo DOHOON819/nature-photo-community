@@ -735,6 +735,12 @@ body[data-journal=discover] #feed>.empty{padding:12px;margin-bottom:14px;backgro
 .discovery-group-link:hover{background:#e6edda}
 .discovery-group-link:focus-visible{outline:2px solid #71875d;outline-offset:-3px}
 .discovery-card>button>strong{margin-top:11px}
+.kingdoms{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kingdom[data-kingdom=All] .kingdom-icon{background:#ebe9dd;color:#6a7259}
+.kingdom[data-kingdom=Plants] .kingdom-icon{background:#e7eedf;color:#657e48}
+.kingdom[data-kingdom=Animals] .kingdom-icon{background:#e7eded;color:#527a7c}
+.kingdom[data-kingdom=Fungi] .kingdom-icon{background:#f3e9db;color:#9d7241}
+@media(max-width:600px){.kingdoms{gap:6px}.kingdom{flex-direction:column;flex-wrap:nowrap;gap:4px;padding:8px 4px;min-height:58px}.kingdom .kingdom-label{font-size:11px}.kingdom .kingdom-icon{width:22px;height:22px}}
 @media(max-width:1000px){#discovery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){
  body{padding-bottom:calc(var(--journal-nav-inset,80px) + 12px)}

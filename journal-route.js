@@ -1,15 +1,15 @@
-import {validLogin} from './identity.js?v=journal34';
-import {groupDefs} from './taxonomy.js?v=journal34';
+import {validLogin} from './identity.js?v=journal35';
+import {groupDefs} from './taxonomy.js?v=journal35';
 
 export function guideHash(kingdom,group){return '#guide/'+(group==='all'?kingdom:group)}
 
 export function routeFromHash(hash){
  if(hash==='#notebook')return{view:'community',mode:'mine',channel:null};
  if(hash==='#community')return{view:'community',mode:'discover',channel:null};
- if(hash==='#guide')return{view:'guide',mode:'mine',channel:null};
+ if(hash==='#guide')return{view:'guide',mode:'mine',channel:null,guide:{kingdom:'All',group:'all'}};
  if(String(hash).startsWith('#guide/')){
   let key='';try{key=decodeURIComponent(String(hash).slice(7))}catch{}
-  const entry=groupDefs.find(([id])=>id===key),guide=entry?{kingdom:entry[1],group:entry[0]}:['Plants','Animals','Fungi'].includes(key)?{kingdom:key,group:'all'}:null;
+  const entry=groupDefs.find(([id])=>id===key),guide=entry?{kingdom:entry[1],group:entry[0]}:['All','Plants','Animals','Fungi'].includes(key)?{kingdom:key,group:'all'}:null;
   return{view:'guide',mode:'mine',channel:null,guide};
  }
  if(hash==='#observations')return{view:'community',mode:'discover',channel:null};
