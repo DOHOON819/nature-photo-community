@@ -11,8 +11,18 @@ export function normalizeSaved(value){
  return item;
 }
 export function librarySelection(items,{mode='recent',query='',kind='all'}={}){
- const terms=String(query).normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
- return items.filter(p=>(mode==='all'||(mode==='liked'?p.likedAt:p.viewedAt))&&(kind==='all'||kind===p.kind)&&terms.every(term=>String(p.search||'').normalize('NFKC').toLowerCase().includes(term))).sort((a,b)=>mode==='all'?0:(mode==='liked'?b.likedAt-a.likedAt:b.viewedAt-a.viewedAt));
+ const normalize=value=>String(value||'').normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' '),phrase=normalize(query),terms=phrase.split(' ').filter(Boolean);
+ const matches=items.filter(p=>(mode==='all'||(mode==='liked'?p.likedAt:p.viewedAt))&&(kind==='all'||kind===p.kind)&&terms.every(term=>normalize(p.search).includes(term)));
+ if(mode!=='all')return matches.sort((a,b)=>mode==='liked'?b.likedAt-a.likedAt:b.viewedAt-a.viewedAt);
+ const relevance=item=>{if(!terms.length)return 0;const names=(item.names||[item.title]).filter(Boolean).map(normalize);return names.some(n=>n===phrase)?0:names.some(n=>n.startsWith(phrase))?1:names.some(n=>terms.every(term=>n.includes(term)))?2:3};
+ const ranked=new Map();for(const item of matches){const score=relevance(item);if(!ranked.has(score))ranked.set(score,[]);ranked.get(score).push(item)}
+ const result=[];
+ for(const score of [...ranked.keys()].sort((a,b)=>a-b)){
+  const bucket=ranked.get(score),order=['public','private','catalog'],queues=order.map(type=>bucket.filter(p=>p.kind===type));
+  // Show shared observations early without burying either personal or reference photos.
+  while(queues.some(q=>q.length))for(const queue of queues)if(queue.length)result.push(queue.shift());
+ }
+ return result;
 }
 let database;
 function open(){return database||=(new Promise((resolve,reject)=>{const req=indexedDB.open('nature-observation-library',1);req.onupgradeneeded=()=>req.result.createObjectStore('items',{keyPath:'key'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})).catch(e=>{database=null;throw e})}

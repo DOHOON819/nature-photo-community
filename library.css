@@ -18,3 +18,13 @@ label .optional-label{font-size:11px;color:#879077;font-weight:400;margin-inline
 @media(max-width:600px){#library{padding-top:22px}.library-heading{margin-bottom:18px}.library-heading h1{font-size:27px}.library-heading>.ui-icon{width:36px;height:36px}.library-tabs{gap:6px}.library-tabs>button{font-size:11px;padding:9px 6px;flex-direction:column}.library-tabs .ui-icon{width:18px;height:18px}#library-search{grid-template-columns:1fr;gap:8px}#library-source{max-width:100%;padding:9px}#library-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}.library-photo strong{font-size:15px;margin:11px 10px 5px}.library-photo>small{font-size:10px;margin-inline:10px}.library-card-top{padding:6px 8px}.library-card-top>small{font-size:9px}.library-card>.library-credit{font-size:8px;padding:8px 10px}.mobile-nav>button{font-size:8px}#global-search{width:32px;height:32px;padding:7px}.topbar{gap:6px}.brand{font-size:13px}.brand-mark{width:29px;height:29px}.locale-menu summary{padding-inline:7px}#public-viewer .public-viewer-actions{gap:8px}#public-viewer .viewer-page-nav{padding-inline:12px;gap:8px}}
 
 @media(min-width:801px) and (max-width:1100px){.topbar .topnav{display:flex}.topnav .ui-icon{display:block}.topnav .navbutton>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.topnav .navbutton{width:38px;min-width:38px;padding:9px}}
+
+/* Compact library controls leave more space for photographs. */
+.library-heading h1{margin:0 0 7px}.library-heading .eyebrow{margin:0;font-weight:400;color:#879077}
+.library-tabs{padding-bottom:10px;margin-bottom:14px}
+#library-search{grid-template-columns:minmax(0,1fr)}
+.library-summary{margin:12px 0 16px;min-height:40px}
+.library-summary #library-source{width:auto;max-width:75%;min-width:130px;padding:10px 34px 10px 12px;border-radius:8px;background-color:#eeeedf;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='m2 2 5 5 5-5' fill='none' stroke='%23667754' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+[dir=rtl] .library-summary #library-source{padding:10px 12px 10px 34px;background-position:left 10px center}
+#library-search-note{margin:9px 0 0;font-size:11px}#library-search-note:empty{display:none}
+@media(max-width:600px){.library-heading{margin-bottom:16px}.library-heading h1{font-size:25px}.library-tabs>button{font-size:10px;min-height:56px;padding:8px 5px}.library-summary{margin:10px 0 12px}#library-query{padding-block:12px}}
