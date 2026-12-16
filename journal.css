@@ -1160,3 +1160,9 @@ body[data-photo-layout=grid] .feed-placeholder-photo{height:auto;aspect-ratio:1}
 .book-page .page-actions .text-button{font-size:12px;color:#645a3e}
 
 .book-page .observation-label h2:lang(ko){word-break:keep-all}
+
+/* Keep the observer's name and the selected chapter legible on a narrow cover. */
+.personal-cover h2:lang(ko){word-break:keep-all}
+.book-filters button{max-width:100%;min-height:44px}
+.book-filters button>span:last-child{flex:none}
+.book-filters .filter-label:lang(ko){word-break:keep-all}
