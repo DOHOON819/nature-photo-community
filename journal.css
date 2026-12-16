@@ -1226,3 +1226,12 @@ body[data-photo-layout=list] #feed .post-observer .observer-link:focus-visible,#
 :is(#feed,#public-viewer) .post-follow{font-size:12px;color:#4d643d;border-color:#bac7a5}
 :is(#feed,#public-viewer) .post-follow>span:lang(ko){word-break:keep-all}
 body[data-photo-layout=list] #feed .post-observer .observer-anonymous,#public-viewer .record-viewer-bar .observer-anonymous{font-size:14px;line-height:1.6;color:#657352}
+
+/* Optional notes remain easy to recognize on the observation form. */
+#upload .record-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+#upload .record-editor-details .optional-label{display:inline-block;max-width:100%;padding:2px 6px;border:1px solid #d8d0b8;border-radius:3px;background:#f1eddf;color:#71664c;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+#upload .record-editor-details label:lang(ko){word-break:keep-all}
+#upload .record-field-heading>output{font-size:12px;color:#696e57}
+#upload .photo-picker>span[data-j=photoHint]{font-size:12px;line-height:1.65;color:#636c52}
+#upload .photo-picker>strong{font-size:15px;color:#4c613e}
+#upload .photo-picker>strong:lang(ko),#upload .upload-notes .note:lang(ko){word-break:keep-all}
