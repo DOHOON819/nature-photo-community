@@ -1,7 +1,7 @@
 import{searchClearText}from'./search-clear-words.js?v=journal81';
 import{bindPhotoRetry,bindPhotoPreviews}from'./photo-retry.js?v=journal90';
 import{libraryText}from'./library-words.js?v=journal81';
-import{likeButton,remember,focusLibrary,refreshLibrary,captureLibraryOrigin,restoreLibraryOrigin}from'./library.js?v=journal90';
+import{likeButton,remember,focusLibrary,refreshLibrary,captureLibraryOrigin,restoreLibraryOrigin}from'./library.js?v=journal98';
 import{photoLayoutText,discoveryText}from'./discovery-words.js?v=journal81';
 import{latestObserverPhotos}from'./following-feed.js?v=journal81';
 import{filterPublicPosts,publicTaxonFilter}from'./public-filter.js?v=journal81';

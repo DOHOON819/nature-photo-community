@@ -141,3 +141,10 @@ body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview>span{min-
 #public-viewer-comments{position:relative}
 #public-viewer #public-viewer-comments>.discussion-count{position:absolute;top:-6px;inset-inline-end:-7px;min-width:18px;min-height:18px;padding:1px 4px;font-size:10px;border-color:#a6b78a;box-shadow:0 1px 0 #fff9e9}
 @media(max-width:600px){#feed .feed-comment-preview>.discussion-count{font-size:10px;min-width:18px;padding-inline:4px}}
+
+/* Compact titles keep the collection scannable; channel links remain easy to tap. */
+.library-photo strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.library-origin a.library-author{min-height:44px;font-size:12px;gap:8px}
+.library-origin a.library-author>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-width:0;overflow:hidden;overflow-wrap:anywhere}
+.library-origin a.library-author>span:lang(ko){word-break:keep-all}
+.library-origin a.library-author:focus-visible{outline:2px solid #657e4e;outline-offset:2px}
