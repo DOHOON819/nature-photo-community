@@ -1166,3 +1166,13 @@ body[data-photo-layout=grid] .feed-placeholder-photo{height:auto;aspect-ratio:1}
 .book-filters button{max-width:100%;min-height:44px}
 .book-filters button>span:last-child{flex:none}
 .book-filters .filter-label:lang(ko){word-break:keep-all}
+
+/* Photo controls use full touch targets without adding space above the feed. */
+.public-layout-buttons{padding:0;gap:2px;border-color:#cbd2bc;background:#e8ecdf;border-radius:6px}
+.public-layout-buttons button{min-width:44px;min-height:44px;padding:10px;border-radius:5px}
+#feed-refresh{width:44px;min-height:44px;padding:11px;border-radius:6px}
+#channel-search-toggle{width:44px;min-width:44px;min-height:44px}
+#public-controls:not(.public-empty-search){margin-bottom:10px}
+.public-empty-search #feed-refresh{inset-inline-end:3px;top:2px}
+.public-empty-search .public-search-field{padding-inline-end:51px}
+@media(max-width:600px){#public-controls:not(.public-empty-search){margin-bottom:7px}}
