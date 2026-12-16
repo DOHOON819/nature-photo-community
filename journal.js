@@ -1,10 +1,10 @@
-import{groupIcon}from'./taxonomy.js?v=journal19';
-import{enablePageSwipe}from'./journal-swipe.js?v=journal19';
-import{routeFromHash,hashForMode}from'./journal-route.js?v=journal19';
-import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal19';
-import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal19';
-import{journalText}from'./journal-words.js?v=journal19';
-import{newPostUrl,parsePost,getPage}from'./github.js?v=journal19';
+import{groupIcon}from'./taxonomy.js?v=journal20';
+import{enablePageSwipe}from'./journal-swipe.js?v=journal20';
+import{routeFromHash,hashForMode}from'./journal-route.js?v=journal20';
+import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal20';
+import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal20';
+import{journalText}from'./journal-words.js?v=journal20';
+import{newPostUrl,parsePost,getPage}from'./github.js?v=journal20';
 const $=s=>document.querySelector(s),html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const categoryFor={flowering:'Plants',conifers:'Plants',ferns:'Plants',mosses:'Plants',mammals:'Mammals',reptiles:'Reptiles',birds:'Birds',amphibians:'Amphibians',fish:'Fish',insects:'Insects',arachnids:'Other',molluscs:'Other',fungi:'Fungi'};
 let config,profile=readProfile(),records=[],spread=0,bookAnchor=0,bookQuery='',mode='mine',filter='all',editing=null,channel=null,channelPosts=[],channelPage=1,channelMore=false,channelBusy=false,channelEpoch=0,channelReturn='mine',viewedRecord=null;
@@ -15,6 +15,7 @@ function photo(entry){if(!photos.has(entry.id))photos.set(entry.id,URL.createObj
 function status(key,kind='note'){clearTimeout(statusTimer);const box=$('#journal-status');box.dataset.kind=kind;box.dataset.messageKey=key;box.textContent=key?text(key):'';if(kind==='success')statusTimer=setTimeout(()=>{box.textContent='';delete box.dataset.kind;delete box.dataset.messageKey},6000)}
 function persistProfile(next){try{saveProfile(next);profile=next;return true}catch{status('saveError');return false}}
 function displayDate(date){if(!date)return'';try{return new Intl.DateTimeFormat(config.locale(),{dateStyle:'long'}).format(new Date(date.length===10?date+'T12:00:00':date))}catch{return date}}
+export function followObserver(login){try{toggleFollowing(login);status('');config.syncFollowing();refreshJournal();return true}catch{status('saveError');return false}}
 export function publicName(post){return post.anonymous?text('anonymousName'):post.nickname||post.author}
 export function authorLink(post){return post.anonymous?`<span class="observer-anonymous">${html(text('anonymousName'))}</span>`:`<a class="observer-link" href="#channel/${encodeURIComponent(post.author)}"><span class="observer-avatar" aria-hidden="true">${html(Array.from(publicName(post))[0]||'')}</span><span>${html(publicName(post))}<small>${html(text('openChannel'))}</small></span></a>`}
 export function emptyFeedText(hasMore){return mode==='following'?(hasMore?text('noMatching'):text('noPosts')):text('noPosts')}
@@ -161,7 +162,7 @@ function renderChannel(){
  const filters=[['all',channelPosts.length],...counts];
  $('#channel-head').innerHTML=`<button class="text-button channel-back" id="channel-back">← ${html(text('back'))}</button><header class="channel-cover"><div class="channel-emblem" aria-hidden="true">${html(Array.from(alias)[0]||'')}</div><div class="channel-identity"><span class="eyebrow">${html(text('channel'))}</span><h2>${html(alias)}</h2><p>@${html(channel)} · ${html(text('public'))}</p></div><button id="channel-follow" class="${following?'secondary':'primary'}" aria-pressed="${following}">${html(text(following?'subscribed':'subscribe'))}</button></header><div class="channel-record-heading"><span>${html(text('record'))}</span><span>${number(selected.length)}${channelMore?'+':''}</span></div><div class="channel-filters" role="group" aria-label="${html(config.tr('Category'))}" ${channelPosts.length?'':'hidden'}>${filters.map(([group,count])=>`<button type="button" data-channel-group="${html(group)}" aria-pressed="${group===channelFilter}"><svg class="ui-icon" aria-hidden="true"><use href="#i-${groupIcon(group)}"/></svg><span>${html(group==='all'?text('all'):config.groupLabel(group))}</span><small>${number(count)}</small></button>`).join('')}</div><div class="channel-grid" aria-busy="${channelBusy}">${selected.map(p=>`<article class="channel-entry"><div class="channel-entry-top"><span class="taxonomy-heading"><svg class="ui-icon" aria-hidden="true"><use href="#i-${groupIcon(p.group||p.category)}"/></svg>${html(config.groupLabel(p.group||p.category))}</span><span>${number(channelPosts.indexOf(p)+1)}</span></div><button class="public-photo" data-public-photo="${p.id}" aria-label="${html(config.tr('Photo'))}: ${html(p.title)}"><img src="${html(p.image)}" loading="lazy" alt="${html(p.title)}"><span class="photo-zoom-mark" aria-hidden="true"><svg class="ui-icon"><use href="#i-search"/></svg></span></button><div class="channel-entry-notes"><h3>${html(p.title)}</h3><p>${html(p.description)}</p><a href="${p.url}" target="_blank" rel="noopener">${html(config.tr('Show comments'))} ↗</a></div></article>`).join('')}</div><p id="channel-state" role="status">${channelBusy?`<progress aria-label="${html(text('record'))}"></progress>`:channelError?html(text('loadError')):!channelPosts.length?html(text('noPosts')):''}</p><button class="secondary" id="channel-more" ${!channelMore&&!channelError?'hidden':''} ${channelBusy?'disabled':''}>${html(text(channelError?'retry':'more'))}</button>`;
  $('#channel-back').onclick=()=>navigateMode(channelReturn);
- $('#channel-follow').onclick=()=>{try{toggleFollowing(channel);config.syncFollowing();renderChannel();renderFollowing();$('#channel-follow').focus({preventScroll:true})}catch{status('saveError')}};
+ $('#channel-follow').onclick=()=>{followObserver(channel);$('#channel-follow')?.focus({preventScroll:true})};
  $('#channel-more').onclick=()=>loadChannel();
  document.querySelectorAll('[data-channel-group]').forEach(button=>button.onclick=()=>{const scroll=$('.channel-filters').scrollLeft;channelFilter=button.dataset.channelGroup;renderChannel();$('.channel-filters').scrollLeft=scroll;document.querySelector('[data-channel-group][aria-pressed="true"]').focus({preventScroll:true})});
 }
