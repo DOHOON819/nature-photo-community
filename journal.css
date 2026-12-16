@@ -1323,3 +1323,16 @@ dialog:modal{position:fixed;top:var(--app-safe-top);left:env(safe-area-inset-lef
  :is(#guide-query,#public-query,#channel-query,#book-query,#book-index-query){font-size:16px;line-height:1.5;min-height:44px}
  #guide-query::placeholder{font-size:14px}
 }
+
+/* A compact owner's bookplate leaves more of the first photograph in view. */
+@media(max-width:600px){
+ body[data-journal=mine] .journal-toolbar{margin:18px 0 12px}
+ body[data-journal=mine] .journal-toolbar .eyebrow{display:none}
+ body[data-journal=mine] .journal-tabs{margin-bottom:16px}
+ .has-records .personal-cover{min-height:0;padding:10px 16px;gap:12px}
+ .has-records .personal-cover h2{font-size:18px;line-height:1.4;margin-bottom:2px}
+ .has-records .cover-specimen{flex-basis:44px;width:44px;padding:3px}
+ .has-records .book-running-title{padding-block:12px 9px}
+ .has-records .book-page{padding:16px 18px 50px}
+ .has-records .page-meta{min-height:28px;padding-bottom:6px;margin-bottom:14px}
+}
