@@ -68,6 +68,15 @@ let browser;
       if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))overflow.push({width,locale});
     }
   }
+  await page.goto(url+'/#community');
+  for(const width of [320,390,1024]){
+    await page.setViewportSize({width,height:900});
+    for(const locale of locales){
+      await page.locator('.locale-menu summary').click();await page.locator('#lang').selectOption(locale);
+      if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))overflow.push({width,locale,view:'notebook'});
+    }
+  }
+  await page.goto(url+'/#guide');
   assert.deepEqual(overflow,[],'localization must not overflow');
   await page.locator('.locale-menu summary').click();await page.locator('#lang').selectOption('ko');
   for(const width of [320,390,700,768,1024,1440,1920]){
@@ -77,17 +86,30 @@ let browser;
   }
   await page.setViewportSize({width:390,height:844});await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(output,'mobile.png')});
   await page.locator('#community-nav-mobile').click();await page.locator('#journal-discover').click();await page.waitForSelector('.card');
-  assert.equal(await page.locator('#hero').isVisible(),false);assert.equal(await page.locator('#community-nav-mobile').getAttribute('aria-current'),'page');assert.equal(new URL(page.url()).hash,'#community');
+  assert.equal(await page.locator('#hero').isVisible(),false);assert.equal(await page.locator('#community-nav-mobile').getAttribute('aria-current'),'page');assert.equal(new URL(page.url()).hash,'#observations');
   await page.locator('.comments summary').click();await page.waitForSelector('.comment');assert.equal(await page.locator('.comment').count(),2);assert.equal(await page.locator('.comment img').count(),0);
   await page.screenshot({path:path.join(output,'community-mobile.png')});
+  await page.locator('#feed .public-photo').click();await page.waitForSelector('#public-viewer[open]');assert.match(await page.locator('#public-viewer-title').textContent(),/고사리/);await page.keyboard.press('Escape');
+  await page.locator('#feed .observer-link').click();await page.waitForSelector('#channel-follow');assert.match(new URL(page.url()).hash,/#channel\/nature-test/);
+  await page.locator('#channel-follow').click();assert.equal(await page.locator('#channel-follow').getAttribute('aria-pressed'),'true');
+  await page.screenshot({path:path.join(output,'channel-mobile.png')});
+  await page.locator('#channel-back').click();assert.equal(new URL(page.url()).hash,'#observations');await page.reload();await page.waitForSelector('.card');assert.equal(await page.locator('#journal-discover').getAttribute('aria-selected'),'true');
+  await page.locator('#journal-following').click();await page.reload();await page.waitForSelector('.card');assert.equal(await page.locator('#journal-following').getAttribute('aria-selected'),'true');
+  await page.goBack();assert.equal(new URL(page.url()).hash,'#observations');await page.goForward();assert.equal(new URL(page.url()).hash,'#following');
+  await page.locator('#journal-discover').click();
+
   await page.locator('.mobile-upload').click();assert.equal(await page.locator('#dialog').evaluate(e=>e.open),true);
   await page.locator('.form-submit').click();assert.equal(await page.locator('#dialog').evaluate(e=>e.open),true);
   await page.locator('#upload-nickname').fill('숲의 기록자');
   await page.locator('#record-photo').setInputFiles(path.join(root,'assets/species/82574.jpg'));
   await page.locator('#title').fill('청나래고사리');await page.locator('#category').selectOption('ferns');await page.locator('#description').fill('직접 촬영한 생물 사진');
   await page.screenshot({path:path.join(output,'upload-mobile.png')});
-  await page.locator('.form-submit').click();await page.waitForSelector('.book-page .mounted-photo');await page.reload();await page.waitForSelector('.book-page .mounted-photo');assert.match(await page.locator('.book-index h2').textContent(),/숲의 기록자/);await page.locator('[data-publish]').click();const draft=new URL(await page.locator('#publish-dialog a').getAttribute('href'));assert.equal(draft.hostname,'github.com');assert.equal(draft.pathname,'/DOHOON819/nature-photo-community/issues/new');assert.match(draft.searchParams.get('body'),/nature-group:ferns/);assert.equal(draft.searchParams.get('title'),'청나래고사리');
-  await page.keyboard.press('Escape');mode='empty';await page.reload();await page.locator('#journal-discover').click();await page.waitForSelector('#feed .empty [data-open-upload]');await page.locator('#feed [data-open-upload]').click();assert.equal(await page.locator('#dialog').evaluate(e=>e.open),true);await page.keyboard.press('Escape');
+  await page.locator('.form-submit').click();await page.waitForSelector('.book-page .mounted-photo');await page.reload();await page.waitForSelector('.book-page .mounted-photo');assert.match(await page.locator('.book-index h2').textContent(),/숲의 기록자/);await page.locator('[data-record-photo]').click();await page.waitForSelector('#record-viewer[open]');assert.equal(await page.locator('#record-viewer-title').textContent(),'청나래고사리');await page.screenshot({path:path.join(output,'record-viewer-mobile.png')});await page.keyboard.press('Escape');await page.locator('[data-publish]').click();const draft=new URL(await page.locator('#publish-dialog a').getAttribute('href'));assert.equal(draft.hostname,'github.com');assert.equal(draft.pathname,'/DOHOON819/nature-photo-community/issues/new');assert.match(draft.searchParams.get('body'),/nature-group:ferns/);assert.equal(draft.searchParams.get('title'),'청나래고사리');
+  await page.keyboard.press('Escape');
+  await page.locator('.mobile-upload').click();await page.locator('#record-photo').setInputFiles(path.join(root,'assets/species/52764.jpg'));await page.locator('#title').fill('두메꿀풀');await page.locator('#category').selectOption('flowering');await page.locator('.form-submit').click();await page.waitForSelector('.book-page .mounted-photo');
+  await page.waitForFunction(()=>!document.querySelector('#dialog').open&&document.querySelector('.book-page h2')?.textContent==='두메꿀풀');assert.equal(await page.locator('.book-page h2').textContent(),'두메꿀풀');await page.locator('[data-record-photo]').click();await page.locator('#record-viewer-next').click();assert.equal(await page.locator('#record-viewer-title').textContent(),'청나래고사리');await page.keyboard.press('ArrowLeft');assert.equal(await page.locator('#record-viewer-title').textContent(),'두메꿀풀');await page.keyboard.press('Escape');
+  await page.screenshot({path:path.join(output,'notebook-mobile.png')});
+  mode='empty';await page.reload();await page.locator('#journal-discover').click();await page.waitForSelector('#feed .empty [data-open-upload]');await page.locator('#feed [data-open-upload]').click();assert.equal(await page.locator('#dialog').evaluate(e=>e.open),true);await page.keyboard.press('Escape');
   mode='error';await page.reload();await page.locator('#journal-discover').click();await page.waitForSelector('.feed-error');assert.equal(await page.locator('#more-posts').isVisible(),true);
   mode='posts';await page.locator('#more-posts').click();await page.waitForSelector('.card');
   await page.locator('#guide-nav-mobile').click();assert.equal(await page.locator('#guide').isVisible(),true);

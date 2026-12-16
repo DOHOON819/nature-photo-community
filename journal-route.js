@@ -1,0 +1,11 @@
+import {validLogin} from './identity.js?v=journal2';
+
+export function routeFromHash(hash){
+ if(hash==='#guide')return{view:'guide',mode:'mine',channel:null};
+ if(hash==='#observations')return{view:'community',mode:'discover',channel:null};
+ if(hash==='#following')return{view:'community',mode:'following',channel:null};
+ const match=String(hash).match(/^#channel\/([^/]+)$/);
+ if(match){try{const login=decodeURIComponent(match[1]);if(validLogin(login))return{view:'community',mode:null,channel:login}}catch{}}
+ return{view:'community',mode:'mine',channel:null};
+}
+export function hashForMode(mode){return{mine:'#community',discover:'#observations',following:'#following'}[mode]||'#community'}
