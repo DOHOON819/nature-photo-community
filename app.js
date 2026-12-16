@@ -26,7 +26,7 @@ let locale=localStorage.getItem('lang')||'ko',catalog=[],kingdom='All',group='al
 let referenceBusy=false,referenceError=false,guideGroupsExpanded=false;
 let posts=[],page=1,more=false,busy=false,loadedCommunity=false,loadError=false,retryReset=false;const comments=new Map();
 let photoLayout='grid';try{if(localStorage.getItem('nature-photo-layout-v1')==='list')photoLayout='list'}catch{}
-let publicComposing=false;
+let publicComposing=false,guideComposing=false;
 const publicFilters={discover:{category:'all',query:''},following:{category:'all',query:''}};
 const activePublicFilter=()=>publicFilters[isFollowing()?'following':'discover'];
 const remoteSearch=new SharedPhotoSearch();
@@ -51,7 +51,7 @@ function applyGuideRoute(){
   const previous=guideHash(kingdom,group),next=guideHash(route.guide.kingdom,route.guide.group);
   if(document.body.dataset.view!=='guide'||previous!==next){
    guideMemory.remember(previous,{query,limit});guideMemory.cancel();
-   const saved=guideMemory.get(next);kingdom=route.guide.kingdom;group=route.guide.group;query=saved?.query||'';limit=saved?.limit||24;$('#guide-query').value=query;guideRestore=saved?next:null;renderCatalog();
+   const saved=guideMemory.get(next);guideComposing=false;kingdom=route.guide.kingdom;group=route.guide.group;query=saved?.query||'';limit=saved?.limit||24;$('#guide-query').value=query;guideRestore=saved?next:null;renderCatalog();
   }
  }
  return route;
@@ -63,7 +63,7 @@ $('#groups').addEventListener('keydown',event=>{if(event.key==='Escape'&&guideGr
 function setKingdom(k){guideGroupsExpanded=false;kingdom=k;group='all';limit=24;rememberGuideSelection();renderCatalog();$('#groups').scrollLeft=0;document.querySelector('[data-kingdom="'+k+'"]').focus({preventScroll:true})}
 function filteredCatalog(){return searchCatalog(catalog,speciesNames,{kingdom,group,query})}
 function renderCatalog(){
- updateGuideGroups();
+ updateGuideSearch();updateGuideGroups();
  const groupScroll=$('#groups').scrollLeft;
  $('#total-count').textContent=catalog.length?new Intl.NumberFormat(locale).format(catalog.length):'—';
  $('#kingdoms').innerHTML=['All','Plants','Animals','Fungi'].map(k=>`<button class="kingdom ${k===kingdom?'selected':''}" data-kingdom="${k}" aria-pressed="${k===kingdom}"><span class="kingdom-icon">${icon({All:'grid',Plants:'leaf',Animals:'paw',Fungi:'mushroom'}[k])}</span><span class="kingdom-label">${escape(tr(k))}</span><span class="kingdom-count">${catalog.length?catalog.filter(p=>k==='All'||p.kingdom===k).length:'—'}</span></button>`).join('');
@@ -104,7 +104,12 @@ $('#detail').addEventListener('close',()=>{
  }
  currentDetail=null;detailSequence=[];detailIndex=0;detailOrigin=null;
 });
-const searchGuide=e=>{if(e.isComposing)return;query=e.target.value.trim();limit=24;renderCatalog()};$('#guide-query').oninput=searchGuide;$('#guide-query').addEventListener('compositionend',searchGuide);$('#more-catalog').onclick=()=>{limit+=24;renderCatalog()};$('#browse').onclick=()=>$('#guide').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+function updateGuideSearch(){const clear=$('#guide-clear'),label=searchClearText(locale);clear.hidden=!$('#guide-query').value;clear.setAttribute('aria-label',label);clear.title=label}
+function clearGuideSearch(){guideComposing=false;query='';$('#guide-query').value='';limit=24;renderCatalog();$('#guide-query').focus({preventScroll:true})}
+const searchGuide=e=>{updateGuideSearch();if(e.isComposing||guideComposing)return;query=$('#guide-query').value;limit=24;renderCatalog()};
+$('#guide-query').oninput=searchGuide;$('#guide-query').addEventListener('compositionstart',()=>guideComposing=true);$('#guide-query').addEventListener('compositionend',event=>{guideComposing=false;searchGuide(event)});
+$('#guide-query').addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.isComposing&&!guideComposing&&$('#guide-query').value){event.preventDefault();clearGuideSearch()}});$('#guide-clear').onclick=clearGuideSearch;
+$('#more-catalog').onclick=()=>{limit+=24;renderCatalog()};$('#browse').onclick=()=>$('#guide').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 function syncNavigation(){
  const shared=document.body.dataset.view==='community';for(const type of ['discover','guide','community','library'])for(const suffix of ['','-mobile']){const b=$('#'+type+'-nav'+suffix),active=type==='library'?document.body.dataset.view==='library':type==='guide'?document.body.dataset.view==='guide':shared&&(type==='community'?isMine():!isMine());b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
 }

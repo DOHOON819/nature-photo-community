@@ -1076,3 +1076,13 @@ body[data-photo-layout=grid] .channel-placeholder-photo{height:auto;aspect-ratio
 .group-row[data-expanded=true] #groups .group-count{margin-inline-start:auto;flex:none}
 @media(max-width:1000px){.group-row[data-expanded=true] #groups{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.group-row[data-expanded=true] #groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px}.group-row[data-expanded=true] #groups .group{gap:5px;padding:9px 7px}}
+
+/* A touch-sized clear control retains the selected section of the guide. */
+#guide .search-wrap{padding-inline-end:6px;gap:8px}
+#guide .search-wrap>.ui-icon{flex:none}
+#guide-query{min-width:0;flex:1}
+#guide-query::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+#guide-clear{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:12px;border-radius:5px;background:transparent;color:#647650}
+#guide-clear:hover{background:#e8edda}
+#guide-clear:focus-visible{outline:2px solid #71845a;outline-offset:-2px}
+#guide-clear>.ui-icon{width:17px;height:17px}
