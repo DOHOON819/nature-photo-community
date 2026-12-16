@@ -1,4 +1,15 @@
-import{validLogin}from'./identity.js?v=journal28';
+import{validLogin}from'./identity.js?v=journal29';
+
+// Resolve repeated cached records before choosing a channel's newest public cover.
+export function latestObserverPhotos(posts){
+ const unique=new Map(posts.map(post=>[post.id,post])),covers=new Map();
+ for(const post of unique.values()){
+  if(post.anonymous||!validLogin(post.author))continue;
+  const login=post.author.toLowerCase(),current=covers.get(login),time=Date.parse(post.createdAt)||0,previous=Date.parse(current?.createdAt)||0;
+  if(!current||time>previous||(time===previous&&post.id>current.id))covers.set(login,post);
+ }
+ return covers;
+}
 
 // Each channel has its own cursor; a busy global feed cannot hide a followed observer.
 export class FollowingFeed{

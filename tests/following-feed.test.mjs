@@ -1,7 +1,15 @@
 import{test}from'node:test';
 import assert from'node:assert/strict';
-import{FollowingFeed}from'../following-feed.js';
+import{FollowingFeed,latestObserverPhotos}from'../following-feed.js';
 const post=(id,author,extra={})=>({id,author,createdAt:'2026-12-01T00:00:00Z',anonymous:false,...extra});
+test('observer covers use the newest loaded public record, independent of source order',()=>{
+ const covers=latestObserverPhotos([post(20,'Gardener'),post(5,'gardener',{createdAt:'2026-12-03T00:00:00Z'}),post(6,'BIRDER'),post(7,'birder'),post(99,'gardener',{anonymous:true,createdAt:'2026-12-05T00:00:00Z'}),post(100,'invalid/login')]);
+ assert.equal(covers.get('gardener').id,5);assert.equal(covers.get('birder').id,7);assert.equal(covers.size,2);
+});
+test('observer covers use the latest cached copy and omit a record changed to anonymous',()=>{
+ const covers=latestObserverPhotos([post(2,'gardener',{title:'Earlier title'}),post(1,'gardener'),post(2,'gardener',{title:'Updated title'})]);assert.equal(covers.get('gardener').title,'Updated title');
+ assert.equal(latestObserverPhotos([post(2,'gardener'),post(1,'gardener'),post(2,'gardener',{anonymous:true})]).get('gardener').id,1);
+});
 test('following reads a channel directly, including records outside the global first page',async()=>{
  const calls=[];const feed=new FollowingFeed(async(path,page)=>{calls.push({path,page});return{items:[post(2,'gardener'),post(3,'gardener',{anonymous:true}),post(4,'someone-else')],more:false}},p=>p);
  feed.sync(['Gardener']);await feed.load();assert.match(calls[0].path,/creator=gardener$/);assert.deepEqual(feed.snapshot().items.map(p=>p.id),[2]);assert.equal(feed.snapshot().more,false);
