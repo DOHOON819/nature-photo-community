@@ -1253,3 +1253,27 @@ body[data-photo-layout=list] #feed .post-observer .observer-anonymous,#public-vi
 
 #profile-error:not(:empty){padding:9px 11px;border-inline-start:3px solid #aa7154;border-radius:3px;background:#f6e8db;font-size:13px;color:#843e2f;overflow-wrap:anywhere}
 #profile-error:lang(ko){word-break:keep-all}
+
+/* Public photo links sit beside the specimen label. */
+.public-viewer-kicker{display:flex;align-items:center;gap:12px;width:100%;min-width:0;margin-bottom:8px}
+.public-viewer-kicker>.eyebrow{flex:1;min-width:0;margin:0;font-size:11px;color:#687151;letter-spacing:1px;overflow-wrap:anywhere}
+#public-photo-copy{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:12px;border:1px solid #bfc6aa;border-radius:6px;background:#f7f3e3;color:#566e42}
+#public-photo-copy>.ui-icon{width:19px;height:19px}
+#public-photo-copy[data-copied=true]{background:#dfe9cd;border-color:#8da373;color:#38552e}
+#public-photo-link-fallback{width:100%;min-width:0;margin:0 0 12px}
+#public-photo-link-fallback[hidden]{display:none}
+#public-photo-link-input{width:100%;min-width:0;min-height:44px;font-size:16px;border:1px solid #9eae85;border-radius:4px;background:#fffdf3;color:#405336}
+#shared-photo-state{width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:0;border:1px solid #c0b58f;border-radius:8px;background:#f5efdc;color:#49563b}
+#shared-photo-state::backdrop{background:#1a2927b8;backdrop-filter:blur(5px)}
+#shared-photo-state>header{display:flex;align-items:center;gap:16px;padding:13px 18px;border-bottom:1px solid #cdc3a4;background:#ebe6d3}
+#shared-photo-heading{flex:1;min-width:0;margin:0;font:600 21px/1.5 'Batang',Georgia,serif;overflow-wrap:anywhere}
+#shared-photo-close{flex:none;width:44px;height:44px;padding:0;border-radius:50%;font-size:24px;color:#586348;background:#dedec8}
+.shared-photo-body{padding:24px;min-width:0}
+#shared-photo-message{font-size:14px;line-height:1.8;overflow-wrap:anywhere;margin:0 0 18px}
+#shared-photo-message:empty{display:none}
+#shared-photo-retry{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#shared-photo-retry[hidden],#shared-photo-progress[hidden]{display:none}
+#shared-photo-progress{display:grid;place-items:center;min-height:100px}
+#shared-photo-progress>span{width:42px;height:42px;border:3px solid #c8cdb5;border-top-color:#60794a;border-radius:50%;animation:shared-photo-spin 1s linear infinite}
+@keyframes shared-photo-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#shared-photo-progress>span{animation:none}}

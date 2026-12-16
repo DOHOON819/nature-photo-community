@@ -4,6 +4,7 @@ import {groupDefs} from './taxonomy.js?v=journal81';
 export function guideHash(kingdom,group){return '#guide/'+(group==='all'?kingdom:group)}
 
 export function routeFromHash(hash){
+ const photo=String(hash).match(/^#photo\/([1-9]\d*)$/);if(photo&&Number.isSafeInteger(Number(photo[1])))return{view:'community',mode:'discover',channel:null,photo:Number(photo[1])};
  if(hash==='#search')return{view:'library',mode:'mine',channel:null,library:'all'};
  if(hash==='#library'||hash==='#library/recent'||hash==='#library/liked')return{view:'library',mode:'mine',channel:null,library:hash.endsWith('/liked')?'liked':'recent'};
  if(hash==='#notebook')return{view:'community',mode:'mine',channel:null};

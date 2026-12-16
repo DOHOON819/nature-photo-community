@@ -1,6 +1,9 @@
+import{bindCopyLink}from'./copy-link.js?v=journal119';
+import{publicPhotoLink}from'./photo-link.js?v=journal119';
+import{createSharedPhotoReader}from'./shared-photo.js?v=journal119';
 import{bindPhotoDrop}from'./photo-drop.js?v=journal116';
 import{singlePhotoText}from'./photo-drop-words.js?v=journal116';
-import{bindChannelLink}from'./channel-link.js?v=journal111';
+import{bindChannelLink}from'./channel-link.js?v=journal119';
 import{searchClearText}from'./search-clear-words.js?v=journal81';
 import{bindPhotoRetry,bindPhotoPreviews}from'./photo-retry.js?v=journal90';
 import{libraryText}from'./library-words.js?v=journal81';
@@ -10,7 +13,7 @@ import{latestObserverPhotos}from'./following-feed.js?v=journal81';
 import{filterPublicPosts,publicTaxonFilter}from'./public-filter.js?v=journal81';
 import{groupIcon}from'./taxonomy.js?v=journal81';
 import{enablePageSwipe}from'./journal-swipe.js?v=journal81';
-import{routeFromHash,hashForMode}from'./journal-route.js?v=journal81';
+import{routeFromHash,hashForMode}from'./journal-route.js?v=journal119';
 import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal81';
 import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal81';
 import{journalText}from'./journal-words.js?v=journal81';
@@ -18,6 +21,7 @@ import{newPostUrl,parsePost,getPage}from'./github.js?v=journal81';
 const $=s=>document.querySelector(s),html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const categoryFor={flowering:'Plants',conifers:'Plants',ferns:'Plants',mosses:'Plants',mammals:'Mammals',reptiles:'Reptiles',birds:'Birds',amphibians:'Amphibians',fish:'Fish',insects:'Insects',arachnids:'Other',molluscs:'Other',fungi:'Fungi'};
 const bookMedia=matchMedia('(max-width:900px)'),bookPageSize=()=>bookMedia.matches?1:2;
+let sharedPhotoReader;
 let config,profile=readProfile(),records=[],spread=0,bookAnchor=0,bookQuery='',indexQuery='',mode='discover',filter='all',editing=null,channel=null,channelPosts=[],channelPage=1,channelMore=false,channelBusy=false,channelEpoch=0,channelReturn='mine',viewedRecord=null;
 const photos=new Map();
 let followingShelfObserver,bookComposing=false,indexComposing=false;
@@ -38,6 +42,7 @@ export function authorLink(post){return post.anonymous?`<span class="observer-an
 export function emptyFeedText(hasMore){return mode==='following'?(hasMore?text('noMatching'):text('noPosts')):text('noPosts')}
 export function initJournal(options){
  config=options;
+ sharedPhotoReader=createSharedPhotoReader({tr:config.tr,text,open:post=>openPublicPhoto(post,null,null,true),closePhoto:()=>{const viewer=$('#public-viewer');if(viewer?.open&&viewer.dataset.sharedPhoto)viewer.close()}});
  $('#community').insertAdjacentHTML('afterbegin',`<div class="journal-toolbar"><div><span class="eyebrow" data-j="volume"></span><h1 data-j="notebook"></h1></div><button class="profile-pill" id="profile-open"></button></div><div class="journal-tabs" role="tablist"><button id="journal-discover" role="tab" data-mode="discover" data-j="discover"></button><button id="journal-following" role="tab" data-mode="following" data-j="following"></button><button id="journal-mine" role="tab" data-mode="mine" data-j="mine"></button></div><div id="journal-status" role="status" aria-live="polite"></div><div id="following-shelf"></div><div id="channel-head" hidden></div><form id="journal-search" role="search" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-search"/></svg><input id="book-query" type="search" autocomplete="off" maxlength="120"><button type="button" id="book-clear" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button><span id="book-match-count" role="status" aria-live="polite"></span></form><section id="notebook-content"></section>`);
  $('#community > .section-top').remove();$('#community > .community-note').remove();
  const applySearch=event=>{if(event.isComposing||bookComposing)return;bookQuery=$('#book-query').value;spread=0;bookAnchor=0;renderBook()};
@@ -73,7 +78,7 @@ export function refreshJournal(){
  document.querySelectorAll('[data-t="Shared photos"]').forEach(e=>e.textContent=text('notebook'));
  $('#profile-open').innerHTML=`<span class="observer-avatar" aria-hidden="true">${profile.nickname||profile.anonymous?html(Array.from(owner())[0]||''):'<svg class="ui-icon" aria-hidden="true"><use href="#i-leaf"/></svg>'}</span><span>${html(profile.nickname||profile.anonymous?owner():text('profile'))}</span><span class="profile-gear" aria-hidden="true">⚙</span>`;$('#profile-open').setAttribute('aria-label',text('profile')+(profile.nickname||profile.anonymous?' · '+owner():''));$('.journal-tabs').setAttribute('aria-label',text('notebook'));
  $('#upload-heading').textContent=text(editing?'edit':'add');$('#profile-close').setAttribute('aria-label',config.tr('Close'));
- $('#record-location').placeholder=text('locationHint');$('#record-photo').setAttribute('aria-label',text('choosePhoto'));$('#journal-restore').setAttribute('aria-label',text('import'));if($('#profile-dialog').open)previewIdentity();syncRecordGroups();previewUploadIdentity();syncDraftPhoto();syncRecordFieldCounts();syncRecordError();
+ $('#record-location').placeholder=text('locationHint');$('#record-photo').setAttribute('aria-label',text('choosePhoto'));$('#journal-restore').setAttribute('aria-label',text('import'));if($('#profile-dialog').open)previewIdentity();syncRecordGroups();previewUploadIdentity();syncDraftPhoto();syncRecordFieldCounts();syncRecordError();sharedPhotoReader?.refresh();
  document.querySelectorAll('[data-mode]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.mode===mode);b.classList.toggle('selected',b.dataset.mode===mode)});
  renderBook();renderFollowing();if(channel)renderChannel();if(viewedRecord)renderRecordPhoto(true);if($('#public-viewer')?.open)renderPublicPhoto(true);if(publishingRecord&&$('#publish-dialog')?.open)renderPublish();
 }
@@ -302,7 +307,7 @@ export function renderFollowing(){
  if(focusedControl&&mode==='following'&&!channel&&!controls.hidden){const button=document.getElementById(focusedControl);if(!button.disabled)button.focus({preventScroll:true})}
 }
 function navigateMode(next){setMode(next);const hash=hashForMode(next);if(location.hash!==hash)location.hash=hash}
-export function journalRoute(){if(!config)return;const route=routeFromHash(location.hash);if(route.channel){config.showCommunity(false);if(channel!==route.channel)openChannel(route.channel)}else setMode(route.mode)}
+export function journalRoute(){if(!config)return;const route=routeFromHash(location.hash);if(route.channel){config.showCommunity(false);if(channel!==route.channel)openChannel(route.channel)}else setMode(route.mode);sharedPhotoReader.sync(route.photo)}
 export function isMine(){return mode==='mine'&&!channel}
 export function isChannel(){return !!channel}
 export function isFollowing(){return mode==='following'&&!channel}
@@ -406,9 +411,10 @@ function restorePublicPhoto(id){
  const delta=end-start>bottom-top?(publicReturnKind==='comments'?target.getBoundingClientRect().bottom-bottom:(photo||target).getBoundingClientRect().top-top):start<top?start-top:end>bottom?end-bottom:0;
  if(Math.abs(delta)>1)scrollBy({top:delta,behavior:'instant'});
 }
-export function openPublicPhoto(post,origin,sequence=null){
- publicSource=sequence?'#library':origin.closest('.channel-grid')?'#channel-head':'#feed';publicReturnHash=location.hash;publicReturnKind=origin.hasAttribute('data-public-comments')?'comments':'photo';publicOpening={id:post.id,width:innerWidth,height:innerHeight,top:origin.closest('[data-post-id],.channel-entry')?.getBoundingClientRect().top||0};
- const known=sequence||(publicSource==='#channel-head'?channelPosts:config.visiblePosts()),ids=sequence?sequence.map(p=>p.id):[...document.querySelectorAll(publicSource+' [data-public-photo]')].map(button=>Number(button.dataset.publicPhoto));
+export function openPublicPhoto(post,origin,sequence=null,shared=false){
+ publicSource=sequence?'#library':origin?.closest('.channel-grid')?'#channel-head':'#feed';publicReturnHash=location.hash;publicReturnKind=origin?.hasAttribute('data-public-comments')?'comments':'photo';publicOpening={id:post.id,width:innerWidth,height:innerHeight,top:origin?.closest('[data-post-id],.channel-entry')?.getBoundingClientRect().top||0};
+ if(shared)publicOpening=null;
+ const known=shared?[post]:sequence||(publicSource==='#channel-head'?channelPosts:config.visiblePosts()),ids=shared?[post.id]:sequence?sequence.map(p=>p.id):[...document.querySelectorAll(publicSource+' [data-public-photo]')].map(button=>Number(button.dataset.publicPhoto));
  publicSequence=[...new Set(ids)].map(id=>known.find(p=>p.id===id)).filter(Boolean);publicIndex=publicSequence.findIndex(p=>p.id===post.id);
  if(publicIndex<0){publicSequence=[post];publicIndex=0}
  let dialog=$('#public-viewer');
@@ -416,10 +422,11 @@ export function openPublicPhoto(post,origin,sequence=null){
   dialog=document.createElement('dialog');dialog.id='public-viewer';dialog.className='record-viewer';dialog.tabIndex=-1;dialog.setAttribute('aria-labelledby','public-viewer-title');document.body.append(dialog);
   enablePageSwipe(dialog,'.record-viewer-image',movePublicPhoto);
   dialog.addEventListener('keydown',event=>{if(!event.target.closest('.comments')&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&(event.key==='ArrowRight'||event.key==='ArrowLeft')){event.preventDefault();movePublicPhoto((event.key==='ArrowLeft')!==(document.documentElement.dir==='rtl')?-1:1)}});
-  dialog.addEventListener('close',()=>{const id=publicSequence[publicIndex]?.id;if(location.hash===publicReturnHash&&publicSource==='#library')focusLibrary('public',id);else if(location.hash===publicReturnHash)restorePublicPhoto(id);publicOpening=null;publicSequence=[];publicIndex=0;dialog.replaceChildren()});
+  dialog.addEventListener('close',()=>{if(dialog.open)return;const sharedId=Number(dialog.dataset.sharedPhoto);delete dialog.dataset.sharedPhoto;const id=publicSequence[publicIndex]?.id;if(location.hash===publicReturnHash&&publicSource==='#library')focusLibrary('public',id);else if(location.hash===publicReturnHash)restorePublicPhoto(id);publicOpening=null;publicSequence=[];publicIndex=0;dialog.replaceChildren();if(sharedId&&routeFromHash(location.hash).photo===sharedId)location.hash='#observations'});
   dialog.addEventListener('click',event=>{if(event.target.closest('a[href^="#channel/"]'))dialog.close()});
   for(const type of ['wheel','pointerdown','keydown'])dialog.addEventListener(type,()=>dialog.querySelector('.comments')?.removeAttribute('data-reveal'),{passive:true});
  }
+ if(shared)dialog.dataset.sharedPhoto=String(post.id);else delete dialog.dataset.sharedPhoto;
  remember('public',post);renderPublicPhoto();dialog.showModal();
  if(publicReturnKind==='comments')config.revealComments(dialog);
 }
@@ -434,10 +441,11 @@ function renderPublicPhoto(preservePosition=false){
  const commentScroll=preservePosition?(dialog.querySelector('.comment-list')?.scrollTop||0):0;
  const previousPhoto=preservePosition?dialog.querySelector('.record-viewer-image>img'):null,imageWidth=previousPhoto?.naturalWidth||Number(previousPhoto?.getAttribute('width')),imageHeight=previousPhoto?.naturalHeight||Number(previousPhoto?.getAttribute('height'));
  const number=n=>new Intl.NumberFormat(config.locale()).format(n),rtl=document.documentElement.dir==='rtl';
- dialog.innerHTML=`<header class="record-viewer-bar"><div class="viewer-observer">${authorLink(post)}${observerFollowButton(post,'public-viewer-follow')}<p id="public-follow-error" role="status"></p></div><button id="public-viewer-close" class="icon-close" aria-label="${html(config.tr('Close'))}">×</button></header><div class="record-viewer-layout"><div class="record-viewer-image"><img src="${html(post.image)}" alt="${html(post.title)}"></div><section class="record-viewer-notes"><span class="eyebrow taxonomy-heading"><svg class="ui-icon" aria-hidden="true"><use href="#i-${groupIcon(post.group||post.category)}"/></svg>${html(config.groupLabel(post.group||post.category))}</span><h2 id="public-viewer-title">${html(post.title)}</h2>${observationFacts(post)}${post.description?`<p class="handwritten-note">${html(post.description)}</p>`:''}${config.commentThread(post,'viewer')}</section></div><nav class="viewer-page-nav" aria-label="${html(text('record'))}"><button id="public-viewer-prev" aria-label="${html(text('previous'))}" ${publicIndex===0?'disabled':''}>${rtl?'→':'←'}</button><div class="public-viewer-actions">${likeButton('public',post,'public-viewer-like')}<span role="status" aria-live="polite">${number(publicIndex+1)} / ${number(publicSequence.length)}</span><button type="button" id="public-viewer-comments" aria-label="${html(config.tr('Show comments'))}" title="${html(config.tr('Show comments'))}"><svg class="ui-icon" aria-hidden="true"><use href="#i-comment"/></svg>${config.commentBadge(post)}</button></div><button id="public-viewer-next" aria-label="${html(text('next'))}" ${publicIndex===publicSequence.length-1?'disabled':''}>${rtl?'←':'→'}</button></nav>`;
+ dialog.innerHTML=`<header class="record-viewer-bar"><div class="viewer-observer">${authorLink(post)}${observerFollowButton(post,'public-viewer-follow')}<p id="public-follow-error" role="status"></p></div><button id="public-viewer-close" class="icon-close" aria-label="${html(config.tr('Close'))}">×</button></header><div class="record-viewer-layout"><div class="record-viewer-image"><img src="${html(post.image)}" alt="${html(post.title)}"></div><section class="record-viewer-notes"><div class="public-viewer-kicker"><span class="eyebrow taxonomy-heading"><svg class="ui-icon" aria-hidden="true"><use href="#i-${groupIcon(post.group||post.category)}"/></svg>${html(config.groupLabel(post.group||post.category))}</span><span id="public-photo-copy-status" class="sr-only" role="status"></span><button type="button" id="public-photo-copy"></button></div><div id="public-photo-link-fallback" hidden><input id="public-photo-link-input" type="url" readonly dir="ltr"></div><h2 id="public-viewer-title">${html(post.title)}</h2>${observationFacts(post)}${post.description?`<p class="handwritten-note">${html(post.description)}</p>`:''}${config.commentThread(post,'viewer')}</section></div><nav class="viewer-page-nav" aria-label="${html(text('record'))}"><button id="public-viewer-prev" aria-label="${html(text('previous'))}" ${publicIndex===0?'disabled':''}>${rtl?'→':'←'}</button><div class="public-viewer-actions">${likeButton('public',post,'public-viewer-like')}<span role="status" aria-live="polite">${number(publicIndex+1)} / ${number(publicSequence.length)}</span><button type="button" id="public-viewer-comments" aria-label="${html(config.tr('Show comments'))}" title="${html(config.tr('Show comments'))}"><svg class="ui-icon" aria-hidden="true"><use href="#i-comment"/></svg>${config.commentBadge(post)}</button></div><button id="public-viewer-next" aria-label="${html(text('next'))}" ${publicIndex===publicSequence.length-1?'disabled':''}>${rtl?'←':'→'}</button></nav>`;
  if(imageWidth&&imageHeight){const image=dialog.querySelector('.record-viewer-image>img');image.width=imageWidth;image.height=imageHeight}
  bindPhotoRetry(dialog.querySelector('.record-viewer-image'),{message:config.tr('Could not load photos.'),retry:text('retry')});
  $('#public-viewer-close').onclick=()=>dialog.close();$('#public-viewer-prev').onclick=()=>movePublicPhoto(-1);$('#public-viewer-next').onclick=()=>movePublicPhoto(1);$('#public-viewer-comments').onclick=()=>config.revealComments(dialog);
+ bindCopyLink({button:$('#public-photo-copy'),field:$('#public-photo-link-input'),fallback:$('#public-photo-link-fallback'),notice:$('#public-photo-copy-status'),address:publicPhotoLink(location.href,post.id),locale:config.locale()});
  config.bindComments(dialog,'viewer');dialog.querySelector('.comment-list').scrollTop=commentScroll;
  if($('#public-viewer-follow'))$('#public-viewer-follow').onclick=()=>{if(!followObserver(post.author))$('#public-follow-error').textContent=text('saveError')};
  const notes=dialog.querySelector('.record-viewer-notes');notes.id='public-viewer-notes';notes.tabIndex=0;notes.setAttribute('aria-labelledby','public-viewer-title');dialog.querySelector('.record-viewer-layout').scrollTop=scroll;notes.scrollTop=notesScroll;if(focusId){const focus=document.getElementById(focusId);(focus&&!focus.disabled?focus:dialog).focus({preventScroll:true})}
