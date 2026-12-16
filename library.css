@@ -37,6 +37,18 @@ label .optional-label{font-size:11px;color:#879077;font-weight:400;margin-inline
 .library-origin>span:first-child{display:flex;align-items:center;gap:5px;min-width:0}.library-origin>span:first-child>.ui-icon{width:13px;height:13px;flex:none}.library-origin small{font-size:10px;line-height:1.6;overflow-wrap:anywhere}
 .library-origin .library-author{display:flex;align-items:center;gap:5px;max-width:100%;min-height:32px;padding:4px 6px;border-radius:6px;background:#eef0e1;font-size:11px;line-height:1.6;color:#4f653e;text-decoration:none;overflow-wrap:anywhere}.library-author>.ui-icon{width:13px;height:13px;flex:none}.library-author:hover{text-decoration:underline}.library-author.anonymous{color:#5f6b53;min-height:0;padding:0;background:none}
 .library-card .library-photo strong:last-child{margin-bottom:12px}
+/* An empty index sheet keeps the way back to the collection beside the result. */
+#library-empty{position:relative;isolation:isolate;display:grid;justify-items:center;align-content:center;gap:14px;min-height:200px;max-width:480px;margin:18px auto 0;padding:28px 24px;background:linear-gradient(100deg,#eee5ce,#fbf6e8 15%,#f6efdc);border:1px solid #cec4a5;border-inline-start:4px solid #a7ad8b;border-radius:3px 10px 10px 3px;box-shadow:0 3px 0 #e3d9be,0 5px 12px #4b4c360a;color:#586748}
+#library-empty:before{content:'';position:absolute;inset:10px;border:1px solid #d8ceb4;border-radius:2px 5px 5px 2px;pointer-events:none;z-index:-1}
+.library-empty-mark{display:grid;place-items:center;width:46px;height:46px;border:1px solid #c5c9ad;border-radius:50%;color:#788b61;background:#f4f2df}
+.library-empty-mark>.ui-icon{width:26px;height:26px}
+#library-empty-message{margin:0;font:500 18px/1.6 'Batang',Georgia,serif;overflow-wrap:anywhere}
+#library-reset{display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;min-height:44px;margin:0;padding:10px 16px;background:#e8ecd9;border:1px solid #bcc7a5;border-radius:6px;color:#485f38;font-size:12px;line-height:1.6;white-space:normal}
+#library-reset>.ui-icon{width:17px;height:17px;flex:none}#library-reset>span{min-width:0;overflow-wrap:anywhere}
+#library-reset:focus-visible{outline:2px solid #748c5c;outline-offset:3px}
+#library-search{scroll-margin-top:calc(var(--journal-header-height,72px) + 12px)}
+#library-query::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+@media(max-width:600px){#library-empty{min-height:180px;padding:24px 20px}#library-empty-message{font-size:16px}}
 .library-summary{display:grid;grid-template-columns:minmax(0,220px) minmax(0,220px) minmax(28px,1fr);align-items:end;gap:12px;scroll-margin-top:calc(var(--journal-header-height,72px) + 12px)}
 .library-filter{display:grid;gap:5px;min-width:0;margin:0;font-weight:400}
 .library-filter>span{display:flex;align-items:center;gap:5px;font-size:10px;color:#7b866d;line-height:1.5}
