@@ -128,6 +128,20 @@ let browser;
   await page.locator('#record-jump').selectOption('1');await page.locator('[data-edit]').click();await page.locator('#description').fill('수정한 고사리 관찰 기록');await page.locator('.form-submit').click();await page.waitForFunction(()=>!document.querySelector('#dialog').open&&document.querySelector('.handwritten-note')?.textContent==='수정한 고사리 관찰 기록');assert.equal(await page.locator('#record-jump').inputValue(),'1');
   await page.locator('[data-filter="ferns"]').click();await page.locator('.mobile-upload').click();await page.locator('#record-photo').setInputFiles(path.join(root,'assets/species/52764.jpg'));await page.locator('#title').fill('새로운 꿀풀 관찰');await page.locator('#category').selectOption('flowering');await page.locator('.form-submit').click();await page.waitForFunction(()=>!document.querySelector('#dialog').open&&document.querySelector('.book-page h2')?.textContent==='새로운 꿀풀 관찰');assert.equal(await page.locator('[data-filter="all"]').getAttribute('aria-pressed'),'true');
 
+  await page.setViewportSize({width:320,height:900});
+  for(const locale of locales){
+    await page.locator('#lang').selectOption(locale,{force:true});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'populated localized journal overflow '+locale);
+  }
+  await page.locator('#lang').selectOption('ko',{force:true});
+  assert.equal(await page.locator('.personal-cover h2').textContent(),'숲의 기록자');assert.equal(await page.locator('.personal-cover p strong').textContent(),'3');
+  assert.equal(await page.locator('.page-taxonomy use').first().getAttribute('href'),'#i-leaf');
+  for(const width of [320,390,768,1440]){
+    await page.setViewportSize({width,height:1000});await page.evaluate(()=>scrollTo(0,0));
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'populated journal overflow '+width);
+    await page.screenshot({path:path.join(output,'personal-cover-'+width+'.png')});
+  }
+  await page.setViewportSize({width:390,height:844});
   mode='empty';await page.reload();await page.locator('#journal-discover').click();await page.waitForSelector('#feed .empty [data-open-upload]');await page.locator('#feed [data-open-upload]').click();assert.equal(await page.locator('#dialog').evaluate(e=>e.open),true);await page.keyboard.press('Escape');
   mode='error';await page.reload();await page.locator('#journal-discover').click();await page.waitForSelector('.feed-error');assert.equal(await page.locator('#more-posts').isVisible(),true);
   mode='posts';await page.locator('#more-posts').click();await page.waitForSelector('.card');
