@@ -21,14 +21,19 @@ let browser;
   const url='http://127.0.0.1:'+server.address().port;
   browser=await chromium.launch({headless:true,executablePath:process.env.NATURE_BROWSER});
   const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
-  const errors=[];let mode='posts',requests=0,writes=0;
+  const errors=[];let mode='posts',commentMode='normal',requests=0,writes=0;const commentPages=[];
   await context.route('https://api.github.com/**',async route=>{
     requests++;
     if(route.request().method()!=='GET'){writes++;return route.abort()}
     if(mode==='error')return route.fulfill({status:503,body:'unavailable'});
-    if(route.request().url().includes('/comments'))return route.fulfill({json:[{user:{login:'observer'},body:'잎 모양이 멋져요.'},{user:{login:'visitor'},body:'<img src=x onerror=alert(1)>'}]});
+    if(route.request().url().includes('/comments')){
+      const commentPage=Number(new URL(route.request().url()).searchParams.get('page'));commentPages.push(commentPage);
+      if(commentMode==='page-error'&&commentPage===2)return route.fulfill({status:503,body:'unavailable'});
+      const first=[{id:101,user:{login:'observer'},created_at:'2026-12-01T12:00:00Z',body:'잎 모양이 멋져요.'},{id:102,user:{login:'visitor'},created_at:'2026-12-02T12:00:00Z',body:'<img src=x onerror=alert(1)>'}];
+      return route.fulfill({json:commentPage===1?first:[first[1],{id:103,user:{login:'nature-observer-with-a-long-name-123456'},created_at:'2026-12-03T12:00:00Z',body:'잎 뒷면도 관찰해 보고 싶어요.'}],headers:commentPage===1?{'access-control-expose-headers':'link',link:'<https://api.github.com/repos/DOHOON819/nature-photo-community/issues/7/comments?page=2>; rel="next"'}:{}});
+    }
     const posts=[{number:7,title:'고사리 관찰',user:{login:'nature-test'},body:'<!-- nature-photo:Plants -->\n<!-- nature-group:ferns -->\n<!-- description:start -->직접 관찰한 잎입니다.<!-- description:end -->\n![fern](https://github.com/user-attachments/assets/mock-fern)'}];
-    const channelPosts=new URL(route.request().url()).searchParams.has('creator')?[{...posts[0],number:8,title:'지난 숲의 기록',created_at:'2026-10-01T12:00:00Z'}]:posts;return route.fulfill({json:mode==='empty'?[]:channelPosts});
+    const channelPosts=new URL(route.request().url()).searchParams.has('creator')?[{...posts[0],number:8,user:{login:new URL(route.request().url()).searchParams.get('creator')},title:'지난 숲의 기록',created_at:'2026-10-01T12:00:00Z'}]:posts;return route.fulfill({json:mode==='empty'?[]:channelPosts});
   });
   await context.route('https://github.com/user-attachments/**',route=>route.fulfill({contentType:'image/jpeg',body:fs.readFileSync(path.join(root,'assets/species/82574.jpg'))}));
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
@@ -99,6 +104,18 @@ let browser;
   await page.locator('#community-nav-mobile').click();await page.locator('#journal-discover').click();await page.waitForSelector('.card');
   assert.equal(await page.locator('#hero').isVisible(),false);assert.equal(await page.locator('#community-nav-mobile').getAttribute('aria-current'),'page');assert.equal(new URL(page.url()).hash,'#observations');
   await page.locator('.comments summary').click();await page.waitForSelector('.comment');assert.equal(await page.locator('.comment').count(),2);assert.equal(await page.locator('.comment img').count(),0);
+  assert.equal(await page.locator('.comment-count').textContent(),'2+');assert.equal(await page.locator('.comment time').count(),2);
+  commentMode='page-error';await page.locator('.more-comments').click();await page.waitForSelector('.comment-error');assert.equal(await page.locator('.comment').count(),2,'failed next page preserves earlier comments');assert.equal(await page.locator('.more-comments').isDisabled(),false);const readsAfterError=commentPages.length;
+  await page.locator('#lang').selectOption('ja',{force:true});assert.equal(await page.locator('.comments').evaluate(e=>e.open),true);assert.equal(await page.locator('.comment-error').isVisible(),true);assert.equal(await page.locator('.comment').count(),2);await page.locator('#lang').selectOption('ko',{force:true});assert.equal(commentPages.length,readsAfterError,'language change does not silently retry failed comments');
+  commentMode='normal';await page.locator('.more-comments').click();await page.waitForFunction(()=>document.querySelectorAll('.comment').length===3);assert.deepEqual(commentPages.slice(0,3),[1,2,2]);assert.equal(await page.locator('.comment-count').textContent(),'3');assert.equal(await page.locator('.more-comments').isVisible(),false);
+  await page.locator('.comment-author').first().click();await page.waitForSelector('#channel-back');assert.equal(new URL(page.url()).hash,'#channel/observer');await page.locator('#channel-back').click();assert.equal(new URL(page.url()).hash,'#observations');assert.equal(await page.locator('.comments').evaluate(e=>e.open),true);assert.equal(await page.locator('.comment').count(),3);
+  for(const width of [320,390,1024]){
+    await page.setViewportSize({width,height:900});
+    for(const locale of locales){await page.locator('#lang').selectOption(locale,{force:true});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'comment layout '+width+' '+locale);assert.equal(await page.locator('.comments').evaluate(e=>e.open),true)}
+    await page.locator('#lang').selectOption('ko',{force:true});await page.locator('.comments').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(output,'comments-'+width+'.png')});
+  }
+  await page.setViewportSize({width:390,height:844});
+
   await page.screenshot({path:path.join(output,'community-mobile.png')});
   await page.locator('#feed .public-photo').click();await page.waitForSelector('#public-viewer[open]');assert.match(await page.locator('#public-viewer-title').textContent(),/고사리/);await page.keyboard.press('Escape');
   await page.locator('#feed .observer-link').click();await page.waitForSelector('#channel-follow');assert.match(new URL(page.url()).hash,/#channel\/nature-test/);
