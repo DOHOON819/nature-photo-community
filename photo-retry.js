@@ -1,4 +1,26 @@
 // Recover an individual attachment without reloading its surrounding collection.
+// A failed preview remains the original photo-opening button, without nested controls.
+export function bindPhotoPreviews(root,{message}){
+ for(const stage of root.querySelectorAll('[data-public-photo]')){
+  const photo=stage.querySelector('img');if(!photo?.getAttribute('src'))continue;
+  const label=stage.getAttribute('aria-label')||photo.alt;let panel=null;
+  const failed=()=>{
+   if(!stage.isConnected)return;
+   stage.dataset.photoMissing='true';stage.setAttribute('aria-label',label+' · '+message);
+   if(panel)return;
+   panel=document.createElement('span');panel.className='photo-preview-fallback';panel.setAttribute('aria-hidden','true');
+   panel.innerHTML='<svg class="ui-icon"><use href="#i-photos"/></svg><span></span>';
+   panel.querySelector('span').textContent=message;stage.append(panel);
+  };
+  photo.addEventListener('error',failed);
+  photo.addEventListener('load',()=>{
+   if(!stage.isConnected||!photo.naturalWidth)return;
+   delete stage.dataset.photoMissing;stage.setAttribute('aria-label',label);panel?.remove();panel=null;
+  });
+  if(photo.complete&&!photo.naturalWidth)failed();
+ }
+}
+
 export function bindPhotoRetry(stage,{message,retry}){
  const photo=stage.querySelector('img'),source=photo?.getAttribute('src');if(!source)return;
  let panel=null,pending=false;

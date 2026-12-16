@@ -1,5 +1,5 @@
 import{searchClearText}from'./search-clear-words.js?v=journal81';
-import{bindPhotoRetry}from'./photo-retry.js?v=journal81';
+import{bindPhotoRetry,bindPhotoPreviews}from'./photo-retry.js?v=journal88';
 import{libraryText}from'./library-words.js?v=journal81';
 import{likeButton,remember,focusLibrary,refreshLibrary,captureLibraryOrigin,restoreLibraryOrigin}from'./library.js?v=journal84';
 import{photoLayoutText,discoveryText}from'./discovery-words.js?v=journal81';
@@ -304,6 +304,7 @@ function renderChannel(){
  $('#channel-search-reset').onclick=()=>{channelQuery='';channelFilter='all';renderChannel();$('#channel-query').focus({preventScroll:true})};
  $('#channel-head').querySelectorAll('[data-channel-quick-group]').forEach(button=>button.onclick=()=>{channelFilter=channelFilter===button.dataset.channelQuickGroup?'all':button.dataset.channelQuickGroup;renderChannel();const choice=$('[data-channel-group][aria-pressed="true"]');choice?.focus({preventScroll:true});$('.channel-filters').scrollIntoView({block:'start',behavior:'instant'});choice?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})});
  document.querySelectorAll('[data-channel-group]').forEach(button=>button.onclick=()=>{const scroll=$('.channel-filters').scrollLeft;channelFilter=button.dataset.channelGroup;renderChannel();$('.channel-filters').scrollLeft=scroll;document.querySelector('[data-channel-group][aria-pressed="true"]').focus({preventScroll:true})});
+ bindPhotoPreviews($('.channel-grid'),{message:config.tr('Could not load photos.')});
  config.syncCommentCounts();$('.channel-filters').scrollLeft=filterScroll;
  if(focusedId)document.getElementById(focusedId)?.focus({preventScroll:true});
  if(selection)$('#channel-query').setSelectionRange(...selection);
