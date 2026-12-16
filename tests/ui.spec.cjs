@@ -419,6 +419,21 @@ let browser;
   assert.equal(await page.locator('#feed .card').count(),0);
   await page.locator('[data-discovery-photo]').first().click();assert.equal(await page.locator('#detail .viewer-page-nav span').textContent(),'1 / 75');
   await page.keyboard.press('Escape');await page.waitForFunction(()=>document.activeElement.hasAttribute('data-discovery-photo'));
+  for(const group of [...new Set(catalog.map(p=>p.group))]){
+    const link=page.locator('[data-discovery-group="'+group+'"]');assert.equal(await link.getAttribute('href'),'#guide/'+group);assert.equal(await link.locator('small').textContent(),'75');
+    await link.click();await page.waitForFunction(()=>document.body.dataset.view==='guide');
+    assert.equal(await page.locator('#groups .selected').getAttribute('data-group'),group);assert.match(await page.locator('#result-count').textContent(),/^75 /);assert.equal(await page.locator('.specimen').count(),24);assert.equal(await page.evaluate(()=>document.activeElement.dataset.group),group);
+    await page.goBack();await page.waitForSelector('#discover-reference');
+  }
+  for(const locale of ['ko','ja','ar']){
+    await page.locator('#lang').selectOption(locale,{force:true});await page.goto(url+'/#guide/molluscs');await page.waitForFunction(()=>document.querySelectorAll('.specimen').length===24);
+    assert.equal(await page.locator('#groups .selected').getAttribute('data-group'),'molluscs');assert.equal(await page.locator('#kingdoms .selected').getAttribute('data-kingdom'),'Animals');
+    await page.reload();await page.waitForFunction(()=>document.querySelectorAll('.specimen').length===24);assert.equal(await page.locator('#groups .selected').getAttribute('data-group'),'molluscs');
+    assert.equal(await page.locator('#groups').evaluate(e=>{const rail=e.getBoundingClientRect(),choice=e.querySelector('[aria-pressed="true"]').getBoundingClientRect();return choice.left>=rail.left-1&&choice.right<=rail.right+1}),true,'direct link reveals selected subgroup '+locale);
+  }
+  await page.locator('#lang').selectOption('ko',{force:true});await page.locator('[data-group="all"]').click();assert.equal(new URL(page.url()).hash,'#guide/Animals');await page.reload();await page.waitForFunction(()=>document.querySelectorAll('.specimen').length===24);assert.match(await page.locator('#result-count').textContent(),/^600 /);
+  await page.goto(url+'/#guide/ferns');await page.waitForFunction(()=>document.querySelector('#groups .selected')?.dataset.group==='ferns');assert.match(await page.locator('#result-count').textContent(),/^75 /);
+  await page.screenshot({path:path.join(output,'guide-subgroup-link.png')});await page.goto(url+'/');await page.waitForSelector('#discover-reference');
   for(const width of [320,390,768,1024]){
     await page.setViewportSize({width,height:844});
     for(const locale of locales){

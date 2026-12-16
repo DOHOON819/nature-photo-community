@@ -22,6 +22,9 @@ let browser;
   if(await page.locator('#feed .card').count()===0){
     assert.equal(await page.locator('.discovery-card').count(),13);assert.match(await page.locator('.discovery-heading').textContent(),/975/);
     await page.locator('.discovery-card img').first().evaluate(e=>e.decode());
+    await page.locator('[data-discovery-group="ferns"]').click();await page.waitForFunction(()=>document.body.dataset.view==='guide');assert.equal(await page.locator('#groups .selected').getAttribute('data-group'),'ferns');assert.match(await page.locator('#result-count').textContent(),/^75 /);
+    await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('#groups .selected').getAttribute('data-group'),'ferns');assert.equal(await page.locator('.specimen').count(),24);
+    await page.goBack({waitUntil:'networkidle'});await page.waitForSelector('#discover-reference');
   }
   await page.setViewportSize({width:390,height:844});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);

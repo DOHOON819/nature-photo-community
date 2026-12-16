@@ -727,6 +727,14 @@ body[data-journal=discover] #feed>.empty{padding:12px;margin-bottom:14px;backgro
 .discovery-credit{display:block;color:#758068;font-size:9px;line-height:1.6;padding:0 12px 12px;overflow-wrap:anywhere;text-decoration:none}
 .discovery-credit:hover{text-decoration:underline}
 .discovery-card>button:focus-visible{outline:3px solid #788e62;outline-offset:-3px}
+.discovery-card .discovery-group-link{display:flex;align-items:center;gap:6px;margin:0;padding:10px 12px;min-height:44px;border-bottom:1px solid #dfe4d6;background:#f0f3e8;color:#516946;font-size:11px;font-weight:600;text-decoration:none}
+.discovery-group-link>span{min-width:0;flex:1;overflow-wrap:anywhere}
+.discovery-group-link>small{font-size:10px;font-variant-numeric:tabular-nums;background:#fffef8;border:1px solid #dce3d2;padding:1px 5px;border-radius:5px;font-weight:500}
+.discovery-group-link>.ui-icon{width:15px;height:15px}
+.discovery-group-link>.ui-icon:last-child{width:13px;height:13px}
+.discovery-group-link:hover{background:#e6edda}
+.discovery-group-link:focus-visible{outline:2px solid #71875d;outline-offset:-3px}
+.discovery-card>button>strong{margin-top:11px}
 @media(max-width:1000px){#discovery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){
  body{padding-bottom:calc(var(--journal-nav-inset,80px) + 12px)}

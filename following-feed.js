@@ -1,4 +1,4 @@
-import{validLogin}from'./identity.js?v=journal33';
+import{validLogin}from'./identity.js?v=journal34';
 
 // Resolve repeated cached records before choosing a channel's newest public cover.
 export function latestObserverPhotos(posts){
