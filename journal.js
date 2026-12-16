@@ -1,5 +1,5 @@
 import{searchClearText}from'./search-clear-words.js?v=journal81';
-import{bindPhotoRetry,bindPhotoPreviews}from'./photo-retry.js?v=journal88';
+import{bindPhotoRetry,bindPhotoPreviews}from'./photo-retry.js?v=journal89';
 import{libraryText}from'./library-words.js?v=journal81';
 import{likeButton,remember,focusLibrary,refreshLibrary,captureLibraryOrigin,restoreLibraryOrigin}from'./library.js?v=journal84';
 import{photoLayoutText,discoveryText}from'./discovery-words.js?v=journal81';

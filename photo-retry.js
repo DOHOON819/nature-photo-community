@@ -21,6 +21,13 @@ export function bindPhotoPreviews(root,{message}){
  }
 }
 
+function refreshFailedPreviews(source){
+ for(const preview of document.querySelectorAll('[data-photo-missing=true]>img')){
+  if(preview.src!==source)continue;
+  const original=preview.getAttribute('src');preview.loading='eager';preview.removeAttribute('src');preview.src=original;
+ }
+}
+
 export function bindPhotoRetry(stage,{message,retry}){
  const photo=stage.querySelector('img'),source=photo?.getAttribute('src');if(!source)return;
  let panel=null,pending=false;
@@ -42,8 +49,9 @@ export function bindPhotoRetry(stage,{message,retry}){
  };
  photo.addEventListener('error',failed);
  photo.addEventListener('load',()=>{
-  if(!photo.naturalWidth)return;pending=false;photo.hidden=false;
+  if(!stage.isConnected||!photo.naturalWidth)return;pending=false;photo.hidden=false;
   if(panel){if(panel.contains(document.activeElement)){stage.tabIndex=-1;stage.focus({preventScroll:true})}panel.remove();panel=null}
+  refreshFailedPreviews(photo.src);
  });
  if(photo.complete&&!photo.naturalWidth)failed();
 }

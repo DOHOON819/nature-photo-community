@@ -1,6 +1,6 @@
 import{searchClearText}from'./search-clear-words.js?v=journal81';
 import{feedRefreshText}from'./feed-refresh-words.js?v=journal81';
-import{bindPhotoRetry,bindPhotoPreviews}from'./photo-retry.js?v=journal88';
+import{bindPhotoRetry,bindPhotoPreviews}from'./photo-retry.js?v=journal89';
 import{normalizeCommentCount,commentCountText}from'./comment-count.js?v=journal81';
 import{FeedScrollMemory}from'./feed-scroll.js?v=journal81';
 import{GuideMemory}from'./guide-memory.js?v=journal81';
@@ -16,7 +16,7 @@ import{groupIcon,groupDefs}from'./taxonomy.js?v=journal81';
 import{FollowingFeed}from'./following-feed.js?v=journal81';
 import{readFollowing,validLogin}from'./identity.js?v=journal81';
 import{journalText}from'./journal-words.js?v=journal81';
-import{observationFacts,initJournal,refreshJournal,renderFollowing,libraryRecords,openRecordPhoto,openPublicPhoto,authorLink,followObserver,observerFollowButton,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal88';
+import{observationFacts,initJournal,refreshJournal,renderFollowing,libraryRecords,openRecordPhoto,openPublicPhoto,authorLink,followObserver,observerFollowButton,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal89';
 import{localizedName,photographer}from'./names.js?v=journal81';
 import{languages,ko,dictionaries}from'./languages.js?v=journal81';
 import{parsePost,newPostUrl,getPage}from'./github.js?v=journal81';
