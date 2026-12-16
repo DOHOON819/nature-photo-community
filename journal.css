@@ -1123,3 +1123,18 @@ body[data-photo-layout=list] .feed-placeholder.extra{display:none}
 body[data-photo-layout=grid] .feed-placeholder-photo{height:auto;aspect-ratio:1}
 @media(max-width:900px){.feed-placeholder.extra{display:none}.feed-placeholder-photo{height:320px}}
 @media(max-width:600px){.feed-placeholder-author{min-height:56px;padding:9px;gap:6px}.feed-placeholder-author>span{width:26px;height:26px}.feed-placeholder-notes{padding:14px 10px 18px;gap:10px}.feed-placeholder-photo>.ui-icon{width:30px;height:30px}}
+
+/* Observer identity is an editable paper label below the journal cover preview. */
+#profile-form .identity-preview{margin-bottom:20px}
+#profile-form .identity-fields{padding:16px;border:1px solid #d6ccb1;border-inline-start:3px solid #aab48f;border-radius:3px 8px 8px 3px;background:#fbf6e8;margin-bottom:18px}
+#profile-form .profile-nickname-heading>label{font-size:14px;color:#445538}
+#profile-nickname-count{padding:2px 7px;border:1px solid #d4cbb1;border-radius:3px;background:#f1ebd8;color:#626e4e}
+#profile-remember{font-size:12px;line-height:1.8;color:#606b51;margin:10px 0 0}
+#profile-form .anonymous-setting{border-radius:3px 8px 8px 3px}
+#profile-form .anonymous-setting .check-row{font-size:14px}
+#profile-privacy{border-top:1px dashed #b9c2a4;padding-top:12px;font-size:12px;line-height:1.8;color:#58684b}
+#profile-backup-note{font-size:12px;color:#657153}
+#profile-anonymous:focus-visible{outline:2px solid #405b32;outline-offset:4px}
+@media(max-width:600px){#profile-form .identity-fields{padding:13px}.identity-preview-label>span{font-size:11px}}
+
+#profile-form .note:lang(ko){word-break:keep-all;overflow-wrap:anywhere}
