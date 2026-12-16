@@ -1373,3 +1373,11 @@ dialog:modal{position:fixed;top:var(--app-safe-top);left:env(safe-area-inset-lef
 #catalog-grid .photo-credit>a{display:flex;align-items:center;min-height:44px;padding:9px 12px}
 .discovery-credit{display:flex;align-items:center;min-height:44px;font-size:11px;line-height:1.6;color:#5f6b53;padding-block:6px 10px}
 @media(max-width:600px){#catalog-grid .photo-credit>a{padding-inline:9px}}
+
+/* A compact specimen heading leaves more room for the photograph on phones. */
+.book-page .page-taxonomy{font-size:12px;letter-spacing:0;color:#655e45}
+.book-page .plate-number{color:#79673f;font-variant-numeric:tabular-nums}
+@media(max-width:600px){
+ .has-records .book-running-title{display:none}
+ .has-records .book-ribbon{height:22px;width:14px;inset-inline-end:38px}
+}
