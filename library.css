@@ -28,3 +28,13 @@ label .optional-label{font-size:11px;color:#879077;font-weight:400;margin-inline
 [dir=rtl] .library-summary #library-source{padding:10px 12px 10px 34px;background-position:left 10px center}
 #library-search-note{margin:9px 0 0;font-size:11px}#library-search-note:empty{display:none}
 @media(max-width:600px){.library-heading{margin-bottom:16px}.library-heading h1{font-size:25px}.library-tabs>button{font-size:10px;min-height:56px;padding:8px 5px}.library-summary{margin:10px 0 12px}#library-query{padding-block:12px}}
+
+/* Taxonomy identifies the organism; the footer identifies its source. */
+.library-taxon{display:flex;align-items:center;gap:7px;min-width:0;color:#667758;font-size:11px;line-height:1.5}
+.library-taxon>.ui-icon{width:18px;height:18px;flex:none}.library-taxon>span{min-width:0;overflow-wrap:anywhere}
+[data-library-kingdom=Plants] .library-taxon{color:#5b7950}[data-library-kingdom=Animals] .library-taxon{color:#8b7148}[data-library-kingdom=Fungi] .library-taxon{color:#826c87}
+.library-origin{display:flex;flex-wrap:wrap;gap:7px 12px;align-items:center;justify-content:space-between;padding:0 13px 13px;color:#92947c}
+.library-origin>span:first-child{display:flex;align-items:center;gap:5px;min-width:0}.library-origin>span:first-child>.ui-icon{width:13px;height:13px;flex:none}.library-origin small{font-size:9px;line-height:1.6;overflow-wrap:anywhere}
+.library-origin .library-author{display:flex;align-items:center;gap:5px;max-width:100%;min-height:32px;padding:4px 6px;border-radius:6px;background:#eef0e1;font-size:11px;line-height:1.6;color:#61764e;text-decoration:none;overflow-wrap:anywhere}.library-author>.ui-icon{width:13px;height:13px;flex:none}.library-author:hover{text-decoration:underline}.library-author.anonymous{color:#8c927b;min-height:0;padding:0;background:none}
+.library-card .library-photo strong:last-child{margin-bottom:12px}
+@media(max-width:600px){.library-taxon{font-size:10px;gap:5px}.library-taxon>.ui-icon{width:16px;height:16px}.library-origin{padding:0 10px 11px;gap:6px}.library-origin small{font-size:8px}.library-origin .library-author{font-size:10px}}

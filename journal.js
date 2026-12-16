@@ -1,14 +1,14 @@
-import{libraryText}from'./library-words.js?v=journal41';
-import{likeButton,remember,focusLibrary,refreshLibrary,captureLibraryOrigin,restoreLibraryOrigin}from'./library.js?v=journal41';
-import{photoLayoutText}from'./discovery-words.js?v=journal41';
-import{latestObserverPhotos}from'./following-feed.js?v=journal41';
-import{groupIcon}from'./taxonomy.js?v=journal41';
-import{enablePageSwipe}from'./journal-swipe.js?v=journal41';
-import{routeFromHash,hashForMode}from'./journal-route.js?v=journal41';
-import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal41';
-import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal41';
-import{journalText}from'./journal-words.js?v=journal41';
-import{newPostUrl,parsePost,getPage}from'./github.js?v=journal41';
+import{libraryText}from'./library-words.js?v=journal42';
+import{likeButton,remember,focusLibrary,refreshLibrary,captureLibraryOrigin,restoreLibraryOrigin}from'./library.js?v=journal42';
+import{photoLayoutText}from'./discovery-words.js?v=journal42';
+import{latestObserverPhotos}from'./following-feed.js?v=journal42';
+import{groupIcon}from'./taxonomy.js?v=journal42';
+import{enablePageSwipe}from'./journal-swipe.js?v=journal42';
+import{routeFromHash,hashForMode}from'./journal-route.js?v=journal42';
+import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal42';
+import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal42';
+import{journalText}from'./journal-words.js?v=journal42';
+import{newPostUrl,parsePost,getPage}from'./github.js?v=journal42';
 const $=s=>document.querySelector(s),html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const categoryFor={flowering:'Plants',conifers:'Plants',ferns:'Plants',mosses:'Plants',mammals:'Mammals',reptiles:'Reptiles',birds:'Birds',amphibians:'Amphibians',fish:'Fish',insects:'Insects',arachnids:'Other',molluscs:'Other',fungi:'Fungi'};
 let config,profile=readProfile(),records=[],spread=0,bookAnchor=0,bookQuery='',mode='discover',filter='all',editing=null,channel=null,channelPosts=[],channelPage=1,channelMore=false,channelBusy=false,channelEpoch=0,channelReturn='mine',viewedRecord=null;
@@ -208,7 +208,7 @@ function renderPublish(){
 function download(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click()}
 async function backup(){try{const payload=[];for(const record of records){const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(record.photo)});payload.push({...record,photo:data})}const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,profile,following:readFollowing(),entries:payload})],{type:'application/json'}));download(url,'nature-journal-'+new Date().toISOString().slice(0,10)+'.json');setTimeout(()=>URL.revokeObjectURL(url),1000)}catch{status('saveError')}}
 function captureChannelOrigin(link=null){
- if(document.body.dataset.view==='library')return captureLibraryOrigin('public',publicSequence[publicIndex]?.id);
+ if(document.body.dataset.view==='library')return captureLibraryOrigin('public',link?.dataset.libraryAuthor||publicSequence[publicIndex]?.id);
  let card=link?.closest('#feed [data-post-id]'),kind='link',cover=link?.closest('[data-observer-cover]');
  if(link?.closest('#public-viewer')&&publicSource==='#feed'){card=$('#feed [data-post-id="'+publicSequence[publicIndex]?.id+'"]');kind=publicReturnKind}
  if(!link){card=[...document.querySelectorAll('#feed [data-post-id]')].find(element=>{const r=element.getBoundingClientRect();return r.bottom>150&&r.top<innerHeight});kind='photo'}

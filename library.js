@@ -1,5 +1,7 @@
-import{libraryText}from'./library-words.js?v=journal41';
-import{libraryKey,librarySelection,readLibrary,writeLibrary}from'./library-store.js?v=journal41';
+import{groupIcon}from'./taxonomy.js?v=journal42';
+import{classifyPost}from'./public-filter.js?v=journal42';
+import{libraryText}from'./library-words.js?v=journal42';
+import{libraryKey,librarySelection,readLibrary,writeLibrary}from'./library-store.js?v=journal42';
 const $=s=>document.querySelector(s),escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=id=>'<svg class="ui-icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 let config,ready,mode='recent',query='',kind='all',limit=30,queue=Promise.resolve(),toastTimer;
@@ -45,7 +47,10 @@ function render(){
  $('#library-source').innerHTML=['all','catalog','public','private'].map(type=>`<option value="${type}">${escape(type==='all'?config.tr('All'):source(type))}</option>`).join('');$('#library-source').value=kind;$('#library-source').setAttribute('aria-label',config.tr('Category'));
  document.querySelectorAll('[data-library-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.libraryMode===mode)));
  $('#library-search-note').textContent=mode==='all'?config.searchNotice():'';$('#library-subtitle').textContent=t(mode);$('#library-count').textContent=number(rows.length);$('#library-count').setAttribute('aria-label',t(mode)+' · '+number(rows.length));$('#library-empty').textContent=rows.length?'':config.tr('No results');$('#library-more').hidden=rows.length<=limit;$('#library-more').textContent=config.tr('Load more');
- $('#library-grid').innerHTML=rows.slice(0,limit).map(p=>`<article class="library-card"><div class="library-card-top"><small>${escape(source(p.kind))}</small>${likeButton(p.kind,p.record)}</div><button class="library-photo" data-library-open="${escape(p.key)}"><img src="${escape(p.image)}" alt="" loading="lazy"><strong>${escape(p.title)}</strong><small>${escape(p.subtitle||'')}</small></button>${p.credit||''}</article>`).join('');
+ $('#library-grid').innerHTML=rows.slice(0,limit).map(p=>{
+  const taxon=classifyPost(p.record),group=taxon.group||taxon.kingdom,author=p.kind==='public'?(p.record.anonymous?`<span class="library-author anonymous">${escape(p.subtitle)}</span>`:`<a class="library-author" href="#channel/${encodeURIComponent(p.record.author)}" data-library-author="${p.id}" aria-label="${escape(p.subtitle+' · '+config.openChannel())}">${escape(p.subtitle)} ${icon('arrow')}</a>`):'';
+  return `<article class="library-card" data-library-kingdom="${escape(taxon.kingdom)}"><div class="library-card-top"><span class="library-taxon">${icon(groupIcon(group))}<span>${escape(config.groupLabel(group))}</span></span>${likeButton(p.kind,p.record)}</div><button class="library-photo" data-library-open="${escape(p.key)}"><img src="${escape(p.image)}" alt="" loading="lazy"><strong>${escape(p.title)}</strong>${p.kind!=='public'&&p.subtitle?`<small>${escape(p.subtitle)}</small>`:''}</button><div class="library-origin"><span>${icon(p.kind==='public'?'photos':p.kind==='private'?'book':'grid')}<small>${escape(source(p.kind))}</small></span>${author}</div>${p.credit||''}</article>`;
+ }).join('');
  if(activeKey||activeLike){const target=[...document.querySelectorAll('#library [data-library-open],#library [data-like-key]')].find(e=>activeKey?e.dataset.libraryOpen===activeKey:e.dataset.likeKey===activeLike);(target||$('#library-query')).focus({preventScroll:true})}
 }
 function revealLibraryKey(key){
