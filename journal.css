@@ -1014,6 +1014,7 @@ body[data-startup=error] main,body[data-startup=error] .mobile-nav,body[data-sta
 
 /* A failed attachment keeps its place in the collection and still opens its record. */
 .public-photo[data-photo-missing=true]>img{visibility:hidden}
+#catalog-grid .photo-button[data-photo-missing=true] img{visibility:hidden}
 .photo-preview-fallback{position:absolute;inset:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:12px;border:1px dashed #c7bd9d;background:linear-gradient(120deg,#eee7d3,#e6dfc9);color:#6e7455;pointer-events:none}
 .photo-preview-fallback>.ui-icon{width:32px;height:32px;flex:none;stroke-width:1.2;color:#8a936e}
 .photo-preview-fallback>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;max-width:100%;font:12px/1.6 'Batang',Georgia,serif;text-align:center}
