@@ -1151,3 +1151,12 @@ body[data-photo-layout=grid] .feed-placeholder-photo{height:auto;aspect-ratio:1}
 #channel-search-reset>.ui-icon{flex:none;width:15px;height:15px}#channel-search-reset>span{min-width:0}
 #channel-follow{display:flex;align-items:center;justify-content:center;gap:6px}
 #channel-follow>.ui-icon{width:16px;height:16px;flex:none}#channel-follow>span{min-width:0}
+
+/* Field notes remain legible on the open specimen page. */
+.book-page .observation-facts dt{font-size:12px;color:#6d644a}
+.book-page .observation-facts dd{font-size:13px;color:#514d39}
+.book-page .observation-facts dt:lang(ko){word-break:keep-all}
+.book-page .handwritten-note{font-size:15px;color:#534f3b;padding-inline-start:12px;border-inline-start:2px solid #aa967166;background-color:#fff8e126}
+.book-page .page-actions .text-button{font-size:12px;color:#645a3e}
+
+.book-page .observation-label h2:lang(ko){word-break:keep-all}
