@@ -824,3 +824,17 @@ button.channel-quick-taxon>span{min-width:0;overflow-wrap:anywhere}button.channe
 #feed button.post-taxonomy[aria-pressed=true],button.channel-quick-taxon[aria-pressed=true]{background:#dfe7cd;border-color:#9aaf7e;color:#405b35}
 #feed button.post-taxonomy:hover,button.channel-quick-taxon:hover{border-color:#8ba070}
 #feed button.post-taxonomy:focus-visible,button.channel-quick-taxon:focus-visible{outline:2px solid #748c5c;outline-offset:3px}
+
+/* Open a search drawer only when looking for a record inside this channel. */
+#channel-search-toggle{display:grid;place-items:center;flex:none;min-width:36px;min-height:36px;padding:8px;border:1px solid #d4dbc7;border-radius:8px;background:#f3f4e9;color:#657a55}
+#channel-search-toggle[hidden],#channel-search[hidden],#channel-search-reset[hidden]{display:none}
+#channel-search-toggle[aria-expanded=true]{background:#e0e8d2;border-color:#9aaf7e;color:#405b35}
+#channel-search-toggle .ui-icon{width:17px;height:17px}
+#channel-search-toggle:focus-visible{outline:2px solid #748c5c;outline-offset:3px}
+#channel-search{display:grid;gap:6px;margin:12px 0 0}
+#channel-query{border:0;background:transparent;box-shadow:none;border-radius:0;min-width:0;width:100%;padding:10px 0;font-size:13px;color:#354c3b;outline:none}
+#channel-search-reset{flex:none;padding:6px;background:#edf0e6;border-radius:50%;color:#65795a;min-width:30px;min-height:30px}
+#channel-search-reset .ui-icon{width:16px;height:16px}
+#channel-match-count{white-space:nowrap;font-variant-numeric:tabular-nums}
+.channel-grid{scroll-margin-top:calc(var(--journal-header-height,72px) + var(--journal-tabs-height,49px) + 12px)}
+@media(max-width:600px){#channel-query{font-size:12px}#channel-search{margin-top:10px}.channel-record-heading>.public-view-options{gap:6px}}
