@@ -1,4 +1,4 @@
-import{decodeAuthor,encodeAuthor}from'./identity.js?v=journal12';
+import{decodeAuthor,encodeAuthor}from'./identity.js?v=journal13';
 export const repo='DOHOON819/nature-photo-community';
 export const base='https://github.com/'+repo;
 export const api='https://api.github.com/repos/'+repo;
@@ -22,8 +22,8 @@ export function newPostUrl({title,category,description,instruction,group,profile
  const url=new URL(base+'/issues/new');url.searchParams.set('title',title.trim());
  url.searchParams.set('body',`<!-- nature-photo:${category} -->\n${profile?encodeAuthor(profile,entryId)+'\n':''}${group && /^[a-z]+$/.test(group) ? `<!-- nature-group:${group} -->\n` : ''}<!-- description:start -->\n${description.replaceAll('<!--','').replaceAll('-->','')}\n<!-- description:end -->\n\n${instruction}\n\n`);return url.href;
 }
-export async function getPage(path,page=1){
- const response=await fetch(api+path+(path.includes('?')?'&':'?')+'per_page=20&page='+page,{headers:{Accept:'application/vnd.github+json'}});
+export async function getPage(path,page=1,fresh=false){
+ const response=await fetch(api+path+(path.includes('?')?'&':'?')+'per_page=20&page='+page,{headers:{Accept:'application/vnd.github+json'},cache:fresh?'no-cache':'default'});
  if(!response.ok)throw Error('GitHub '+response.status);
  return{items:await response.json(),more:/(?:^|,)\s*<[^>]+>;\s*rel="next"/.test(response.headers.get('link')||'')};
 }

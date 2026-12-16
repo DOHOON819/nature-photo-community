@@ -436,3 +436,11 @@ main.shell{padding-bottom:40px}.shell{width:min(1340px,calc(100% - 64px))}.foote
 .book-add{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
 
 .storage-disclosure>summary:focus-visible{outline:2px solid #7f9269;outline-offset:3px;border-radius:8px;background:#ecf0e0}
+
+/* Refresh an open discussion without losing it while a request is pending. */
+.comment-toolbar{display:flex;justify-content:flex-end;margin:-3px 0 9px}
+#feed .refresh-comments{display:inline-flex;align-items:center;justify-content:center;gap:7px;max-width:100%;min-height:36px;padding:7px 10px;border:1px solid #d6ddc8;border-radius:7px;background:#f2f4e9;color:#7b8a66;font-size:11px;line-height:1.6;text-align:start}
+.refresh-comments>span{min-width:0;overflow-wrap:anywhere}
+.refresh-comments>.ui-icon{width:15px;height:15px;flex:none;stroke-width:1.4}
+#feed .refresh-comments:disabled{opacity:.65;cursor:wait}
+@media(prefers-reduced-motion:no-preference){.refresh-comments[aria-busy=true]>.ui-icon{animation:comment-refresh-spin 1s linear infinite}@keyframes comment-refresh-spin{to{transform:rotate(360deg)}}}

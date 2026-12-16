@@ -1,10 +1,10 @@
-import{groupIcon}from'./taxonomy.js?v=journal12';
-import{enablePageSwipe}from'./journal-swipe.js?v=journal12';
-import{routeFromHash,hashForMode}from'./journal-route.js?v=journal12';
-import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal12';
-import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal12';
-import{journalText}from'./journal-words.js?v=journal12';
-import{newPostUrl,parsePost,getPage}from'./github.js?v=journal12';
+import{groupIcon}from'./taxonomy.js?v=journal13';
+import{enablePageSwipe}from'./journal-swipe.js?v=journal13';
+import{routeFromHash,hashForMode}from'./journal-route.js?v=journal13';
+import{readProfile,saveProfile,cleanNickname,readFollowing,toggleFollowing,validLogin}from'./identity.js?v=journal13';
+import{entries,saveEntry,preparePhoto,restoreEntries}from'./journal-store.js?v=journal13';
+import{journalText}from'./journal-words.js?v=journal13';
+import{newPostUrl,parsePost,getPage}from'./github.js?v=journal13';
 const $=s=>document.querySelector(s),html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const categoryFor={flowering:'Plants',conifers:'Plants',ferns:'Plants',mosses:'Plants',mammals:'Mammals',reptiles:'Reptiles',birds:'Birds',amphibians:'Amphibians',fish:'Fish',insects:'Insects',arachnids:'Other',molluscs:'Other',fungi:'Fungi'};
 let config,profile=readProfile(),records=[],spread=0,mode='mine',filter='all',editing=null,channel=null,channelPosts=[],channelPage=1,channelMore=false,channelBusy=false,channelEpoch=0,channelReturn='mine',viewedRecord=null;
