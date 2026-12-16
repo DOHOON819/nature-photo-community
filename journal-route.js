@@ -1,9 +1,11 @@
-import {validLogin} from './identity.js?v=journal38';
-import {groupDefs} from './taxonomy.js?v=journal38';
+import {validLogin} from './identity.js?v=journal39';
+import {groupDefs} from './taxonomy.js?v=journal39';
 
 export function guideHash(kingdom,group){return '#guide/'+(group==='all'?kingdom:group)}
 
 export function routeFromHash(hash){
+ if(hash==='#search')return{view:'library',mode:'mine',channel:null,library:'all'};
+ if(hash==='#library'||hash==='#library/recent'||hash==='#library/liked')return{view:'library',mode:'mine',channel:null,library:hash.endsWith('/liked')?'liked':'recent'};
  if(hash==='#notebook')return{view:'community',mode:'mine',channel:null};
  if(hash==='#community')return{view:'community',mode:'discover',channel:null};
  if(hash==='#guide')return{view:'guide',mode:'mine',channel:null,guide:{kingdom:'All',group:'all'}};

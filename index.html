@@ -8,9 +8,10 @@
   <meta name="description" content="식물, 동물, 균류를 사진으로 만나는 생물 도감. 이름과 학명으로 찾아보고, 직접 촬영한 생물 사진을 공유하세요.">
   <title>생물 사진 도감</title>
   <link rel="icon" href="./assets/nature-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=journal38">
-  <link rel="stylesheet" href="./nature.css?v=journal38">
-  <link rel="stylesheet" href="./journal.css?v=journal38">
+  <link rel="stylesheet" href="./style.css?v=journal39">
+  <link rel="stylesheet" href="./nature.css?v=journal39">
+  <link rel="stylesheet" href="./journal.css?v=journal39">
+  <link rel="stylesheet" href="./library.css?v=journal39">
 </head>
 <body>
   <svg class="svg-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -42,6 +43,9 @@
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7-1 12 6c5-7 15-2 9 6Z"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 8h16v13H4ZM3 3h18v5H3Zm6 10h6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></symbol>
   </svg>
   <header class="header">
@@ -51,7 +55,9 @@
         <button id="discover-nav" class="navbutton"><svg class="ui-icon" aria-hidden="true"><use href="#i-photos"/></svg><span data-j="discover">모두의 관찰</span></button>
         <button id="guide-nav" class="navbutton active" aria-current="page"><svg class="ui-icon" aria-hidden="true"><use href="#i-grid"/></svg><span data-t="Photo guide">생물 사진 도감</span></button>
         <button id="community-nav" class="navbutton"><svg class="ui-icon" aria-hidden="true"><use href="#i-book"/></svg><span data-t="Shared photos">내 생물 도감</span></button>
+        <button id="library-nav" class="navbutton"><svg class="ui-icon" aria-hidden="true"><use href="#i-archive"/></svg><span data-l="library">보관함</span></button>
       </nav>
+      <button id="global-search" type="button" aria-label="검색"><svg class="ui-icon" aria-hidden="true"><use href="#i-search"/></svg></button>
       <details class="locale-menu">
         <summary><svg class="ui-icon" aria-hidden="true"><use href="#i-globe"/></svg><span id="current-language">한국어</span><span class="chevron" aria-hidden="true">⌄</span></summary>
         <div class="language"><label for="lang" data-t="Language">언어</label><select id="lang"></select><div class="quick-languages"><button id="korean" lang="ko">한국어</button><button id="japanese" lang="ja">日本語</button></div></div>
@@ -88,6 +94,7 @@
       </form>
       <div id="feed" class="catalog-grid"></div><div class="load-wrap"><button id="more-posts" class="secondary" data-t="Load more" hidden>더 보기</button></div><section id="discover-reference" hidden></section>
     </section>
+    <section id="library" hidden></section>
   </main>
   <footer class="shell footer"><span class="footer-brand"><svg class="ui-icon" aria-hidden="true"><use href="#i-leaf"/></svg><span data-t="Nature Photos">생물 사진 공유</span></span><span>GitHub Pages · <a href="./sources.html" data-t="Photo credit">사진 출처</a> · <a href="https://github.com/DOHOON819/nature-photo-community">GitHub</a></span></footer>
   <nav class="mobile-nav" aria-label="Menu">
@@ -95,6 +102,7 @@
     <button id="guide-nav-mobile" class="active" aria-current="page"><svg class="ui-icon" aria-hidden="true"><use href="#i-grid"/></svg><span data-t="Photo guide">생물 사진 도감</span></button>
     <button class="mobile-upload" data-open-upload><span class="mobile-camera"><svg class="ui-icon" aria-hidden="true"><use href="#i-camera"/></svg></span><span data-t="Upload a photo">사진 올리기</span></button>
     <button id="community-nav-mobile"><svg class="ui-icon" aria-hidden="true"><use href="#i-book"/></svg><span data-t="Shared photos">내 생물 도감</span></button>
+    <button id="library-nav-mobile"><svg class="ui-icon" aria-hidden="true"><use href="#i-archive"/></svg><span data-l="library">보관함</span></button>
   </nav>
   <dialog id="dialog" aria-labelledby="upload-heading">
     <div class="dialoghead"><div class="dialog-title"><span class="dialog-mark"><svg class="ui-icon" aria-hidden="true"><use href="#i-camera"/></svg></span><h2 id="upload-heading" data-t="Upload a photo">사진 올리기</h2></div><button id="close" class="icon-close" aria-label="닫기"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
@@ -102,12 +110,12 @@
       <div class="upload-notes"><p class="note" data-t="GitHub sign-in is required to share photos and comments."></p><p class="note" data-t="Attach your photo on the next GitHub page, then submit."></p></div>
       <label for="title" data-t="Title">제목</label><input id="title" name="title" maxlength="100" required>
       <label for="category" data-t="Category">분류</label><select id="category" name="category"><option value="flowering">속씨식물</option><option value="conifers">겉씨식물</option><option value="ferns">양치식물</option><option value="mosses">이끼류</option><option value="mammals">포유류</option><option value="reptiles">파충류</option><option value="birds">조류</option><option value="amphibians">양서류</option><option value="fish">어류</option><option value="insects">곤충</option><option value="arachnids">거미류</option><option value="molluscs">연체동물</option><option value="fungi">균류</option></select>
-      <label for="description" data-t="Description">설명</label><textarea id="description" name="description" rows="3" maxlength="400"></textarea>
+      <label for="description"><span data-t="Description">설명</span><small class="optional-label" data-l="optional">선택 사항</small></label><textarea id="description" name="description" rows="3" maxlength="400"></textarea>
       <button class="primary form-submit"><span data-t="Continue on GitHub">GitHub에서 계속</span><svg class="ui-icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
     </form>
   </dialog>
   <dialog id="detail" class="detail" aria-labelledby="detail-title"><button id="detail-close" class="icon-close detail-close" aria-label="닫기"><svg class="ui-icon" aria-hidden="true"><use href="#i-close"/></svg></button><div id="detail-content"></div></dialog>
-  <script type="module" src="./app.js?v=journal38"></script>
+  <script type="module" src="./app.js?v=journal39"></script>
 </body>
 </html>
 

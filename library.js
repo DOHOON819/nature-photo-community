@@ -1,0 +1,51 @@
+import{libraryText}from'./library-words.js?v=journal39';
+import{libraryKey,librarySelection,readLibrary,writeLibrary}from'./library-store.js?v=journal39';
+const $=s=>document.querySelector(s),escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon=id=>'<svg class="ui-icon" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
+let config,ready,mode='recent',query='',kind='all',limit=30,queue=Promise.resolve(),toastTimer;
+const saved=new Map(),known=new Map();
+const t=key=>libraryText(config?.locale()||'ko',key);
+const source=kind=>kind==='catalog'?config.tr('Photo guide'):kind==='private'?config.notebook():config.discover();
+function register(kind,record){const key=libraryKey(kind,record.id);if(key)known.set(key,{key,kind,id:record.id,record});return key}
+export function likeButton(kind,record,id=''){
+ const key=register(kind,record),liked=!!saved.get(key)?.likedAt;
+ return `<button type="button" ${id?`id="${id}"`:''} class="organism-like" data-like-key="${escape(key)}" aria-pressed="${liked}" aria-label="${escape(t(liked?'unlike':'like'))}" title="${escape(t(liked?'unlike':'like'))}">${icon('heart')}</button>`;
+}
+function syncHearts(){document.querySelectorAll('[data-like-key]').forEach(b=>{const liked=!!saved.get(b.dataset.likeKey)?.likedAt;b.setAttribute('aria-pressed',String(liked));b.setAttribute('aria-label',t(liked?'unlike':'like'));b.title=t(liked?'unlike':'like')})}
+function fail(){clearTimeout(toastTimer);$('#library-message').textContent=config.saveError();toastTimer=setTimeout(()=>$('#library-message').textContent='',8000)}
+function mutate(kind,record,like){
+ const key=register(kind,record);if(!key)return Promise.resolve();
+ queue=queue.catch(()=>{}).then(async()=>{await ready;const before=saved.get(key)||{key,kind,id:record.id,viewedAt:0,likedAt:0};const next={...before,...(kind==='public'?{post:record}:{}),...(like?{likedAt:before.likedAt?0:Date.now()}:{viewedAt:Date.now()})};const stored=await writeLibrary(next);saved.set(key,stored);syncHearts();if(document.body.dataset.view==='library'){const focus=document.activeElement?.closest('#library')?document.activeElement.dataset.likeKey:null;render();if(focus){const button=[...document.querySelectorAll('#library [data-like-key]')].find(b=>b.dataset.likeKey===focus);(button||$('#library-query')).focus({preventScroll:true})}}}).catch(fail);
+ return queue;
+}
+export function remember(kind,record){return mutate(kind,record,false)}
+export function initLibrary(options){
+ config=options;
+ ready=readLibrary().then(items=>{items.forEach(p=>saved.set(p.key,p));syncHearts();refreshLibrary()}).catch(fail);
+ $('#library').innerHTML=`<header class="library-heading"><div><span class="eyebrow" data-l="local"></span><h1 data-l="library"></h1></div>${icon('archive')}</header><div class="library-tabs" role="group"><button data-library-mode="recent">${icon('clock')}<span data-l="recent"></span></button><button data-library-mode="liked">${icon('heart')}<span data-l="liked"></span></button><button data-library-mode="all">${icon('search')}<span data-l="all"></span></button></div><form id="library-search" role="search"><div class="library-search-field">${icon('search')}<input id="library-query" type="search" maxlength="120" autocomplete="off"><button type="button" id="library-clear" hidden>${icon('close')}</button></div><select id="library-source"></select></form><p id="library-search-note" class="note"></p><div class="library-summary"><h2 id="library-subtitle"></h2><output id="library-count" aria-live="polite"></output></div><div id="library-grid"></div><p id="library-empty" role="status"></p><div class="load-wrap"><button id="library-more" class="secondary" hidden></button></div>`;
+ document.body.insertAdjacentHTML('beforeend','<p id="library-message" role="status" aria-live="polite"></p>');
+ document.addEventListener('click',event=>{const heart=event.target.closest('[data-like-key]');if(heart){const item=known.get(heart.dataset.likeKey);if(item)mutate(item.kind,item.record,true)}});
+ $('#library').addEventListener('click',event=>{const tab=event.target.closest('[data-library-mode]');if(tab){location.hash=tab.dataset.libraryMode==='all'?'search':'library/'+tab.dataset.libraryMode;return}const button=event.target.closest('[data-library-open]');if(button){const item=known.get(button.dataset.libraryOpen);if(item)config.open(item,button,selected())}});
+ const search=event=>{if(event.isComposing)return;query=$('#library-query').value;limit=30;render()};$('#library-query').addEventListener('input',search);$('#library-query').addEventListener('compositionend',search);
+ $('#library-search').onsubmit=event=>{event.preventDefault();$('#library-query').blur()};$('#library-source').onchange=()=>{kind=$('#library-source').value;limit=30;render()};$('#library-clear').onclick=()=>{query='';$('#library-query').value='';limit=30;render();$('#library-query').focus()};$('#library-more').onclick=()=>{limit+=30;render()};
+ refreshLibrary();
+}
+function items(){
+ const pool=new Map();
+ for(const row of saved.values())if(row.kind==='public'){const key=register('public',row.post);pool.set(key,known.get(key))}
+ for(const type of ['catalog','public','private'])for(const record of config.records(type)){const key=register(type,record);pool.set(key,known.get(key))}
+ return [...pool.values()].map(item=>({...item,...saved.get(item.key),...config.describe(item.kind,item.record)}));
+}
+function selected(){return librarySelection(items(),{mode,query,kind})}
+export function showLibrary(next='recent'){if(mode!==next){mode=next;query='';kind='all';limit=30;$('#library-query').value=''}refreshLibrary()}
+export function refreshLibrary(){if(!config)return;document.querySelectorAll('[data-l]').forEach(e=>e.textContent=t(e.dataset.l));$('#global-search').setAttribute('aria-label',t('search'));$('#global-search').title=t('search');syncHearts();if(document.body.dataset.view==='library')render()}
+function render(){
+ if(!config)return;const active=document.activeElement?.closest('#library')?document.activeElement:null,activeKey=active?.dataset.libraryOpen,activeLike=active?.dataset.likeKey;const all=items(),rows=librarySelection(all,{mode,query,kind}),number=n=>new Intl.NumberFormat(config.locale()).format(n);
+ document.title=t(mode==='all'?'all':'library');$('#library-query').placeholder=t('search');$('#library-query').setAttribute('aria-label',t('search'));$('#library-clear').hidden=!query;$('#library-clear').setAttribute('aria-label',config.tr('Close'));
+ $('#library-source').innerHTML=['all','catalog','public','private'].map(type=>`<option value="${type}">${escape(type==='all'?config.tr('All'):source(type))}</option>`).join('');$('#library-source').value=kind;$('#library-source').setAttribute('aria-label',config.tr('Category'));
+ document.querySelectorAll('[data-library-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.libraryMode===mode)));
+ $('#library-search-note').textContent=mode==='all'?config.searchNotice():'';$('#library-subtitle').textContent=t(mode);$('#library-count').textContent=number(rows.length);$('#library-empty').textContent=rows.length?'':config.tr('No results');$('#library-more').hidden=rows.length<=limit;$('#library-more').textContent=config.tr('Load more');
+ $('#library-grid').innerHTML=rows.slice(0,limit).map(p=>`<article class="library-card"><div class="library-card-top"><small>${escape(source(p.kind))}</small>${likeButton(p.kind,p.record)}</div><button class="library-photo" data-library-open="${escape(p.key)}"><img src="${escape(p.image)}" alt="" loading="lazy"><strong>${escape(p.title)}</strong><small>${escape(p.subtitle||'')}</small></button>${p.credit||''}</article>`).join('');
+ if(activeKey||activeLike){const target=[...document.querySelectorAll('#library [data-library-open],#library [data-like-key]')].find(e=>activeKey?e.dataset.libraryOpen===activeKey:e.dataset.likeKey===activeLike);(target||$('#library-query')).focus({preventScroll:true})}
+}
+export function focusLibrary(kind,id){const key=libraryKey(kind,id),button=[...document.querySelectorAll('[data-library-open]')].find(b=>b.dataset.libraryOpen===key);button?.focus()}
