@@ -1238,3 +1238,12 @@ body[data-photo-layout=list] #feed .post-observer .observer-anonymous,#public-vi
 
 #upload .record-fields>div{display:flex;flex-direction:column}
 #upload .record-fields>div>input{margin-block-start:auto}
+
+/* Classification choices read like labeled sections in a field guide. */
+.record-group-picker>summary{font-size:14px;color:#4c613e}
+.record-group-picker[open]>summary{background:#eaf0de;border-radius:7px 7px 0 0}
+.record-group-section h3{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:#546444;letter-spacing:.02em}
+.record-group-section h3::after{content:'';flex:1;min-width:12px;border-top:1px solid #c8ceb8}
+.record-group-grid>button{font-size:12px;color:#5a6549;border-color:#c7ccb5;background:#fffdf4}
+.record-group-grid>button[aria-pressed=true]{font-weight:700;color:#38512f;border-color:#91a477;background:#e1eacd;box-shadow:inset 0 -3px #768d5b}
+.record-group-grid>button>span:lang(ko),#record-group-name:lang(ko){word-break:keep-all}
