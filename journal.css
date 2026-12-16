@@ -1138,3 +1138,16 @@ body[data-photo-layout=grid] .feed-placeholder-photo{height:auto;aspect-ratio:1}
 @media(max-width:600px){#profile-form .identity-fields{padding:13px}.identity-preview-label>span{font-size:11px}}
 
 #profile-form .note:lang(ko){word-break:keep-all;overflow-wrap:anywhere}
+
+/* Keep a channel's taxonomy when clearing only its search words. */
+#channel-search>.public-search-field{padding-inline-end:4px}
+#channel-query::-webkit-search-cancel-button{display:none}
+#channel-clear{display:grid;place-items:center;width:44px;height:44px;min-height:44px;flex:none;padding:12px;border-radius:7px;color:#5f714a}
+#channel-clear[hidden]{display:none}
+#channel-clear:hover{background:#e9ecd9}
+#channel-clear:focus-visible,#channel-search-reset:focus-visible{outline:2px solid #718758;outline-offset:-3px}
+#channel-search-reset{display:flex;align-items:center;gap:6px;min-height:44px;max-width:100%;padding:6px 9px;border:1px solid #d3cbb2;border-radius:4px;background:#f4f0df;color:#60734e;font-size:11px;line-height:1.5;text-align:start;white-space:normal;overflow-wrap:anywhere}
+#channel-search-reset[hidden]{display:none}
+#channel-search-reset>.ui-icon{flex:none;width:15px;height:15px}#channel-search-reset>span{min-width:0}
+#channel-follow{display:flex;align-items:center;justify-content:center;gap:6px}
+#channel-follow>.ui-icon{width:16px;height:16px;flex:none}#channel-follow>span{min-width:0}
