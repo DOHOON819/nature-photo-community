@@ -8,7 +8,7 @@ import{FeedScrollMemory}from'./feed-scroll.js?v=journal81';
 import{GuideMemory}from'./guide-memory.js?v=journal81';
 import{SharedPhotoSearch}from'./shared-search.js?v=journal81';
 import{sharedSearchText}from'./shared-search-words.js?v=journal81';
-import{initLibrary,refreshLibrary,showLibrary,likeButton,remember,focusLibrary}from'./library.js?v=journal152';
+import{initLibrary,refreshLibrary,showLibrary,likeButton,remember,focusLibrary}from'./library.js?v=journal153';
 import{searchCatalog}from'./catalog-search.js?v=journal81';
 import{routeFromHash,guideHash}from'./journal-route.js?v=journal119';
 import{filterPublicPosts,publicTaxonFilter}from'./public-filter.js?v=journal81';
@@ -18,7 +18,7 @@ import{groupIcon,groupDefs}from'./taxonomy.js?v=journal81';
 import{FollowingFeed}from'./following-feed.js?v=journal81';
 import{readFollowing,validLogin}from'./identity.js?v=journal81';
 import{journalText}from'./journal-words.js?v=journal81';
-import{observationFacts,initJournal,refreshJournal,renderFollowing,libraryRecords,openRecordPhoto,openPublicPhoto,authorLink,followObserver,observerFollowButton,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal152';
+import{observationFacts,initJournal,refreshJournal,renderFollowing,libraryRecords,openRecordPhoto,openPublicPhoto,authorLink,followObserver,observerFollowButton,emptyFeedText,journalRoute,isMine,isChannel,isFollowing}from'./journal.js?v=journal153';
 import{localizedName,photographer}from'./names.js?v=journal81';
 import{languages,ko,dictionaries}from'./languages.js?v=journal81';
 import{parsePost,newPostUrl,getPage}from'./github.js?v=journal81';
@@ -237,7 +237,8 @@ function refreshVisibleComments(){
 }
 window.addEventListener('focus',refreshVisibleComments);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshVisibleComments()});
-initLibrary({referencePending:()=>!catalog.length&&(referenceBusy||referenceError),locale:()=>locale,tr,groupLabel,openChannel:()=>journalText(locale,'openChannel'),notebook:()=>journalText(locale,'notebook'),discover:()=>journalText(locale,'discover'),saveError:()=>journalText(locale,'saveError'),searchNotice:()=>discoveryText(locale,1),
+initLibrary({referencePending:()=>!catalog.length&&(referenceBusy||referenceError),locale:()=>locale,tr,groupLabel,openChannel:()=>journalText(locale,'openChannel'),notebook:()=>journalText(locale,'notebook'),discover:()=>journalText(locale,'discover'),saveError:()=>journalText(locale,'saveError'),searchNotice:()=>discoveryText(locale,1),sharedSearchLabel:()=>sharedSearchText(locale),
+ searchShared:({query,category})=>{publicComposing=false;Object.assign(publicFilters.discover,{query,category});remoteSearch.clear();location.hash='#observations';view('community',false);journalRoute();feedScroll.stop?.();runSharedSearch();$('#journal-discover').focus({preventScroll:true});$('#public-controls').scrollIntoView({block:'start',behavior:'instant'})},
  records:kind=>kind==='catalog'?searchCatalog(catalog,speciesNames,{kingdom:'All',group:'all'}):kind==='public'?allPublicPosts():libraryRecords(),
  describe:(kind,p)=>kind==='catalog'?{title:name(p),names:[p.commonName,p.englishName,p.scientificName,...Object.values(speciesNames[p.id]||{})],image:p.image,subtitle:p.scientificName,nameNote:nameNote(p)||tr('Scientific name'),search:[p.commonName,p.englishName,p.scientificName,name(p),groupLabel(p.group),...Object.values(speciesNames[p.id]||{})].join(' '),credit:`<a class="library-credit" href="${p.photoSource}" target="_blank" rel="noopener">${escape(photographer(p.attribution))} · ${escape(p.license.toUpperCase())}</a>`}:{title:p.title,image:p.image,subtitle:kind==='public'?(p.anonymous?journalText(locale,'anonymousName'):p.nickname||p.author):(p.location||''),search:[p.title,p.description,p.observedAt,p.location,groupLabel(p.group||p.category),kind==='private'?p.location:p.anonymous?'':(p.nickname||'')+' '+p.author].join(' ')},
  open:(item,button,rows)=>{if(item.kind==='catalog')openDetail(Number(item.id),button,rows.filter(p=>p.kind==='catalog').map(p=>p.record));else if(item.kind==='public')openPublicPhoto(item.record,button,rows.filter(p=>p.kind==='public').map(p=>p.record));else openRecordPhoto(item.id,rows.filter(p=>p.kind==='private').map(p=>p.record))}

@@ -185,3 +185,14 @@ body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview>span{min-
 /* A matched note explains a search result without displacing its photograph. */
 .library-photo>.library-excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;margin:8px 13px 14px;padding-inline-start:8px;border-inline-start:2px solid #b6a16c80;font:12px/1.7 'Batang',Georgia,serif;color:#5a6048}
 @media(max-width:600px){.library-photo>.library-excerpt{margin-inline:10px}}
+
+/* An explicit handoff extends local search to shared photographs. */
+.library-search-scope{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-top:9px}
+.library-search-scope[hidden],#library-shared-search[hidden]{display:none}
+.library-search-scope>#library-search-note{margin:0}
+#library-shared-search{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;max-width:100%;padding:8px 10px;border:1px solid #c5cfb3;border-radius:5px;background:#edf1df;color:#4d6440;font-size:12px;line-height:1.6;text-align:start}
+#library-shared-search>.ui-icon{width:16px;height:16px;flex:none}
+#library-shared-search>span{min-width:0;overflow-wrap:anywhere}
+#library-shared-search:focus-visible{outline:2px solid #718758;outline-offset:2px}
+#library-shared-search:disabled{opacity:.55;cursor:default}
+[dir=rtl] #library-shared-search>.ui-icon:last-child{transform:rotate(180deg)}
