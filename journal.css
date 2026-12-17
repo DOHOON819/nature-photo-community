@@ -678,14 +678,14 @@ body:has(#notebook-content:not([hidden]) .book-pagination:not([hidden])) #journa
 #guide .search-wrap{border-radius:7px;background:#faf8ee;border-color:#cbd2bc}
 #groups .group:focus-visible{outline:2px solid #71845a;outline-offset:2px}
 @media(max-width:600px){
- .hero{min-height:0;max-height:none;grid-template-columns:minmax(0,1fr) 68px;align-items:center;gap:12px;padding:19px 20px;margin:18px 0 17px;border:1px solid #647452;border-inline-start:7px solid #30482f;border-radius:3px 13px 13px 3px;background:repeating-linear-gradient(5deg,#ffffff04 0,#ffffff04 1px,transparent 1px,transparent 4px),linear-gradient(120deg,#4e6142,#354c3b);box-shadow:0 2px 0 #ddd3b5,0 4px 0 #9aA285}
+ .hero{min-height:0;max-height:none;grid-template-columns:minmax(0,1fr) 48px;align-items:center;gap:12px;padding:14px 16px;margin:18px 0 17px;border:1px solid #647452;border-inline-start:7px solid #30482f;border-radius:3px 13px 13px 3px;background:repeating-linear-gradient(5deg,#ffffff04 0,#ffffff04 1px,transparent 1px,transparent 4px),linear-gradient(120deg,#4e6142,#354c3b);box-shadow:0 2px 0 #ddd3b5,0 4px 0 #9aA285}
  .hero:after{content:'';position:absolute;inset:7px;border:1px solid #d2cd9d44;border-radius:1px 7px 7px 1px;pointer-events:none}
  .hero .hero-label{display:none}.hero-copy{padding:0}.hero-copy h1{font-size:25px;line-height:1.4;letter-spacing:-.7px;margin:0;word-break:normal}
  .hero-stats{margin:10px 0 0;gap:8px 17px}.hero-stats div:nth-child(2){display:flex}.hero-stats div:nth-child(3){display:none}.hero-stats strong{font-size:17px}.hero-stats span{font-size:9px}
- .guide-cover-engraving{display:block;width:68px;color:#d2cd9d;opacity:.8;pointer-events:none}.guide-cover-engraving svg{display:block;width:100%;height:auto}
+ .guide-cover-engraving{display:block;width:48px;color:#d2cd9d;opacity:.8;pointer-events:none}.guide-cover-engraving svg{display:block;width:100%;height:auto}
  #kingdoms .kingdom{min-height:52px;padding:9px 7px;border-radius:7px}
 }
-@media(max-width:360px){.hero{grid-template-columns:minmax(0,1fr) 54px;gap:9px;padding:17px 16px}.guide-cover-engraving{width:54px}.hero-copy h1{font-size:23px}.hero-stats{gap:8px 13px}}
+@media(max-width:360px){.hero{gap:9px}.hero-copy h1{font-size:23px}.hero-stats{gap:8px 13px}}
 
 /* Keep the notebook's three sections within reach while reading. */
 .journal-tabs{position:sticky;top:var(--journal-header-height,72px);z-index:9;background:#f4f3e9f5;backdrop-filter:blur(12px);box-shadow:0 5px 12px #3b4d2d0b;padding-inline:4px}
