@@ -1,4 +1,4 @@
-import{getSharedPhoto}from'./photo-link.js?v=journal119';
+import{getSharedPhoto}from'./photo-link.js?v=journal162';
 export function createSharedPhotoReader({open,closePhoto,tr,text}){
  let active=null,epoch=0,controller,dialog,error=false,busy=false;
  function ensure(){

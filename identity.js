@@ -1,7 +1,14 @@
 export const PROFILE_KEY='nature-profile-v1';
 export const FOLLOW_KEY='nature-following-v1';
 export const validLogin=s=>typeof s==='string'&&/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(s);
-export function cleanNickname(value){return String(value||'').normalize('NFC').replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,30)}
+const nicknameSegments=typeof Intl.Segmenter==='function'?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
+export function cleanNickname(value){
+ const name=Array.from(String(value||'').normalize('NFC').replace(/[\u0000-\u001f\u007f<>]/g,'').trim()).filter(part=>part.length!==1||!/[\ud800-\udfff]/.test(part)).join('');
+ if(name.length<=30)return name;
+ let result='';
+ for(const part of nicknameSegments?nicknameSegments.segment(name):Array.from(name)){const segment=typeof part==='string'?part:part.segment;if(result.length+segment.length>30)break;result+=segment}
+ return result.trimEnd();
+}
 export function readProfile(storage=localStorage){
  try{const p=JSON.parse(storage.getItem(PROFILE_KEY)||'null');if(p&&typeof p.id==='string'&&/^[a-z\d-]{16,50}$/i.test(p.id))return{id:p.id,nickname:cleanNickname(p.nickname),anonymous:p.anonymous===true}}catch{}
  return{id:crypto.randomUUID(),nickname:'',anonymous:false};

@@ -1,4 +1,4 @@
-import{api,parsePost}from'./github.js?v=journal81';
+import{api,parsePost}from'./github.js?v=journal162';
 export const validPhotoId=id=>Number.isSafeInteger(id)&&id>0;
 export function publicPhotoLink(base,id){
  if(!validPhotoId(id))throw new TypeError('Invalid photo');const url=new URL(base);if(!['https:','http:'].includes(url.protocol))throw new TypeError('Invalid site URL');url.username='';url.password='';url.search='';url.hash='photo/'+id;return url.href;

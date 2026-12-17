@@ -1,4 +1,4 @@
-import{validLogin}from'./identity.js?v=journal81';
+import{validLogin}from'./identity.js?v=journal162';
 import{bindCopyLink}from'./copy-link.js?v=journal119';
 export{linkIcon}from'./copy-link.js?v=journal119';
 export function channelLink(base,login){

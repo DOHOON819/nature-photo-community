@@ -1,3 +1,4 @@
+import{cleanNickname}from'./identity.js?v=journal162';
 import{normalizeObservation}from'./observation.js?v=journal81';
 import{normalizeCommentCount}from'./comment-count.js?v=journal81';
 import{classifyPost}from'./public-filter.js?v=journal81';
@@ -9,7 +10,7 @@ export function normalizeSaved(value){
  if(value.kind==='public'){
   const p=value.post;if(!p||Number(p.id)!==Number(value.id)||!/^https:\/\/(github\.com|[\w.-]+\.githubusercontent\.com)\//.test(p.image||'')||!/[a-z0-9]/i.test(p.author||''))return null;
   const clip=(v,n=500)=>String(v||'').slice(0,n);
-  item.post={id:Number(value.id),title:clip(p.title),description:clip(p.description,4000),image:clip(p.image,2048),author:clip(p.author,100),nickname:p.anonymous?'':clip(p.nickname,30),anonymous:!!p.anonymous,group:clip(p.group,40),category:clip(p.category,40),createdAt:clip(p.createdAt,50),commentsCount:normalizeCommentCount(p.commentsCount),...normalizeObservation(p),url:'https://github.com/DOHOON819/nature-photo-community/issues/'+Number(value.id)};
+  item.post={id:Number(value.id),title:clip(p.title),description:clip(p.description,4000),image:clip(p.image,2048),author:clip(p.author,100),nickname:p.anonymous?'':cleanNickname(p.nickname),anonymous:!!p.anonymous,group:clip(p.group,40),category:clip(p.category,40),createdAt:clip(p.createdAt,50),commentsCount:normalizeCommentCount(p.commentsCount),...normalizeObservation(p),url:'https://github.com/DOHOON819/nature-photo-community/issues/'+Number(value.id)};
  }
  return item;
 }
