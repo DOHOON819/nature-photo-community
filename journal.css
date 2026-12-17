@@ -1392,3 +1392,7 @@ body[data-photo-layout=grid] .channel-entry>.channel-entry-top{margin:10px 0 0}
 
 /* Search matches read like annotations without changing a specimen name. */
 mark.search-hit{color:inherit;font:inherit;background:#e6c96666;box-shadow:inset 0 -1px 0 #b69d48;border-radius:2px;padding:0}
+
+/* Compact photo searches explain matches in a note or observation place. */
+.photo-search-excerpt{display:none}
+body[data-photo-layout=grid] :is(#feed,.channel-grid) .photo-search-excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;margin:4px 0 10px;padding-inline-start:8px;border-inline-start:2px solid #b6a16c80;font:12px/1.7 'Batang',Georgia,serif;color:#5a6048}
