@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nature Share Picture">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" sizes="180x180">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png?v=icon2" sizes="180x180">
   <meta name="description" content="식물, 동물, 균류를 사진으로 만나는 생물 도감. 이름과 학명으로 찾아보고, 직접 촬영한 생물 사진을 공유하세요.">
   <title>Nature Share Picture</title>
-  <link rel="icon" href="./assets/nature-mark.svg?v=journal81" type="image/svg+xml">
+  <link rel="icon" href="./assets/nature-mark.svg?v=icon2" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css?v=journal130">
   <link rel="stylesheet" href="./nature.css?v=journal130">
   <link rel="stylesheet" href="./journal.css?v=journal163">
@@ -20,6 +20,7 @@
 </head>
 <body>
   <svg class="svg-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-nature-camera" viewBox="0 0 64 64"><path d="M23 19a4 4 0 0 1 3-2h12a4 4 0 0 1 3 2l2 4h3a6 6 0 0 1 6 6v15a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6V29a6 6 0 0 1 6-6h3z" stroke-width="4"/><circle cx="32" cy="35" r="11" stroke-width="3"/><path d="M26 41c-4-9 2-14 13-14 1 10-4 17-13 14Zm-1 2 10-11" stroke-width="2.5"/></symbol>
     <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 20c1-5 5-10 12-13M5 15C1 4 14 3 21 3c0 10-3 18-13 15M10 13l-1-5m5 2 5 1"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
     <symbol id="i-photos" viewBox="0 0 24 24"><rect x="7" y="3" width="14" height="16" rx="3"/><path d="M3 7v11a3 3 0 0 0 3 3h11M7 15l4-4 4 4 3-2 3 3"/><circle cx="16.5" cy="7.5" r="1"/></symbol>
@@ -55,7 +56,7 @@
   </svg>
   <header class="header">
     <div class="shell topbar">
-      <a class="brand" href="./" aria-label="Nature Share Picture"><span class="brand-mark"><svg class="ui-icon" aria-hidden="true"><use href="#i-book"/></svg></span><span class="site-name" lang="en" dir="ltr">Nature Share Picture</span></a>
+      <a class="brand" href="./" aria-label="Nature Share Picture"><span class="brand-mark"><svg class="ui-icon" aria-hidden="true"><use href="#i-nature-camera"/></svg></span><span class="site-name" lang="en" dir="ltr">Nature Share Picture</span></a>
       <nav class="topnav" aria-label="Menu">
         <button id="discover-nav" class="navbutton"><svg class="ui-icon" aria-hidden="true"><use href="#i-photos"/></svg><span data-j="discover">모두의 관찰</span></button>
         <button id="guide-nav" class="navbutton active" aria-current="page"><svg class="ui-icon" aria-hidden="true"><use href="#i-grid"/></svg><span data-t="Photo guide">생물 사진 도감</span></button>
@@ -70,7 +71,7 @@
       <button id="open" class="primary upload"><svg class="ui-icon" aria-hidden="true"><use href="#i-camera"/></svg><span data-t="Upload a photo">사진 올리기</span></button>
     </div>
   </header>
-  <section id="startup-error" class="shell" aria-labelledby="startup-message" hidden><span class="startup-mark" aria-hidden="true"><svg class="ui-icon"><use href="#i-book"/></svg></span><p id="startup-message" role="status">사진을 불러오지 못했습니다.</p><button type="button" id="startup-retry" class="secondary"><svg class="ui-icon" aria-hidden="true"><use href="#i-refresh"/></svg><span>다시 시도</span></button></section>
+  <section id="startup-error" class="shell" aria-labelledby="startup-message" hidden><span class="startup-mark" aria-hidden="true"><svg class="ui-icon"><use href="#i-nature-camera"/></svg></span><p id="startup-message" role="status">사진을 불러오지 못했습니다.</p><button type="button" id="startup-retry" class="secondary"><svg class="ui-icon" aria-hidden="true"><use href="#i-refresh"/></svg><span>다시 시도</span></button></section>
   <main class="shell">
     <aside id="reference-status" hidden><svg class="ui-icon" aria-hidden="true"><use href="#i-book"/></svg><div><strong id="reference-status-title"></strong><p id="reference-status-message" role="status"></p></div><progress id="reference-progress"></progress><button type="button" id="reference-retry" class="secondary"><svg class="ui-icon" aria-hidden="true"><use href="#i-refresh"/></svg><span></span></button></aside>
     <section id="hero" class="hero">
@@ -103,7 +104,7 @@
     </section>
     <section id="library" hidden></section>
   </main>
-  <footer class="shell footer"><span class="footer-brand"><svg class="ui-icon" aria-hidden="true"><use href="#i-book"/></svg><span lang="en" dir="ltr">Nature Share Picture</span></span><span><a href="./privacy.html" lang="en">Privacy Policy</a> · GitHub Pages · <a href="./sources.html" data-t="Photo credit">사진 출처</a> · <a href="https://github.com/DOHOON819/nature-photo-community">GitHub</a></span></footer>
+  <footer class="shell footer"><span class="footer-brand"><svg class="ui-icon" aria-hidden="true"><use href="#i-nature-camera"/></svg><span lang="en" dir="ltr">Nature Share Picture</span></span><span><a href="./privacy.html" lang="en">Privacy Policy</a> · GitHub Pages · <a href="./sources.html" data-t="Photo credit">사진 출처</a> · <a href="https://github.com/DOHOON819/nature-photo-community">GitHub</a></span></footer>
   <nav class="mobile-nav" aria-label="Menu">
     <button id="discover-nav-mobile"><svg class="ui-icon" aria-hidden="true"><use href="#i-photos"/></svg><span data-j="discover">모두의 관찰</span></button>
     <button id="guide-nav-mobile" class="active" aria-current="page"><svg class="ui-icon" aria-hidden="true"><use href="#i-grid"/></svg><span data-t="Photo guide">생물 사진 도감</span></button>
