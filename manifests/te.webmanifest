@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "నా ఫీల్డ్ గైడ్",
-  "short_name": "నా ఫీల్డ్ గైడ్",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "te",
   "start_url": "../#observations",
   "scope": "../",

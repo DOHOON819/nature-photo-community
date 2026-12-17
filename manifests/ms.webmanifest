@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "Pemandu lapangan saya",
-  "short_name": "Pemandu lapangan saya",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "ms",
   "start_url": "../#observations",
   "scope": "../",

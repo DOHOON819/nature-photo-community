@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "Aking field guide",
-  "short_name": "Aking field guide",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "tl",
   "start_url": "../#observations",
   "scope": "../",

@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "Мій польовий путівник",
-  "short_name": "Мій польовий путівник",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "uk",
   "start_url": "../#observations",
   "scope": "../",

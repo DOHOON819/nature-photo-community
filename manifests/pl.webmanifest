@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "Mój przewodnik terenowy",
-  "short_name": "Mój przewodnik terenowy",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "pl",
   "start_url": "../#observations",
   "scope": "../",

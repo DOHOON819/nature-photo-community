@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "Saha rehberim",
-  "short_name": "Saha rehberim",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "tr",
   "start_url": "../#observations",
   "scope": "../",

@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "എൻ്റെ ഫീൽഡ് ഗൈഡ്",
-  "short_name": "എൻ്റെ ഫീൽഡ് ഗൈഡ്",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "ml",
   "start_url": "../#observations",
   "scope": "../",

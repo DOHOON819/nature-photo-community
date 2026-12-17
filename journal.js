@@ -1,3 +1,4 @@
+import{SITE_NAME}from'./site-name.js?v=journal163';
 import{highlightSearch,searchExcerpt}from'./search-highlight.js?v=journal151';
 import{avatarInitial}from'./avatar-initial.js?v=journal136';
 import{bindIndexKeys}from'./index-keyboard.js?v=journal127';
@@ -11,7 +12,7 @@ import{bindChannelLink}from'./channel-link.js?v=journal162';
 import{searchClearText}from'./search-clear-words.js?v=journal81';
 import{bindPhotoRetry,bindPhotoPreviews}from'./photo-retry.js?v=journal90';
 import{libraryText}from'./library-words.js?v=journal81';
-import{likeButton,remember,focusLibrary,refreshLibrary,captureLibraryOrigin,restoreLibraryOrigin}from'./library.js?v=journal162';
+import{likeButton,remember,focusLibrary,refreshLibrary,captureLibraryOrigin,restoreLibraryOrigin}from'./library.js?v=journal163';
 import{photoLayoutText,discoveryText}from'./discovery-words.js?v=journal81';
 import{latestObserverPhotos}from'./following-feed.js?v=journal162';
 import{filterPublicPosts,publicTaxonFilter}from'./public-filter.js?v=journal81';
@@ -75,7 +76,7 @@ export function initJournal(options){
  bookMedia.addEventListener('change',()=>{spread=Math.floor(bookAnchor/bookPageSize());renderBook()});refreshJournal();loadRecords();
 }
 function syncJournalNavigation(){
- if(!config)return;const key=channel?'discover':mode==='mine'?'notebook':mode==='following'?'following':'discover',heading=$('#community h1');heading.dataset.j=key;heading.textContent=text(key);if(document.body.dataset.view==='community')document.title=text(key);config.syncNavigation();
+ if(!config)return;const key=channel?'discover':mode==='mine'?'notebook':mode==='following'?'following':'discover',heading=$('#community h1');heading.dataset.j=key;heading.textContent=text(key);if(document.body.dataset.view==='community')document.title=SITE_NAME;config.syncNavigation();
 }
 export function refreshJournal(){
  if(!config)return;syncJournalNavigation();document.querySelectorAll('[data-j]').forEach(e=>e.textContent=text(e.dataset.j));const statusBox=$('#journal-status');if(statusBox.dataset.messageKey)statusBox.textContent=text(statusBox.dataset.messageKey);
@@ -329,7 +330,7 @@ function renderChannel(){
  const alias=channelPosts.find(p=>p.nickname)?.nickname||channel,following=readFollowing().includes(channel.toLowerCase()),counts=new Map(),number=n=>new Intl.NumberFormat(config.locale(),{minimumIntegerDigits:2}).format(n);
  for(const group of new Set(channelPosts.map(publicTaxonFilter)))counts.set(group,filterPublicPosts(channelPosts,{category:group,query:channelQuery}).length);
  const selected=filterPublicPosts(channelPosts,{category:channelFilter,query:channelQuery});
- document.title=alias+' · '+text('channel');
+ document.title=alias+' · '+SITE_NAME;
  const filters=[['all',filterPublicPosts(channelPosts,{query:channelQuery}).length],...counts];
  const noticeState=channelBusy?'loading':channelError?'error':!channelPosts.length?(channelMore?'idle':'empty'):!selected.length?'empty':'idle',noticeMessage=channelError?text('loadError'):!channelPosts.length?text('noPosts'):config.tr('No results');
  const notice=`<p id="channel-state" role="status" data-state="${noticeState}">${noticeState==='loading'?`<progress aria-label="${html(text('record'))}"></progress>`:noticeState==='idle'?'':`<svg class="ui-icon" aria-hidden="true"><use href="#i-${noticeState==='error'?'info':'book'}"/></svg><span>${html(noticeMessage)}</span>`}</p>`;

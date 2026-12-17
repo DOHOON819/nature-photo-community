@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "ຄູ່ມືພາກສະຫນາມຂອງຂ້ອຍ",
-  "short_name": "ຄູ່ມືພາກສະຫນາມຂອງຂ້ອຍ",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "lo",
   "start_url": "../#observations",
   "scope": "../",

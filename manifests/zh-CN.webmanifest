@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "我的实地指南",
-  "short_name": "我的实地指南",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "zh-CN",
   "start_url": "../#observations",
   "scope": "../",

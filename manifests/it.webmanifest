@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "La mia guida sul campo",
-  "short_name": "La mia guida sul campo",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "it",
   "start_url": "../#observations",
   "scope": "../",

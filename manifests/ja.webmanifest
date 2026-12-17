@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "自分の生き物図鑑",
-  "short_name": "自分の生き物図鑑",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "ja",
   "start_url": "../#observations",
   "scope": "../",

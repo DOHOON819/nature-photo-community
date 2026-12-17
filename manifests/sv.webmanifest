@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "Min fältguide",
-  "short_name": "Min fältguide",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "sv",
   "start_url": "../#observations",
   "scope": "../",

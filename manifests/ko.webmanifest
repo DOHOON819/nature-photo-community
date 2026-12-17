@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "내 생물 도감",
-  "short_name": "내 생물 도감",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "ko",
   "start_url": "../#observations",
   "scope": "../",

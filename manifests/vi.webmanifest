@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "Hướng dẫn lĩnh vực của tôi",
-  "short_name": "Hướng dẫn lĩnh vực của tôi",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "vi",
   "start_url": "../#observations",
   "scope": "../",

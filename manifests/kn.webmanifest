@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "ನನ್ನ ಕ್ಷೇತ್ರ ಮಾರ್ಗದರ್ಶಿ",
-  "short_name": "ನನ್ನ ಕ್ಷೇತ್ರ ಮಾರ್ಗದರ್ಶಿ",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "kn",
   "start_url": "../#observations",
   "scope": "../",

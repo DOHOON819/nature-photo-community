@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "Oma kenttäopas",
-  "short_name": "Oma kenttäopas",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "fi",
   "start_url": "../#observations",
   "scope": "../",

@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "Umhlahlandlela wami wenkundla",
-  "short_name": "Umhlahlandlela wami wenkundla",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "zu",
   "start_url": "../#observations",
   "scope": "../",

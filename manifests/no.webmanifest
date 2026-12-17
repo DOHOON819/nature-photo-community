@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "Min feltguide",
-  "short_name": "Min feltguide",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "no",
   "start_url": "../#observations",
   "scope": "../",

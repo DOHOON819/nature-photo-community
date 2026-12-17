@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "मेरा फील्ड गाइड",
-  "short_name": "मेरा फील्ड गाइड",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "hi",
   "start_url": "../#observations",
   "scope": "../",

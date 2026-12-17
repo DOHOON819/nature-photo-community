@@ -1400,3 +1400,8 @@ body[data-photo-layout=grid] :is(#feed,.channel-grid) .photo-search-excerpt{disp
 /* Browsing keeps the photo controls; search context appears when it is relevant. */
 #public-controls.public-browsing .public-search-context,#public-controls.public-browsing #public-match-count,#public-search-scope[hidden]{display:none}
 #public-controls.public-browsing .public-view-options{margin-inline-start:auto}
+
+/* Keep the English app name readable beside the language and search controls. */
+.brand{min-width:0}.brand-mark{flex-shrink:0}.brand .site-name{white-space:normal;line-height:1.2;max-inline-size:155px;letter-spacing:-.3px}
+@media(max-width:600px){.brand .site-name{max-inline-size:112px;font-size:14px}}
+@media(max-width:360px){.brand .site-name{max-inline-size:100px;font-size:13px}}

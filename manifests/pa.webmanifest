@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "ਮੇਰੀ ਖੇਤਰ ਗਾਈਡ",
-  "short_name": "ਮੇਰੀ ਖੇਤਰ ਗਾਈਡ",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "pa",
   "start_url": "../#observations",
   "scope": "../",

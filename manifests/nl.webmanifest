@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "Mijn veldgids",
-  "short_name": "Mijn veldgids",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "nl",
   "start_url": "../#observations",
   "scope": "../",

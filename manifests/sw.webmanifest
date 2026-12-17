@@ -1,7 +1,7 @@
 {
   "id": "/nature-photo-community/",
-  "name": "Mwongozo wangu wa shamba",
-  "short_name": "Mwongozo wangu wa shamba",
+  "name": "Nature Share Picture",
+  "short_name": "Nature Share Picture",
   "lang": "sw",
   "start_url": "../#observations",
   "scope": "../",
