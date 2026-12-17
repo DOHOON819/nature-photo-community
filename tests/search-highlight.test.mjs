@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {highlightSearch} from '../search-highlight.js';
+import {highlightSearch,searchExcerpt} from '../search-highlight.js';
 const mark=text=>'<mark class="search-hit">'+text+'</mark>';
 test('search marks preserve original spelling and combine overlapping terms',()=>{
  assert.equal(highlightSearch('Gosari 고사리 관찰','gosari 고사리'),mark('Gosari')+' '+mark('고사리')+' 관찰');
@@ -26,4 +26,19 @@ test('search marks retain Arabic and Japanese text without adding direction cont
  assert.equal(highlightSearch('سرخس الغابة','الغابة'),'سرخس '+mark('الغابة'));
  assert.equal(highlightSearch('森のシダ','シダ'),'森の'+mark('シダ'));
  assert.equal(highlightSearch(null,'a'),'');
+});
+
+test('search excerpts reveal a matching note near its actual position',()=>{
+ const source='앞부분 '.repeat(30)+'청나래고사리 <표본> '+'뒷부분 '.repeat(30);
+ const result=searchExcerpt(source,'고사리',32);
+ assert.ok(result.startsWith('…'));assert.ok(result.endsWith('…'));
+ assert.ok(result.includes(mark('고사리')));assert.ok(result.includes('&lt;표본&gt;'));
+ assert.ok(result.length<source.length);assert.equal(searchExcerpt(source,'없음'),'');assert.equal(searchExcerpt(source,''),'');
+ assert.equal(searchExcerpt('잎의 고사리','고사리'),'잎의 '+mark('고사리'));
+});
+test('search excerpts keep joined emoji and long matching words intact',()=>{
+ const emoji='👩🏽‍🔬',source=emoji.repeat(20)+'관찰'+emoji.repeat(20);
+ const result=searchExcerpt(source,'관찰',12);
+ assert.equal(result,'…'+emoji.repeat(6)+mark('관찰')+emoji.repeat(4)+'…');
+ const word='가'.repeat(90);assert.equal(searchExcerpt(word,word,10),mark(word));
 });

@@ -1,4 +1,4 @@
-import{highlightSearch}from'./search-highlight.js?v=journal149';
+import{highlightSearch}from'./search-highlight.js?v=journal151';
 import{avatarInitial}from'./avatar-initial.js?v=journal136';
 import{bindIndexKeys}from'./index-keyboard.js?v=journal127';
 import{photoKeyStep}from'./photo-keyboard.js?v=journal123';
@@ -11,7 +11,7 @@ import{bindChannelLink}from'./channel-link.js?v=journal119';
 import{searchClearText}from'./search-clear-words.js?v=journal81';
 import{bindPhotoRetry,bindPhotoPreviews}from'./photo-retry.js?v=journal90';
 import{libraryText}from'./library-words.js?v=journal81';
-import{likeButton,remember,focusLibrary,refreshLibrary,captureLibraryOrigin,restoreLibraryOrigin}from'./library.js?v=journal150';
+import{likeButton,remember,focusLibrary,refreshLibrary,captureLibraryOrigin,restoreLibraryOrigin}from'./library.js?v=journal151';
 import{photoLayoutText,discoveryText}from'./discovery-words.js?v=journal81';
 import{latestObserverPhotos}from'./following-feed.js?v=journal81';
 import{filterPublicPosts,publicTaxonFilter}from'./public-filter.js?v=journal81';

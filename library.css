@@ -181,3 +181,7 @@ body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview>span{min-
 
 /* Saved reference photographs keep a legible, touchable source label. */
 .library-card>.library-credit{display:flex;align-items:center;min-height:44px;font-size:11px;color:#5f6b53}
+
+/* A matched note explains a search result without displacing its photograph. */
+.library-photo>.library-excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;margin:8px 13px 14px;padding-inline-start:8px;border-inline-start:2px solid #b6a16c80;font:12px/1.7 'Batang',Georgia,serif;color:#5a6048}
+@media(max-width:600px){.library-photo>.library-excerpt{margin-inline:10px}}
