@@ -1,5 +1,5 @@
 .topnav{max-width:620px}.topnav .navbutton{flex:1;padding-inline:12px}.topnav .navbutton>span{word-break:keep-all}.topnav .ui-icon{flex:none}
-.organism-like{display:inline-grid;place-items:center;flex:none;width:40px;height:40px;min-height:40px;padding:8px;border:1px solid #d9d4bd;border-radius:50%;background:#faf6e7;color:#7c826a;cursor:pointer}
+.organism-like{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;padding:10px;border:1px solid #d9d4bd;border-radius:50%;background:#faf6e7;color:#7c826a;cursor:pointer}
 .organism-like .ui-icon{width:20px;height:20px}.organism-like[aria-pressed=true]{color:#a34d50;background:#fae8e1;border-color:#d8a69b}.organism-like[aria-pressed=true] .ui-icon{fill:currentColor}.organism-like:focus-visible{outline:3px solid #617958;outline-offset:3px}
 .viewer-page-nav .organism-like{font-size:initial}#public-viewer .public-viewer-actions{gap:10px}.detail-page-nav .library-viewer-actions,.record-viewer .library-viewer-actions{display:flex;align-items:center;justify-content:center;gap:14px}
 .specimen>.photo-credit{display:flex;align-items:center;gap:8px}.specimen>.photo-credit>a{flex:1;min-width:0}.specimen>.photo-credit>.organism-like{width:34px;height:34px;min-height:34px;padding:7px}
@@ -64,10 +64,10 @@ button.library-taxon:hover{border-color:#8ba070}button.library-taxon:focus-visib
 
 /* The heart is a sibling of the photo button, never a nested control. */
 #catalog-grid .specimen{position:relative}
-#catalog-grid .specimen>.organism-like{position:absolute;inset-block-start:7px;inset-inline-end:10px;z-index:2;width:36px;height:36px;min-height:36px;padding:8px}
-#catalog-grid .specimen-label{min-height:50px;padding-inline-end:56px}
+#catalog-grid .specimen>.organism-like{position:absolute;inset-block-start:5px;inset-inline-end:10px;z-index:2;width:44px;height:44px;min-height:44px;padding:10px}
+#catalog-grid .specimen-label{min-height:54px;padding-inline-end:62px}
 #catalog-grid .photo-credit{display:block}
-@media(max-width:600px){#catalog-grid .specimen>.organism-like{inset-block-start:6px;inset-inline-end:8px;width:34px;height:34px;min-height:34px;padding:7px}#catalog-grid .specimen-label{min-height:46px;padding-inline-end:49px}}
+@media(max-width:600px){#catalog-grid .specimen>.organism-like{inset-block-start:5px;inset-inline-end:8px}#catalog-grid .specimen-label{min-height:54px;padding-inline-end:60px}}
 
 /* Keep social actions together and leave taxonomy beside the photo title. */
 #feed .post-actions{display:flex;align-items:center;gap:10px;margin:12px 0 8px;min-width:0}
@@ -90,7 +90,7 @@ body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview>span{min-
 /* A small seal beside the specimen name keeps favourites within the open book. */
 .observation-label-heading{display:flex;align-items:flex-start;gap:12px;margin:0 0 12px;min-width:0}
 .book-page .observation-label-heading h2{flex:1;min-width:0;margin:0;padding-block:3px}
-.observation-label-heading>.organism-like{width:42px;height:42px;min-height:42px;background:#f8f0da;border-color:#c9bc95;color:#8a8060;box-shadow:0 2px 0 #b6a77e22}
+.observation-label-heading>.organism-like{width:44px;height:44px;min-height:44px;background:#f8f0da;border-color:#c9bc95;color:#8a8060;box-shadow:0 2px 0 #b6a77e22}
 .observation-label-heading>.organism-like[aria-pressed=true]{background:#f3e0d1;border-color:#c89e88;color:#9a5651}
 @media(max-width:600px){.observation-label-heading{gap:9px}.observation-label-heading>.organism-like{width:44px;height:44px;min-height:44px}}
 
