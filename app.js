@@ -159,11 +159,11 @@ document.addEventListener('click',event=>{const next=event.target.closest('[data
 function renderPublicControls(state,shown){
  syncPhotoLayout();
  const controls=$('#public-controls'),filter=activePublicFilter(),active=filter.category!=='all'||filter.query.trim();
- controls.hidden=isMine()||isChannel()||(isFollowing()&&!state.items.length&&!active);controls.classList.toggle('public-empty-search',!state.items.length&&!active);if(controls.hidden)return;
+ controls.hidden=isMine()||isChannel()||(isFollowing()&&!state.items.length&&!active);controls.classList.toggle('public-empty-search',!state.items.length&&!active);controls.classList.toggle('public-browsing',!active);if(controls.hidden)return;
  const input=$('#public-query');input.placeholder=discoveryText(locale,0);input.setAttribute('aria-label',discoveryText(locale,0));if(!publicComposing&&input.value!==filter.query)input.value=filter.query;
  const refresh=$('#feed-refresh');refresh.hidden=!isFollowing()&&remoteSearch.active;refresh.disabled=state.busy;refresh.setAttribute('aria-busy',String(state.busy));refresh.setAttribute('aria-label',feedRefreshText(locale));refresh.title=feedRefreshText(locale);
  const submit=$('#public-search-submit');submit.hidden=isFollowing();submit.disabled=state.busy||!filter.query.trim();submit.setAttribute('aria-label',sharedSearchText(locale));submit.title=sharedSearchText(locale);
- $('#public-search-scope').textContent=!isFollowing()&&remoteSearch.active?sharedSearchText(locale)+' · '+tr('Title')+' · '+tr('Description'):discoveryText(locale,1);$('#public-match-count').textContent=new Intl.NumberFormat(locale).format(shown.length)+' / '+new Intl.NumberFormat(locale).format(state.items.length);
+ $('#public-search-scope').hidden=!filter.query.trim();$('#public-search-scope').textContent=!isFollowing()&&remoteSearch.active?sharedSearchText(locale)+' · '+tr('Title')+' · '+tr('Description'):discoveryText(locale,1);$('#public-match-count').textContent=new Intl.NumberFormat(locale).format(shown.length)+' / '+new Intl.NumberFormat(locale).format(state.items.length);
  const option=(id,label)=>`<option value="${id}">${escape(label)} · ${new Intl.NumberFormat(locale).format(filterPublicPosts(state.items,{category:id}).length)}</option>`;
  $('#public-category').innerHTML=option('all',tr('All'))+['Plants','Animals','Fungi'].map(kingdom=>`<optgroup label="${escape(tr(kingdom))}">${option(kingdom,tr(kingdom))}${groupDefs.filter(([,k])=>k===kingdom&&kingdom!=='Fungi').map(([id,,label])=>option(id,tr(label))).join('')}</optgroup>`).join('')+option('Other',tr('Other'));
  $('#public-category').value=filter.category;$('#public-category').setAttribute('aria-label',tr('Category'));
