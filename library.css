@@ -154,7 +154,7 @@ body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview>span{min-
 .library-tabs>button{border:1px solid #d0c9af;border-bottom:3px solid transparent;border-radius:7px 7px 0 0;background:#eeeadb;color:#616d51;line-height:1.4}
 .library-tabs>button[aria-pressed=true]{border-color:#b3bda0;border-bottom-color:#536b41;background:#e1e8d2;color:#354e2d;font-weight:600}
 .library-tabs>button[data-library-mode=liked][aria-pressed=true]{border-color:#d1b5a2;border-bottom-color:#9b5750;background:#f0e0d3;color:#743e39}
-.library-tabs>button[data-library-mode=liked][aria-pressed=true]>.ui-icon{fill:currentColor}
+.library-tabs>button[data-library-mode=liked][aria-pressed=true] .ui-icon{fill:currentColor}
 .library-tabs>button:focus-visible{outline:2px solid #536b41;outline-offset:-5px}
 .library-tabs>button>span{min-width:0}
 .library-tabs>button>span:lang(ko){word-break:keep-all}
@@ -203,3 +203,9 @@ body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview>span{min-
 .library-heading>.ui-icon{flex:none}
 .library-heading [hidden]{display:none}
 #library[data-library-view=all] .library-heading h1{margin-bottom:0}
+
+/* Collection totals stay beside the tab emblem, separate from filtered results. */
+.library-tab-mark{display:flex;align-items:center;justify-content:center;gap:5px;max-width:100%;flex:none}
+.library-tab-mark [data-library-count]{min-width:18px;max-width:calc(100% - 23px);padding:1px 4px;border:1px solid #c9cbb4;border-radius:9px;background:#fff9e980;font:11px/16px Georgia,serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.library-tabs>button[aria-pressed=true] .library-tab-mark [data-library-count]{border-color:#acb894;background:#f7faed}
+.library-tabs>button[data-library-mode=liked][aria-pressed=true] .library-tab-mark [data-library-count]{border-color:#cba798;background:#fff4e9}
