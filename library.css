@@ -196,3 +196,10 @@ body[data-photo-layout=grid] #feed .post-actions>.feed-comment-preview>span{min-
 #library-shared-search:focus-visible{outline:2px solid #718758;outline-offset:2px}
 #library-shared-search:disabled{opacity:.55;cursor:default}
 [dir=rtl] #library-shared-search>.ui-icon:last-child{transform:rotate(180deg)}
+
+/* Search and saved collections have distinct headings and storage context. */
+.library-heading>div{min-width:0}
+.library-heading h1{overflow-wrap:anywhere}
+.library-heading>.ui-icon{flex:none}
+.library-heading [hidden]{display:none}
+#library[data-library-view=all] .library-heading h1{margin-bottom:0}
